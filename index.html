@@ -64,6 +64,17 @@
       </section>
 
       <section class="panel glass simulator-panel view-section" data-view="lab"><div class="panel-head"><div><span class="eyebrow">DEVICE LAB</span><h3>Telefon va kompyuter simulyatori</h3></div><div class="sim-controls"><button class="secondary selected" data-simulator="desktop">▣ Kompyuter</button><button class="secondary" data-simulator="phone">▯ Telefon</button></div></div><div class="sim-stage"><div class="sim-caption" id="simulatorLabel">Kompyuter simulyatori · Desktop</div><p>Preview oynasini telefon yoki kompyuter o‘lchamida tekshiring. Bu UI/responsive simulyator; haqiqiy Android yoki Windows emulyatori emas.</p><iframe id="simulatorPreview" title="Telefon va kompyuter simulyatori" sandbox="allow-scripts"></iframe></div></section>
+      <section class="panel glass api-keys-panel view-section" data-view="keys">
+        <div class="panel-head"><div><span class="eyebrow">SECURE PROVIDER MONITOR</span><h3>API Key boshqaruvi</h3></div><button class="secondary" id="refreshKeys" type="button">↻ Yangilash</button></div>
+        <p class="muted">Sayt va yasalgan ilovalar foydalanadigan AI provayderlarining serverdagi holati. Maxfiy kalitlar hech qachon bu sahifaga yuborilmaydi.</p>
+        <div class="key-summary-grid"><article class="key-summary"><span>SOZLANGAN PROVAYDERLAR</span><b id="keyProviderCount">—</b></article><article class="key-summary"><span>JAMI ZAXIRA KALITLAR</span><b id="keyTotalCount">—</b></article><article class="key-summary"><span>HOZIR ISHLAYOTGAN</span><b id="keyActiveCount">—</b></article></div>
+        <div class="key-section-title"><h4>Provayderlar</h4><span id="keysUpdatedAt">Hali tekshirilmagan</span></div>
+        <div class="key-provider-grid" id="keyProviderGrid"><div class="key-empty">Backend bilan ulanib, holat olinmoqda…</div></div>
+        <div class="key-section-title"><h4>Oxirgi AI faoliyati</h4><span>Server kuzatuvi</span></div>
+        <div class="key-activity-list" id="keyActivityList"><div class="key-empty">Hozircha faoliyat qaydi yo‘q.</div></div>
+        <p class="game-note">API kalit qo‘shish yoki almashtirish Render → DEVSTUDIO_ACCESS_CODE → Environment orqali amalga oshiriladi. Har bir provayderda API_KEY va API_KEY_2 nomlari ishlatiladi. Bir provayder hisobidagi kalitlar umumiy kvotani oshirmasligi mumkin.</p>
+        <div class="repo-status" id="keysStatus">Backend holati tekshirilmagan.</div>
+      </section>
       <section class="panel glass repo-health-panel view-section" data-view="github">
         <div class="panel-head"><div><span class="eyebrow">GITHUB REPOSITORY GUARDIAN</span><h3>Auto-Diagnostika va Auto-Fix</h3></div><span class="soon">PRIVATE BACKEND</span></div>
         <p class="muted">GitHub’dagi kodni tekshiradi, AI xatolarni tahlil qiladi va xavfsiz tuzatishlarni alohida branch orqali Pull Request qilib yuboradi. Asosiy main branch bevosita o‘zgartirilmaydi.</p>
@@ -103,6 +114,7 @@
     <button class="bottom-nav-item" data-view-target="ai"><span>◉</span><small>AI yordamchi</small></button>
     <button class="bottom-nav-item" data-view-target="game"><span>🎮</span><small>Game Studio</small></button>
     <button class="bottom-nav-item" data-view-target="github"><span>⌘</span><small>GitHub AI</small></button>
+    <button class="bottom-nav-item" data-view-target="keys"><span>⌁</span><small>API Keys</small></button>
   </nav>
 
   <div class="modal-backdrop" id="settingsModal" hidden>
