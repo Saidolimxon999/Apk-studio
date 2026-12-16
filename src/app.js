@@ -112,7 +112,7 @@ $('#startApkBuild').onclick=async()=>{
   const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);
   apkFeedback.textContent='Build boshlandi. Tayyor bo‘lishi bilan APK yuklanadi…';
   let done=false;
-  for(let i=0;i<90;i++){
+  for(let i=0;i<180;i++){
    await new Promise(resolve=>setTimeout(resolve,5000));
    const s=await fetch(endpoint+'/api/build-apk/status?key='+encodeURIComponent(d.buildKey),{headers:{'Authorization':headers.Authorization},cache:'no-store'});
    const state=await s.json();if(!s.ok)throw Error(state.error||'Build holatini olishda xato');
