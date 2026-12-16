@@ -43,3 +43,6 @@ button{font-family:inherit}button:hover{filter:brightness(1.12)}button:active{tr
 /* Reliable touch and keyboard editing on mobile browsers */
 #codeEditor{position:relative;z-index:2;pointer-events:auto!important;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:pan-y;opacity:1;}
 #codeEditor:disabled{opacity:1;cursor:text;}
+
+/* Voice chat controls */
+.ai-input{display:flex;align-items:center;gap:7px}.ai-input input{min-width:0;flex:1}.voice-btn{width:40px;height:40px;flex:none;border:1px solid #8faeff38;border-radius:12px;background:#101b33;color:#d7f7ff;font-size:17px;cursor:pointer;transition:.2s}.voice-btn:active{transform:scale(.94)}.voice-output-on{border-color:#67e8ff55;background:#67e8ff14}.voice-btn.recording{background:#ff496b25;border-color:#ff6688;color:#ff9caf;animation:voicePulse .8s infinite alternate}@keyframes voicePulse{to{box-shadow:0 0 0 5px #ff668822}}
