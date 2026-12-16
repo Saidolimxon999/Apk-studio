@@ -32,23 +32,23 @@
     <main class="main">
       <header class="topbar glass">
         <div><div class="eyebrow">DEVELOPMENT WORKSPACE <span class="eyebrow-dot"></span> V1.0</div><h1>Salom, dasturchi <span class="wave">✦</span></h1></div>
-        <div class="top-actions"><span class="device-pill"><i></i> RESPONSIVE</span><button class="icon-btn" id="importBtn" title="Fayl import qilish">⇧</button><button class="avatar">DS</button></div>
+        <div class="top-actions"><span class="device-pill"><i></i> RESPONSIVE</span><button class="icon-btn" id="importBtn" title="Fayl import qilish">⇧</button><button class="icon-btn" id="settingsShortcut" title="Sozlamalar">⚙</button><button class="avatar">DS</button></div>
       </header>
 
-      <section class="welcome glass">
+      <section class="welcome glass view-section" data-view="home">
         <div class="welcome-copy"><span class="hero-kicker"><i></i> YOUR CREATIVE WORKSPACE</span><h2>G‘oyangizni <span>ishga tushiring.</span></h2>
         <p>Kod yozing, natijani real vaqtda ko‘ring va AI yordamida loyihangizni rivojlantiring.</p>
         <div class="welcome-actions"><button class="primary" id="openEditor">Muharrirni ochish <span>↗</span></button><button class="secondary" id="sampleProject">Namuna loyihani yuklash</button></div></div>
         <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-cube"><span>&lt;/&gt;</span></div><div class="float-chip chip-a">AI ✦</div><div class="float-chip chip-b">01 / CODE</div></div>
       </section>
 
-      <section class="stats">
+      <section class="stats view-section" data-view="home">
         <article class="stat glass"><div class="stat-icon violet">▣</div><div><span>LOYIHALAR</span><strong id="projectCount">01</strong><small>Ushbu qurilmada</small></div></article>
         <article class="stat glass"><div class="stat-icon cyan">⌘</div><div><span>DASTURLASH TILLARI</span><strong>11</strong><small>HTML dan C# gacha</small></div></article>
         <article class="stat glass"><div class="stat-icon green">✦</div><div><span>MUHARRIR HOLATI</span><strong class="online-text">Tayyor</strong><small>Live preview faol</small></div></article>
       </section>
 
-      <section class="workspace-grid" id="workspace">
+      <section class="workspace-grid view-section" id="workspace" data-view="editor">
         <article class="panel glass editor-panel">
           <div class="panel-head"><div><span class="eyebrow">01 / CODE STUDIO</span><h3>Kod muharriri</h3></div><div class="head-tools"><select id="language" aria-label="Dasturlash tili"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>TypeScript</option><option>Python</option><option>Java</option><option>Kotlin</option><option>C++</option><option>SQL</option><option>PHP</option><option>C#</option></select><button class="run-btn" id="runPreview">▶ Ishga tushirish</button><button class="secondary" id="buildApk" type="button">⬇ APK yig‘ish</button></div></div>
           <div class="file-tabs"><button class="file-tab selected" data-file="html">index.html</button><button class="file-tab" data-file="css">styles.css</button><button class="file-tab" data-file="js">script.js</button><span class="save-state" id="saveState">● Saqlangan</span></div>
@@ -63,9 +63,9 @@
         </article>
       </section>
 
-      <section class="panel glass simulator-panel"><div class="panel-head"><div><span class="eyebrow">DEVICE LAB</span><h3>Telefon va kompyuter simulyatori</h3></div><div class="sim-controls"><button class="secondary selected" data-simulator="desktop">▣ Kompyuter</button><button class="secondary" data-simulator="phone">▯ Telefon</button></div></div><div class="sim-stage"><div class="sim-caption" id="simulatorLabel">Kompyuter simulyatori · Desktop</div><p>Preview oynasini telefon yoki kompyuter o‘lchamida tekshiring. Bu UI/responsive simulyator; haqiqiy Android yoki Windows emulyatori emas.</p></div></section>
-      <section class="panel glass agents-panel"><div class="panel-head"><div><span class="eyebrow">05 / MULTI-AGENT ORCHESTRATOR</span><h3>20 ta AI mutaxassis agent</h3></div><span class="soon">BIR ORKESTRATOR · 20 ROL</span></div><p class="muted">Agent rollari bitta AI so‘rovida muvofiqlashtiriladi, shuning uchun har bir topshiriqda 20 ta alohida API chaqiruvi ketmaydi.</p><div class="agent-grid" id="agentGrid"></div></section>
-      <section class="bottom-grid">
+      <section class="panel glass simulator-panel view-section" data-view="lab"><div class="panel-head"><div><span class="eyebrow">DEVICE LAB</span><h3>Telefon va kompyuter simulyatori</h3></div><div class="sim-controls"><button class="secondary selected" data-simulator="desktop">▣ Kompyuter</button><button class="secondary" data-simulator="phone">▯ Telefon</button></div></div><div class="sim-stage"><div class="sim-caption" id="simulatorLabel">Kompyuter simulyatori · Desktop</div><p>Preview oynasini telefon yoki kompyuter o‘lchamida tekshiring. Bu UI/responsive simulyator; haqiqiy Android yoki Windows emulyatori emas.</p></div></section>
+      <section class="panel glass agents-panel view-section" data-view="agents"><div class="panel-head"><div><span class="eyebrow">05 / MULTI-AGENT ORCHESTRATOR</span><h3>20 ta AI mutaxassis agent</h3></div><span class="soon">BIR ORKESTRATOR · 20 ROL</span></div><p class="muted">Agent rollari bitta AI so‘rovida muvofiqlashtiriladi, shuning uchun har bir topshiriqda 20 ta alohida API chaqiruvi ketmaydi.</p><div class="agent-grid" id="agentGrid"></div></section>
+      <section class="bottom-grid view-section" data-view="ai">
         <article class="panel glass ai-panel"><div class="panel-head"><div><span class="eyebrow">03 / AI DEVELOPER</span><h3>AI yordamchi <span class="sparkle">✦</span></h3></div><span class="soon" id="aiBadge">BACKEND KERAK</span></div>
           <p class="muted">Vazifani yozing — ulangan AI backend loyihangiz bo‘yicha yordam beradi.</p>
           <div class="ai-messages" id="aiMessages"><div class="ai-welcome"><span class="ai-avatar">✦</span><span>Salom! Backend ulangach, kodni tahlil qilish va takliflar berishga tayyorman.</span></div></div>
@@ -79,6 +79,13 @@
       <footer>DEVSTUDIO AI <span>·</span> V1.0 <span>·</span> DESIGNED TO BUILD</footer>
     </main>
   </div>
+  <nav class="bottom-nav glass" aria-label="Asosiy navigatsiya">
+    <button class="bottom-nav-item active" data-view-target="home"><span>⌂</span><small>Asosiy</small></button>
+    <button class="bottom-nav-item" data-view-target="editor"><span>⌘</span><small>Muharrir</small></button>
+    <button class="bottom-nav-item" data-view-target="agents"><span>✦</span><small>Agentlar</small></button>
+    <button class="bottom-nav-item" data-view-target="lab"><span>▣</span><small>Sinov</small></button>
+    <button class="bottom-nav-item" data-view-target="ai"><span>◉</span><small>AI yordamchi</small></button>
+  </nav>
 
   <div class="modal-backdrop" id="settingsModal" hidden>
     <section class="settings-modal glass" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
