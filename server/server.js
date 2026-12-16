@@ -35,15 +35,16 @@ async function body(req){
 function ready(){return ORDER.map(n=>providers.find(p=>p.name===n)).filter(p=>p&&p.configured())}
 const server=http.createServer(async(req,res)=>{
  const origin=req.headers.origin||'';
+ const pathname=new URL(req.url,'http://localhost').pathname.replace(/\\/+$/,'')||'/';
  if(origin&&!allowedOrigins.has(origin))return send(res,403,{error:'Origin ruxsat etilmagan'},'');
  if(req.method==='OPTIONS'){
   if(origin&&!allowedOrigins.has(origin)){res.writeHead(403);return res.end()}
   securityHeaders(res,204,origin||'https://localhost');return res.end();
  }
- if(req.method==='GET'&&req.url==='/health'){
+ if(req.method==='GET'&&pathname==='/health'){
   const ps=ready().map(p=>p.name);return send(res,200,{status:'ok',providers:ps,aiReady:ps.length>0},origin);
  }
- if(req.method!=='POST'||req.url!=='/api/chat')return send(res,404,{error:'Endpoint topilmadi'},origin);
+ if(req.method!=='POST'||pathname!=='/api/chat')return send(res,404,{error:'Endpoint topilmadi'},origin);
  if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
  if(!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
  if(!allowed(clientIp(req)))return send(res,429,{error:'So‘rovlar limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
