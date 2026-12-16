@@ -15,14 +15,14 @@ function preview(){save();$('#preview').srcdoc=files.html.replace('</head>',`<st
 try{Object.assign(files,JSON.parse(localStorage.getItem('devstudio-files')||'{}'))}catch{}
 document.querySelectorAll('.file-tab').forEach(b=>b.onclick=()=>{save();active=b.dataset.file;setEditor()});
 editor.addEventListener('input',()=>{$('#saveState').textContent='● Saqlanmoqda…';updateLines();clearTimeout(window.saveTimer);window.saveTimer=setTimeout(save,450)});
-$('#runPreview').onclick=preview;$('#refreshPreview').onclick=preview;$('#openEditor').onclick=()=>editor.focus();$('#sampleProject').onclick=()=>{active='html';setEditor();preview()};
+$('#runPreview').onclick=preview;$('#refreshPreview').onclick=preview;$('#openEditor').onclick=()=>{switchView('editor');setTimeout(()=>editor.focus(),180)};$('#sampleProject').onclick=()=>{active='html';setEditor();preview()};
 $('#newProject').onclick=()=>{if(confirm('Yangi loyiha ochilsinmi?')){files.html='<!doctype html>\n<html><head><meta charset="utf-8"></head><body><h1>Yangi loyiha</h1></body></html>';files.css='';files.js='';active='html';setEditor();preview()}};
 $('#importBtn').onclick=()=>$('#fileInput').click();
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
 const modal=$('#settingsModal'),urlInput=$('#backendUrl'),feedback=$('#settingsFeedback');
 function openSettings(){urlInput.value=localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com';$('#accessCode').value=sessionStorage.getItem('devstudio-access-code')||'';feedback.textContent='API kalitlarini faqat backend serverda saqlang.';modal.hidden=false}
 function closeSettings(){modal.hidden=true}
-$('#openSettings').onclick=openSettings;$('#healthSettings').onclick=openSettings;$('#closeSettings').onclick=closeSettings;modal.addEventListener('click',e=>{if(e.target===modal)closeSettings()});
+$('#openSettings').onclick=openSettings;$('#healthSettings').onclick=openSettings;$('#settingsShortcut').onclick=openSettings;$('#closeSettings').onclick=closeSettings;modal.addEventListener('click',e=>{if(e.target===modal)closeSettings()});
 $('#saveBackend').onclick=()=>{const u=urlInput.value.trim();if(u&&!/^https:\/\//i.test(u)){feedback.textContent='HTTPS manzil kiriting';return}if(u)localStorage.setItem('devstudio-backend-url',u);else localStorage.removeItem('devstudio-backend-url');const code=$('#accessCode').value.trim();if(code)sessionStorage.setItem('devstudio-access-code',code);else sessionStorage.removeItem('devstudio-access-code');updateBackendStatus();feedback.textContent=u?'Backend manzili saqlandi':'Backend URL tozalandi'};
 function updateBackendStatus(){const on=!!localStorage.getItem('devstudio-backend-url');$('#backendHealth').textContent=on?'Manzil kiritilgan':'Ulanmagan';$('#aiBadge').textContent=on?'AI ENDPOINT SOZLANGAN':'BACKEND KERAK';$('#connectionLabel').textContent=on?'Backend manzili kiritilgan':'Frontend tayyor'}
 async function testBackend(){const u=urlInput.value.trim().replace(/\/+$/,'');if(!u){feedback.textContent='Avval backend URL kiriting';return}feedback.textContent='Tekshirilmoqda…';try{const base=u.replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');const r=await fetch(base+'/health',{method:'GET',cache:'no-store'});const d=await r.json().catch(()=>({}));feedback.textContent=r.ok&&d.status==='ok'?'Server ishlayapti. AI: '+((d.providers||[]).join(', ')||'hali provayder yo‘q'):'HTTP '+r.status+' — '+(d.error||'Health tekshiruvi muvaffaqiyatsiz')}catch{feedback.textContent='Ulanmadi. URL, server va CORS ni tekshiring'}}
@@ -80,3 +80,12 @@ $('#startApkBuild').onclick=async()=>{
 };
 document.querySelectorAll('.nav-item[data-panel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav-item[data-panel]').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.panel==='workspace')$('#workspace').scrollIntoView({behavior:'smooth'});else{addMessage(b.textContent.trim()+' bo‘limi keyingi bosqichda kengaytiriladi.','assistant');document.querySelector('.ai-panel').scrollIntoView({behavior:'smooth'})}});
 setEditor();preview();updateBackendStatus();renderAgents([]);setSimulator('desktop');
+
+function switchView(view){
+ document.querySelectorAll('.view-section').forEach(section=>{section.hidden=section.dataset.view!==view});
+ document.querySelectorAll('.bottom-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.viewTarget===view));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.bottom-nav-item').forEach(button=>button.addEventListener('click',()=>switchView(button.dataset.viewTarget)));
+
+switchView('home');
