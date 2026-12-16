@@ -1,26 +1,34 @@
-# DevStudio AI v1.0 — boshlang‘ich prototip
+# DevStudio AI v1.0
 
-## Ishga tushirish
-1. Node.js 20+ o‘rnating.
-2. Terminalda loyiha papkasiga kiring.
-3. `npm install`
-4. `npm run start`
-5. Terminal ko‘rsatgan lokal manzilni brauzerda oching.
+Rangli Glassmorphism interfeysli kod muharriri va Live Preview prototipi.
 
-## Hozir ishlaydigan imkoniyatlar
-- Responsive Glass UI (telefon va desktop)
-- HTML, CSS va JavaScript uchun uchta demo fayl
-- Kodni tahrirlash va localStorage orqali saqlash
-- HTML/CSS/JS live preview (sandbox iframe)
+## GitHub Pages
+GitHub Pages faqat frontendni joylaydi. AI yordamchi uchun alohida Node.js backend kerak.
+
+## Hozir ishlaydigan qismlar
+- Telefon va desktop uchun moslashuvchan Glass UI
+- HTML/CSS/JavaScript tahriri, lokal saqlash va sandbox preview
 - Fayl import qilish
-- 11 ta til tanlovi (hozircha qolgan tillar uchun to‘liq compiler/runtime ulanmagan)
+- AI backend URL sozlamasi
+- Backendga alohida ulanish kodi (faqat joriy brauzer sessiyasida saqlanadi)
 
-## Keyingi bosqichlar
-- Monaco Editor integratsiyasi
-- Backend va autentifikatsiya
-- AI API server-side integratsiyasi (API kalitini APK yoki brauzerga joylamaslik)
-- Python/Java/Kotlin/C++/C#/PHP/SQL uchun xavfsiz server-side runner
-- Testlar, GitHub OAuth va Android Capacitor build
+## AI backendni ishga tushirish
+1. Node.js 20 yoki undan yangi versiyani o‘rnating.
+2. Terminalda npm run backend buyrug‘i bilan serverni ishga tushiring.
+3. Hosting xizmatida quyidagi maxfiy environment variable'larni belgilang:
+   - OPENAI_API_KEY — OpenAI API kaliti
+   - DEVSTUDIO_ACCESS_CODE — o‘zingiz yaratadigan uzun, taxmin qilish qiyin ulanish kodi
+   - ALLOWED_ORIGIN — https://saidolimxon999.github.io
+   - OPENAI_MODEL — ixtiyoriy; standart: gpt-4.1-mini
+4. Hosting serveringiz URL manzilini DevStudio AI > AI sozlamalariga kiriting. Backend endpoint oxiri /api/chat bo‘lsin.
+5. Serverda belgilangan DEVSTUDIO_ACCESS_CODE ni AI sozlamalaridagi shaxsiy ulanish kodi maydoniga kiriting.
 
-## Xavfsizlik
-Foydalanuvchi kodini to‘g‘ridan-to‘g‘ri serverda cheklanmagan holda bajarmang. Har bir til uchun izolyatsiyalangan sandbox, resurs limitlari va timeout kerak.
+## Muhim xavfsizlik
+- OpenAI API kalitini index.html, src/app.js, APK yoki GitHub repository'ga hech qachon yozmang.
+- API kaliti faqat backend hosting muhitidagi secret/environment variable sifatida saqlanadi.
+- Backend IP rate-limit va alohida ulanish kodi bilan himoyalangan. Production uchun hosting darajasida ham rate limit, usage limit va monitoring yoqing.
+- API ishlatilishi alohida to‘lovga olib kelishi mumkin; limitlarni oldindan belgilang.
+- Bu backend hozircha AI javoblarini qaytaradi; AI tomonidan fayllarni bevosita o‘zgartirish keyingi bosqichda qo‘shiladi.
+
+## Mahalliy frontend
+npm install so‘ng npm run start buyrug‘ini ishlating.
