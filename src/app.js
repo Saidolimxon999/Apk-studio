@@ -20,7 +20,7 @@ $('#newProject').onclick=()=>{if(confirm('Yangi loyiha ochilsinmi?')){files.html
 $('#importBtn').onclick=()=>$('#fileInput').click();
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
 const modal=$('#settingsModal'),urlInput=$('#backendUrl'),feedback=$('#settingsFeedback');
-function openSettings(){urlInput.value=localStorage.getItem('devstudio-backend-url')||'';$('#accessCode').value=sessionStorage.getItem('devstudio-access-code')||'';feedback.textContent='API kalitlarini faqat backend serverda saqlang.';modal.hidden=false}
+function openSettings(){urlInput.value=localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com';$('#accessCode').value=sessionStorage.getItem('devstudio-access-code')||'';feedback.textContent='API kalitlarini faqat backend serverda saqlang.';modal.hidden=false}
 function closeSettings(){modal.hidden=true}
 $('#openSettings').onclick=openSettings;$('#healthSettings').onclick=openSettings;$('#closeSettings').onclick=closeSettings;modal.addEventListener('click',e=>{if(e.target===modal)closeSettings()});
 $('#saveBackend').onclick=()=>{const u=urlInput.value.trim();if(u&&!/^https:\/\//i.test(u)){feedback.textContent='HTTPS manzil kiriting';return}if(u)localStorage.setItem('devstudio-backend-url',u);else localStorage.removeItem('devstudio-backend-url');const code=$('#accessCode').value.trim();if(code)sessionStorage.setItem('devstudio-access-code',code);else sessionStorage.removeItem('devstudio-access-code');updateBackendStatus();feedback.textContent=u?'Backend manzili saqlandi':'Backend URL tozalandi'};
