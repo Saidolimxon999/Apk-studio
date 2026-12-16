@@ -35,7 +35,7 @@ async function body(req){
 function ready(){return ORDER.map(n=>providers.find(p=>p.name===n)).filter(p=>p&&p.configured())}
 const server=http.createServer(async(req,res)=>{
  const origin=req.headers.origin||'';
- const pathname=new URL(req.url,'http://localhost').pathname.replace(/\\/+$/,'')||'/';
+ const pathname=new URL(req.url,'http://localhost').pathname.replace(/\/+$/,'')||'/';
  if(origin&&!allowedOrigins.has(origin))return send(res,403,{error:'Origin ruxsat etilmagan'},'');
  if(req.method==='OPTIONS'){
   if(origin&&!allowedOrigins.has(origin)){res.writeHead(403);return res.end()}
