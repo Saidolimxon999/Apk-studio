@@ -3,70 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#080d19">
-  <title>DevStudio AI</title>
+  <meta name="theme-color" content="#080b18">
+  <meta name="description" content="DevStudio AI — kod yozish, preview va AI yordamchi">
+  <title>DevStudio AI — Developer Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div class="app-shell">
     <aside class="sidebar glass">
-      <div class="brand"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>DEVELOPER STUDIO</small></span></div>
-      <button class="new-project" id="newProject">＋ Yangi loyiha</button>
+      <a class="brand" href="#" aria-label="DevStudio AI bosh sahifa"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>BUILD · TEST · SHIP</small></span></a>
+      <button class="new-project" id="newProject"><span>＋</span> Yangi loyiha</button>
+      <div class="nav-label">WORKSPACE</div>
       <nav>
-        <button class="nav-item active" data-panel="workspace">▦ <span>Ish maydoni</span></button>
-        <button class="nav-item" data-panel="projects">▣ <span>Loyihalar</span></button>
-        <button class="nav-item" data-panel="tests">◈ <span>Test markazi</span></button>
-        <button class="nav-item" data-panel="github">⌘ <span>GitHub</span></button>
-        <button class="nav-item" data-panel="settings">⚙ <span>Sozlamalar</span></button>
+        <button class="nav-item active" data-panel="workspace"><span class="nav-icon">▦</span>Ish maydoni</button>
+        <button class="nav-item" data-panel="projects"><span class="nav-icon">▣</span>Loyihalar</button>
+        <button class="nav-item" data-panel="tests"><span class="nav-icon">◈</span>Test markazi</button>
+        <button class="nav-item" data-panel="github"><span class="nav-icon">⌘</span>GitHub</button>
       </nav>
-      <div class="sidebar-bottom"><span class="status-dot"></span> Lokal rejim <small>AI server ulanmagan</small></div>
+      <div class="nav-label nav-label-settings">PREFERENCES</div>
+      <button class="nav-item" id="openSettings"><span class="nav-icon">⚙</span>AI sozlamalari</button>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionLabel">Frontend tayyor</span><small>AI backend ulanishi kutilmoqda</small></div>
     </aside>
 
     <main class="main">
       <header class="topbar glass">
-        <div><div class="eyebrow">DEVELOPMENT WORKSPACE</div><h1>Salom, dasturchi 👋</h1></div>
-        <div class="top-actions"><span class="device-pill">● Responsive</span><button class="icon-btn" id="importBtn" title="Fayl import qilish">⇧</button><button class="avatar">DS</button></div>
+        <div><div class="eyebrow">DEVELOPMENT WORKSPACE <span class="eyebrow-dot"></span> V1.0</div><h1>Salom, dasturchi <span class="wave">✦</span></h1></div>
+        <div class="top-actions"><span class="device-pill"><i></i> RESPONSIVE</span><button class="icon-btn" id="importBtn" title="Fayl import qilish">⇧</button><button class="avatar">DS</button></div>
       </header>
 
       <section class="welcome glass">
-        <div><span class="eyebrow cyan">DEVSTUDIO AI · V1.0</span><h2>G‘oyangizni <span>ishga tushiring.</span></h2>
-        <p>Kod yozing, natijani ko‘ring va loyihangizni bir joyda boshqaring.</p>
-        <div class="welcome-actions"><button class="primary" id="openEditor">Muharrirni ochish</button><button class="secondary" id="sampleProject">Namuna loyihani yuklash</button></div></div>
-        <div class="orb"><div class="orb-core">{" }"</div></div>
+        <div class="welcome-copy"><span class="hero-kicker"><i></i> YOUR CREATIVE WORKSPACE</span><h2>G‘oyangizni <span>ishga tushiring.</span></h2>
+        <p>Kod yozing, natijani real vaqtda ko‘ring va AI yordamida loyihangizni rivojlantiring.</p>
+        <div class="welcome-actions"><button class="primary" id="openEditor">Muharrirni ochish <span>↗</span></button><button class="secondary" id="sampleProject">Namuna loyihani yuklash</button></div></div>
+        <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-cube"><span>&lt;/&gt;</span></div><div class="float-chip chip-a">AI ✦</div><div class="float-chip chip-b">01 / CODE</div></div>
       </section>
 
       <section class="stats">
-        <article class="stat glass"><span>LOYIHALAR</span><strong id="projectCount">01</strong><small>Ushbu qurilmada</small></article>
-        <article class="stat glass"><span>QO‘LLAB-QUVVATLANADIGAN TILLAR</span><strong>11</strong><small>HTML dan C# gacha</small></article>
-        <article class="stat glass"><span>MUHARRIR HOLATI</span><strong class="online-text">Tayyor</strong><small>Mahalliy preview faol</small></article>
+        <article class="stat glass"><div class="stat-icon violet">▣</div><div><span>LOYIHALAR</span><strong id="projectCount">01</strong><small>Ushbu qurilmada</small></div></article>
+        <article class="stat glass"><div class="stat-icon cyan">⌘</div><div><span>DASTURLASH TILLARI</span><strong>11</strong><small>HTML dan C# gacha</small></div></article>
+        <article class="stat glass"><div class="stat-icon green">✦</div><div><span>MUHARRIR HOLATI</span><strong class="online-text">Tayyor</strong><small>Live preview faol</small></div></article>
       </section>
 
       <section class="workspace-grid" id="workspace">
         <article class="panel glass editor-panel">
-          <div class="panel-head"><div><span class="eyebrow">CODE STUDIO</span><h3>Kod muharriri</h3></div><div class="head-tools"><select id="language"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>TypeScript</option><option>Python</option><option>Java</option><option>Kotlin</option><option>C++</option><option>SQL</option><option>PHP</option><option>C#</option></select><button class="run-btn" id="runPreview">▶ Ishga tushirish</button></div></div>
-          <div class="file-tabs"><button class="file-tab selected" data-file="html">index.html</button><button class="file-tab" data-file="css">styles.css</button><button class="file-tab" data-file="js">script.js</button><span class="save-state" id="saveState">Saqlangan</span></div>
+          <div class="panel-head"><div><span class="eyebrow">01 / CODE STUDIO</span><h3>Kod muharriri</h3></div><div class="head-tools"><select id="language" aria-label="Dasturlash tili"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>TypeScript</option><option>Python</option><option>Java</option><option>Kotlin</option><option>C++</option><option>SQL</option><option>PHP</option><option>C#</option></select><button class="run-btn" id="runPreview">▶ Ishga tushirish</button></div></div>
+          <div class="file-tabs"><button class="file-tab selected" data-file="html">index.html</button><button class="file-tab" data-file="css">styles.css</button><button class="file-tab" data-file="js">script.js</button><span class="save-state" id="saveState">● Saqlangan</span></div>
           <textarea id="codeEditor" spellcheck="false" aria-label="Kod muharriri"></textarea>
-          <div class="editor-foot"><span id="lineCount">1 qator</span><span>UTF-8 · Spaces: 2</span></div>
+          <div class="editor-foot"><span id="lineCount">1 qator</span><span>UTF-8 <i>·</i> SPACES: 2</span></div>
         </article>
         <article class="panel glass preview-panel">
-          <div class="panel-head"><div><span class="eyebrow">LIVE PREVIEW</span><h3>Natija oynasi</h3></div><span class="preview-status"><i></i> Tayyor</span></div>
-          <div class="preview-toolbar"><span>● ● ●</span><span>localhost / preview</span><button id="refreshPreview">↻</button></div>
+          <div class="panel-head"><div><span class="eyebrow">02 / LIVE PREVIEW</span><h3>Natija oynasi</h3></div><span class="preview-status"><i></i> READY</span></div>
+          <div class="preview-toolbar"><span class="window-dots"><i></i><i></i><i></i></span><span>devstudio / preview</span><button id="refreshPreview" title="Yangilash">↻</button></div>
           <iframe id="preview" title="Loyiha natijasi" sandbox="allow-scripts"></iframe>
-          <div class="preview-foot">Preview xavfsiz sandbox ichida ishlaydi.</div>
+          <div class="preview-foot">Preview izolyatsiyalangan sandbox ichida ishlaydi.</div>
         </article>
       </section>
 
       <section class="bottom-grid">
-        <article class="panel glass"><div class="panel-head"><div><span class="eyebrow">AI DEVELOPER</span><h3>AI yordamchi</h3></div><span class="soon">SERVER KERAK</span></div>
-          <p class="muted">AI kod yozishi va fayllarni tuzatishi uchun himoyalangan backend hamda API kaliti ulanishi kerak.</p>
-          <div class="ai-input"><input id="aiPrompt" placeholder="Masalan: sahifani mobilga moslashtir..."><button id="aiSend">↑</button></div><div class="ai-note" id="aiNote">AI server hali sozlanmagan. Hozircha muharrir va preview ishlaydi.</div>
+        <article class="panel glass ai-panel"><div class="panel-head"><div><span class="eyebrow">03 / AI DEVELOPER</span><h3>AI yordamchi <span class="sparkle">✦</span></h3></div><span class="soon" id="aiBadge">BACKEND KERAK</span></div>
+          <p class="muted">Vazifani yozing — ulangan AI backend loyihangiz bo‘yicha yordam beradi.</p>
+          <div class="ai-messages" id="aiMessages"><div class="ai-welcome"><span class="ai-avatar">✦</span><span>Salom! Backend ulangach, kodni tahlil qilish va takliflar berishga tayyorman.</span></div></div>
+          <div class="ai-input"><input id="aiPrompt" placeholder="Masalan: ushbu sahifani mobilga moslashtir..." autocomplete="off"><button id="aiSend" aria-label="Yuborish">↑</button></div><div class="ai-note" id="aiNote">AI server manzili AI sozlamalarida kiritiladi. API kalitini bu sahifaga yozmang.</div>
         </article>
-        <article class="panel glass"><div class="panel-head"><div><span class="eyebrow">PROJECT HEALTH</span><h3>Loyiha holati</h3></div><span class="health">● Lokal</span></div>
-          <div class="health-row"><span>HTML preview</span><b>Faol</b></div><div class="health-row"><span>Fayllarni saqlash</span><b>Faol</b></div><div class="health-row"><span>AI backend</span><b class="pending">Kutilmoqda</b></div><div class="health-row"><span>Avtomatik testlar</span><b class="pending">Keyingi bosqich</b></div>
+        <article class="panel glass health-panel"><div class="panel-head"><div><span class="eyebrow">04 / PROJECT HEALTH</span><h3>Loyiha holati</h3></div><span class="health">● LOKAL</span></div>
+          <div class="health-row"><span>HTML live preview</span><b>Faol</b></div><div class="health-row"><span>Fayllarni saqlash</span><b>Faol</b></div><div class="health-row"><span>AI backend</span><b class="pending" id="backendHealth">Ulanmagan</b></div><div class="health-row"><span>Ko‘p tilli runner</span><b class="pending">Keyingi bosqich</b></div>
+          <button class="settings-link" id="healthSettings">AI ulanishini sozlash <span>→</span></button>
         </article>
       </section>
-      <footer>DevStudio AI <span>·</span> V1.0 Prototype <span>·</span> Glass Interface</footer>
+      <footer>DEVSTUDIO AI <span>·</span> V1.0 <span>·</span> DESIGNED TO BUILD</footer>
     </main>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <section class="settings-modal glass" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head"><div><span class="eyebrow">CONFIGURATION</span><h2 id="settingsTitle">AI ulanish sozlamalari</h2></div><button class="close-modal" id="closeSettings" aria-label="Yopish">×</button></div>
+      <div class="security-callout"><span>🔒</span><p><b>API kalitini bu yerga kiritmang.</b><br>Sayt GitHub Pages'da ochiq. Kalit serverda maxfiy environment variable sifatida saqlanishi kerak.</p></div>
+      <label for="backendUrl">AI backend URL</label><input class="settings-input" id="backendUrl" type="url" placeholder="https://your-api.example.com/api/chat">
+      <p class="field-help">Bu manzil maxfiy emas. Ulangan server OPENAI_API_KEY kalitini o‘zida saqlaydi.</p>
+      <div class="modal-actions"><button class="secondary" id="testBackend">Ulanishni tekshirish</button><button class="primary" id="saveBackend">Saqlash</button></div>
+      <div class="settings-feedback" id="settingsFeedback" role="status">Hozircha backend ulanmagan.</div>
+      <div class="modal-foot">API kalitini himoyalash bo‘yicha: <a href="https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety" target="_blank" rel="noopener">OpenAI xavfsizlik tavsiyalari ↗</a></div>
+    </section>
   </div>
   <input type="file" id="fileInput" hidden accept=".html,.htm,.txt,.css,.js,.json">
   <script src="src/app.js"></script>
