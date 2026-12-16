@@ -68,7 +68,7 @@ $('#startApkBuild').onclick=async()=>{
    await new Promise(resolve=>setTimeout(resolve,5000));
    const s=await fetch(endpoint+'/api/build-apk/status?key='+encodeURIComponent(d.buildKey),{headers:{'Authorization':headers.Authorization},cache:'no-store'});
    const state=await s.json();if(!s.ok)throw Error(state.error||'Build holatini olishda xato');
-   if(state.status==='success'&&state.downloadUrl){apkFeedback.textContent='APK tayyor. Yuklash boshlanmoqda…';const a=document.createElement('a');a.href=state.downloadUrl;a.download=(payload.appName.replace(/[^a-z0-9_-]/gi,'_')||'app')+'.apk';document.body.appendChild(a);a.click();a.remove();apkFeedback.textContent='APK yuklash boshlandi. Telefoningizdagi Yuklanmalar papkasini tekshiring.';done=true;break}
+   if(state.status==='success'&&state.downloadUrl){apkFeedback.textContent='APK tayyor. Yuklab olinmoqda…';const file=await fetch(endpoint+state.downloadUrl,{headers:{'Authorization':headers.Authorization}});if(!file.ok)throw Error('APK faylini yuklab bo‘lmadi');const blob=await file.blob(),objectUrl=URL.createObjectURL(blob),a=document.createElement('a');a.href=objectUrl;a.download=(payload.appName.replace(/[^a-z0-9_-]/gi,'_')||'app')+'.apk';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);apkFeedback.textContent='APK yuklash boshlandi. Telefoningizdagi Yuklanmalar papkasini tekshiring.';done=true;break}
    if(state.status==='failed')throw Error(state.error||'APK build muvaffaqiyatsiz tugadi');
    apkFeedback.textContent='Android build ishlayapti… '+(i+1)*5+' soniya';
   }
