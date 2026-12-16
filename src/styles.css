@@ -109,3 +109,7 @@ button{font-family:inherit}button:hover{filter:brightness(1.12)}button:active{tr
   .bottom-nav{grid-auto-columns:72px;width:calc(100% - 20px);padding:7px 8px;justify-content:start}
   .bottom-nav-item small{font-size:9px}
 }
+
+/* Keep the fixed navigation above all page content and reliably tappable. */
+.bottom-nav{z-index:9999!important;pointer-events:auto!important;isolation:isolate}
+.bottom-nav-item{position:relative;z-index:1;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
