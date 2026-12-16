@@ -53,7 +53,7 @@ $('#startApkBuild').onclick=async()=>{
  const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\\/+$/,'');
  if(!endpoint){apkFeedback.textContent='Avval AI sozlamalarida backend URL kiriting.';return}
  save();
- const payload={appName:apkName.value.trim(),appId:apkId.value.trim(),iconPrompt:apkIconPrompt.value.trim(),html:files.html,css:files.css,js:files.js};
+ const payload={appName:apkName.value.trim(),appId:apkId.value.trim(),iconPrompt:apkIconPrompt.value.trim(),iconSvg:refreshApkIcon(),html:files.html,css:files.css,js:files.js};
  const size=new Blob([JSON.stringify(payload)]).size;
  if(size>58000){apkFeedback.textContent='Loyiha juda katta ('+(size/1024).toFixed(1)+' KB). APK build uchun kod hajmini 58 KB dan kamaytiring.';return}
  if(!/^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
