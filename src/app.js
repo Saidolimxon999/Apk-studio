@@ -161,3 +161,24 @@ if (gameFrame) gameFrame.srcdoc = gameStarter;
 document.querySelectorAll('[data-engine]').forEach(button => button.addEventListener('click', () => { document.querySelectorAll('[data-engine]').forEach(item => item.classList.toggle('selected', item === button)); const label=document.querySelector('#gameEngineLabel'); if(label) label.textContent='Tanlangan dvigatel: '+button.dataset.engine; }));
 document.querySelector('#reloadGamePreview')?.addEventListener('click', () => { if(gameFrame) gameFrame.srcdoc=gameStarter; });
 document.querySelector('#createGameTemplate')?.addEventListener('click', () => { files.html=gameStarter; files.css=''; files.js=''; active='html'; setEditor(); save(); preview(); switchView('editor'); });
+
+
+// GitHub repository Auto-Diagnosis and safe Auto-Fix
+const repoStatus=document.querySelector('#repoStatus'),repoReport=document.querySelector('#repoReport');
+async function runRepoTask(mode){
+ const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\\/+$/,'').replace(/\\/api\\/chat$/i,'').replace(/\\/health$/i,'');
+ const code=sessionStorage.getItem('devstudio-access-code')||'';
+ if(!endpoint){repoStatus.textContent='Avval AI sozlamalarida backend URL kiriting.';return}
+ const diagnose=$('#repoDiagnose'),fix=$('#repoAutoFix');diagnose.disabled=true;fix.disabled=true;
+ repoStatus.textContent=mode==='diagnose'?'GitHub repository tekshirilmoqda…':'AI kodni tekshirib, tuzatish tayyorlamoqda…';repoReport.textContent='Iltimos, kuting…';
+ try{
+  const response=await fetch(endpoint+'/api/repo/'+(mode==='diagnose'?'diagnose':'auto-fix'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+code},body:JSON.stringify({request:mode==='auto-fix'?'Aniqlangan xatolarni ehtiyotkorlik bilan tuzat. Faqat aniq isbotlangan muammolarni o‘zgartir.':'Loyihani to‘liq diagnostika qil.'})});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'HTTP '+response.status);
+  repoStatus.textContent=data.status==='pull_request_created'?'Tuzatishlar branchga yuborildi va Pull Request ochildi.': 'Diagnostika yakunlandi.';
+  repoReport.textContent=[data.report||data.summary||'Natija mavjud emas.',data.pullRequest?'\\nPull Request: '+data.pullRequest:'',data.branch?'\\nBranch: '+data.branch:'',data.checks?'\\nTekshiruvlar: '+JSON.stringify(data.checks,null,2):''].join('');
+  if(data.pullRequest){const link=document.createElement('a');link.href=data.pullRequest;link.target='_blank';link.rel='noopener';link.textContent='GitHub Pull Request’ni ochish ↗';link.style.display='inline-block';link.style.marginTop='10px';link.style.color='#82eaff';repoReport.append(document.createTextNode('\\n'));repoReport.after(link)}
+ }catch(error){repoStatus.textContent='Xatolik: '+error.message;repoReport.textContent='Backend URL, maxfiy ulanish kodi, GITHUB_TOKEN va GitHub ruxsatlarini tekshiring.'}
+ finally{diagnose.disabled=false;fix.disabled=false}
+}
+$('#repoDiagnose')?.addEventListener('click',()=>runRepoTask('diagnose'));
+$('#repoAutoFix')?.addEventListener('click',()=>runRepoTask('fix'));
