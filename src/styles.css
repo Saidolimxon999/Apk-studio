@@ -39,3 +39,7 @@ button{font-family:inherit}button:hover{filter:brightness(1.12)}button:active{tr
 @keyframes sectionIn{from{opacity:.45;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:680px){.app-shell{padding:8px 8px 105px}.bottom-nav{bottom:max(9px,env(safe-area-inset-bottom));padding:7px 6px;border-radius:19px}.bottom-nav-item{padding:7px 1px}.bottom-nav-item span{font-size:19px}.bottom-nav-item small{font-size:8px}.topbar{position:sticky;top:7px;z-index:8;backdrop-filter:blur(25px)}.welcome{margin-top:10px}}
 @media(min-width:681px){.bottom-nav{bottom:18px}.app-shell{padding-bottom:115px}}
+
+/* Reliable touch and keyboard editing on mobile browsers */
+#codeEditor{position:relative;z-index:2;pointer-events:auto!important;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:pan-y;opacity:1;}
+#codeEditor:disabled{opacity:1;cursor:text;}
