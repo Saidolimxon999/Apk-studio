@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d19">
+  <title>DevStudio AI</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar glass">
+      <div class="brand"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>DEVELOPER STUDIO</small></span></div>
+      <button class="new-project" id="newProject">＋ Yangi loyiha</button>
+      <nav>
+        <button class="nav-item active" data-panel="workspace">▦ <span>Ish maydoni</span></button>
+        <button class="nav-item" data-panel="projects">▣ <span>Loyihalar</span></button>
+        <button class="nav-item" data-panel="tests">◈ <span>Test markazi</span></button>
+        <button class="nav-item" data-panel="github">⌘ <span>GitHub</span></button>
+        <button class="nav-item" data-panel="settings">⚙ <span>Sozlamalar</span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Lokal rejim <small>AI server ulanmagan</small></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar glass">
+        <div><div class="eyebrow">DEVELOPMENT WORKSPACE</div><h1>Salom, dasturchi 👋</h1></div>
+        <div class="top-actions"><span class="device-pill">● Responsive</span><button class="icon-btn" id="importBtn" title="Fayl import qilish">⇧</button><button class="avatar">DS</button></div>
+      </header>
+
+      <section class="welcome glass">
+        <div><span class="eyebrow cyan">DEVSTUDIO AI · V1.0</span><h2>G‘oyangizni <span>ishga tushiring.</span></h2>
+        <p>Kod yozing, natijani ko‘ring va loyihangizni bir joyda boshqaring.</p>
+        <div class="welcome-actions"><button class="primary" id="openEditor">Muharrirni ochish</button><button class="secondary" id="sampleProject">Namuna loyihani yuklash</button></div></div>
+        <div class="orb"><div class="orb-core">{" }"</div></div>
+      </section>
+
+      <section class="stats">
+        <article class="stat glass"><span>LOYIHALAR</span><strong id="projectCount">01</strong><small>Ushbu qurilmada</small></article>
+        <article class="stat glass"><span>QO‘LLAB-QUVVATLANADIGAN TILLAR</span><strong>11</strong><small>HTML dan C# gacha</small></article>
+        <article class="stat glass"><span>MUHARRIR HOLATI</span><strong class="online-text">Tayyor</strong><small>Mahalliy preview faol</small></article>
+      </section>
+
+      <section class="workspace-grid" id="workspace">
+        <article class="panel glass editor-panel">
+          <div class="panel-head"><div><span class="eyebrow">CODE STUDIO</span><h3>Kod muharriri</h3></div><div class="head-tools"><select id="language"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>TypeScript</option><option>Python</option><option>Java</option><option>Kotlin</option><option>C++</option><option>SQL</option><option>PHP</option><option>C#</option></select><button class="run-btn" id="runPreview">▶ Ishga tushirish</button></div></div>
+          <div class="file-tabs"><button class="file-tab selected" data-file="html">index.html</button><button class="file-tab" data-file="css">styles.css</button><button class="file-tab" data-file="js">script.js</button><span class="save-state" id="saveState">Saqlangan</span></div>
+          <textarea id="codeEditor" spellcheck="false" aria-label="Kod muharriri"></textarea>
+          <div class="editor-foot"><span id="lineCount">1 qator</span><span>UTF-8 · Spaces: 2</span></div>
+        </article>
+        <article class="panel glass preview-panel">
+          <div class="panel-head"><div><span class="eyebrow">LIVE PREVIEW</span><h3>Natija oynasi</h3></div><span class="preview-status"><i></i> Tayyor</span></div>
+          <div class="preview-toolbar"><span>● ● ●</span><span>localhost / preview</span><button id="refreshPreview">↻</button></div>
+          <iframe id="preview" title="Loyiha natijasi" sandbox="allow-scripts"></iframe>
+          <div class="preview-foot">Preview xavfsiz sandbox ichida ishlaydi.</div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel glass"><div class="panel-head"><div><span class="eyebrow">AI DEVELOPER</span><h3>AI yordamchi</h3></div><span class="soon">SERVER KERAK</span></div>
+          <p class="muted">AI kod yozishi va fayllarni tuzatishi uchun himoyalangan backend hamda API kaliti ulanishi kerak.</p>
+          <div class="ai-input"><input id="aiPrompt" placeholder="Masalan: sahifani mobilga moslashtir..."><button id="aiSend">↑</button></div><div class="ai-note" id="aiNote">AI server hali sozlanmagan. Hozircha muharrir va preview ishlaydi.</div>
+        </article>
+        <article class="panel glass"><div class="panel-head"><div><span class="eyebrow">PROJECT HEALTH</span><h3>Loyiha holati</h3></div><span class="health">● Lokal</span></div>
+          <div class="health-row"><span>HTML preview</span><b>Faol</b></div><div class="health-row"><span>Fayllarni saqlash</span><b>Faol</b></div><div class="health-row"><span>AI backend</span><b class="pending">Kutilmoqda</b></div><div class="health-row"><span>Avtomatik testlar</span><b class="pending">Keyingi bosqich</b></div>
+        </article>
+      </section>
+      <footer>DevStudio AI <span>·</span> V1.0 Prototype <span>·</span> Glass Interface</footer>
+    </main>
+  </div>
+  <input type="file" id="fileInput" hidden accept=".html,.htm,.txt,.css,.js,.json">
+  <script src="src/app.js"></script>
+</body>
+</html>
