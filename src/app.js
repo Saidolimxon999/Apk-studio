@@ -21,9 +21,9 @@ function buildPreviewDocument(){
  style.textContent=String(files.css||'');
  doc.head.appendChild(style);
  const script=doc.createElement('script');
- script.textContent=String(files.js||'').replace(/<\\/script/gi,'<\\\\/script');
+ script.textContent=String(files.js||'').replace(/<\/script/gi,'<\\/script');
  doc.body.appendChild(script);
- return '<!doctype html>\\n'+doc.documentElement.outerHTML;
+ return '<!doctype html>\n'+doc.documentElement.outerHTML;
 }
 function preview(){
  save();
