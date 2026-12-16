@@ -34,6 +34,47 @@ function setSimulator(mode){const frame=$('#preview');frame.classList.toggle('ph
 document.querySelectorAll('[data-simulator]').forEach(b=>b.onclick=()=>setSimulator(b.dataset.simulator));
 async function sendAI(){const prompt=$('#aiPrompt').value.trim(),endpoint=localStorage.getItem('devstudio-backend-url');if(!prompt)return;addMessage(prompt,'user');$('#aiPrompt').value='';if(!endpoint){addMessage('AI backend ulanmagan. AI sozlamalaridan server URL kiriting.','assistant');return}$('#aiSend').disabled=true;$('#aiNote').textContent='20 mutaxassis agent vazifani ko‘rib chiqmoqda…';renderAgents(agentRoster.map(a=>a[0]));try{const apiUrl=endpoint.trim().replace(/\/+$/,'').replace(/\/health$/i,'').replace(/\/api\/chat$/i,'')+'/api/chat';const r=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')},body:JSON.stringify({message:prompt,language:$('#language').value,project:{html:files.html,css:files.css,js:files.js}})}),data=await r.json();if(!r.ok)throw Error(data.error||'HTTP '+r.status);addMessage(data.reply||'AI javobi bo‘sh', 'assistant');if(data.changes?.length)offerChanges(data.changes);renderAgents((data.agents||[]).map(a=>a.id));$('#aiNote').textContent='Provayder: '+(data.provider||'AI')+'. Taklifni tekshirib keyin qo‘llang.'}catch(e){addMessage('Xatolik: '+e.message,'assistant');$('#aiNote').textContent='Backend yoki provayder sozlamasini tekshiring';renderAgents([])}finally{$('#aiSend').disabled=false}}
 $('#aiSend').onclick=sendAI;$('#aiPrompt').addEventListener('keydown',e=>{if(e.key==='Enter')sendAI()});
-$('#buildApk').onclick=()=>window.open('https://github.com/Saidolimxon999/Apk-studio/actions/workflows/build-apk.yml','_blank','noopener');
+// Android APK builder: build the current editor project, not DevStudio itself.
+function makeIconSvg(label,prompt){
+ const colors=prompt.toLowerCase().includes('yashil')?['#00d68f','#006b72']:prompt.toLowerCase().includes('qizil')?['#ff6b6b','#7c173c']:prompt.toLowerCase().includes('oltin')?['#ffd166','#9c4f16']:['#65eaff','#7357ff'];
+ const glyph=(label.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2)||'APP').toUpperCase();
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="'+colors[1]+'"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#10172c"/><rect x="30" y="30" width="452" height="452" rx="96" fill="url(#g)"/><circle cx="256" cy="256" r="156" fill="#ffffff" opacity=".13"/><text x="256" y="300" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+(glyph.length>1?150:210)+'" font-weight="800" fill="white">'+glyph.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text></svg>';
+}
+const apkModal=$('#apkModal'),apkName=$('#apkName'),apkId=$('#apkId'),apkIconPrompt=$('#apkIconPrompt'),apkPreview=$('#apkIconPreview'),apkSize=$('#apkSize'),apkFeedback=$('#apkFeedback');
+function refreshApkIcon(){const svg=makeIconSvg(apkName.value||'My App',apkIconPrompt.value||'Neon');apkPreview.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return svg}
+function estimateApkSize(){const bytes=new Blob([files.html,files.css,files.js]).size;const mb=(5.2+bytes/1048576*1.35).toFixed(1);apkSize.textContent='Taxminiy APK hajmi: '+mb+' MB · yakuniy hajm buildga bog‘liq'}
+$('#buildApk').onclick=()=>{apkModal.hidden=false;apkName.value='Mening ilovam';apkId.value='uz.devstudio.myapp';refreshApkIcon();estimateApkSize();apkFeedback.textContent='Loyiha kodlari APK uchun tayyorlanadi.'};
+$('#closeApk').onclick=()=>apkModal.hidden=true;
+apkModal.addEventListener('click',e=>{if(e.target===apkModal)apkModal.hidden=true});
+apkName.addEventListener('input',()=>{refreshApkIcon();if(!apkId.dataset.edited)apkId.value='uz.devstudio.'+(apkName.value.toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\\.|\\.$/g,'')||'myapp')});
+apkId.addEventListener('input',()=>apkId.dataset.edited='1');
+apkIconPrompt.addEventListener('input',refreshApkIcon);
+$('#startApkBuild').onclick=async()=>{
+ const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\\/+$/,'');
+ if(!endpoint){apkFeedback.textContent='Avval AI sozlamalarida backend URL kiriting.';return}
+ save();
+ const payload={appName:apkName.value.trim(),appId:apkId.value.trim(),iconPrompt:apkIconPrompt.value.trim(),html:files.html,css:files.css,js:files.js};
+ const size=new Blob([JSON.stringify(payload)]).size;
+ if(size>58000){apkFeedback.textContent='Loyiha juda katta ('+(size/1024).toFixed(1)+' KB). APK build uchun kod hajmini 58 KB dan kamaytiring.';return}
+ if(!/^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
+ $('#startApkBuild').disabled=true;apkFeedback.textContent='Android APK yig‘ish navbatiga yuborilmoqda…';
+ try{
+  const headers={'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')};
+  const r=await fetch(endpoint+'/api/build-apk',{method:'POST',headers,body:JSON.stringify(payload)});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);
+  apkFeedback.textContent='Build boshlandi. Tayyor bo‘lishi bilan APK yuklanadi…';
+  let done=false;
+  for(let i=0;i<90;i++){
+   await new Promise(resolve=>setTimeout(resolve,5000));
+   const s=await fetch(endpoint+'/api/build-apk/status?key='+encodeURIComponent(d.buildKey),{headers:{'Authorization':headers.Authorization},cache:'no-store'});
+   const state=await s.json();if(!s.ok)throw Error(state.error||'Build holatini olishda xato');
+   if(state.status==='success'&&state.downloadUrl){apkFeedback.textContent='APK tayyor. Yuklash boshlanmoqda…';const a=document.createElement('a');a.href=state.downloadUrl;a.download=(payload.appName.replace(/[^a-z0-9_-]/gi,'_')||'app')+'.apk';document.body.appendChild(a);a.click();a.remove();apkFeedback.textContent='APK yuklash boshlandi. Telefoningizdagi Yuklanmalar papkasini tekshiring.';done=true;break}
+   if(state.status==='failed')throw Error(state.error||'APK build muvaffaqiyatsiz tugadi');
+   apkFeedback.textContent='Android build ishlayapti… '+(i+1)*5+' soniya';
+  }
+  if(!done)throw Error('Build uzoq davom etmoqda. Keyinroq qayta tekshiring.');
+ }catch(e){apkFeedback.textContent='Xatolik: '+e.message}
+ finally{$('#startApkBuild').disabled=false}
+};
 document.querySelectorAll('.nav-item[data-panel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav-item[data-panel]').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.panel==='workspace')$('#workspace').scrollIntoView({behavior:'smooth'});else{addMessage(b.textContent.trim()+' bo‘limi keyingi bosqichda kengaytiriladi.','assistant');document.querySelector('.ai-panel').scrollIntoView({behavior:'smooth'})}});
 setEditor();preview();updateBackendStatus();renderAgents([]);setSimulator('desktop');
