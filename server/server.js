@@ -70,7 +70,7 @@ const server=http.createServer(async(req,res)=>{
  }
 
  if(req.method==='GET'&&pathname==='/api/build-apk/download'){
-  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
   const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
   if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
