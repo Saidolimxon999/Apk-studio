@@ -1,6 +1,6 @@
 const http=require('node:http');
 const {timingSafeEqual,randomBytes}=require('node:crypto');
-const providers=[require('./providers/gemini'),require('./providers/groq'),require('./providers/openrouter')];
+const providers=[require('./providers/gemini'),require('./providers/groq'),require('./providers/openrouter'),...require('./providers/compatible'),require('./providers/anthropic')];
 const agents=require('./agents');
 const AdmZip=require('adm-zip');
 
@@ -9,7 +9,7 @@ const ACCESS=process.env.DEVSTUDIO_ACCESS_CODE||'';
 const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||process.env.ALLOWED_ORIGIN||'https://saidolimxon999.github.io').split(',').map(x=>x.trim()).filter(Boolean));
 allowedOrigins.add('https://localhost');
 allowedOrigins.add('capacitor://localhost');
-const ORDER=(process.env.AI_PROVIDER_ORDER||'gemini,groq,openrouter').split(',').map(x=>x.trim().toLowerCase());
+const ORDER=(process.env.AI_PROVIDER_ORDER||'gemini,groq,openrouter,openai,anthropic,deepseek,mistral,xai,together,fireworks,cerebras,sambanova,perplexity,huggingface,siliconflow').split(',').map(x=>x.trim().toLowerCase());
 const WINDOW_MS=10*60*1000, MAX_REQUESTS=12, MAX_BODY=90000, MAX_IPS=5000;
 const hits=new Map();
 
