@@ -82,8 +82,8 @@
     <section class="settings-modal glass" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-head"><div><span class="eyebrow">CONFIGURATION</span><h2 id="settingsTitle">AI ulanish sozlamalari</h2></div><button class="close-modal" id="closeSettings" aria-label="Yopish">×</button></div>
       <div class="security-callout"><span>🔒</span><p><b>API kalitini bu yerga kiritmang.</b><br>Sayt GitHub Pages'da ochiq. Kalit serverda maxfiy environment variable sifatida saqlanishi kerak.</p></div>
-      <label for="backendUrl">AI backend URL</label><input class="settings-input" id="backendUrl" type="url" placeholder="https://your-api.example.com/api/chat">
-      <p class="field-help">Bu manzil maxfiy emas. Ulangan server OPENAI_API_KEY kalitini o‘zida saqlaydi.</p>
+      <label for="backendUrl">AI backend URL</label><input class="settings-input" id="backendUrl" type="url" placeholder="https://your-api.example.com/api/chat"><label for="accessCode" class="access-label">Shaxsiy ulanish kodi</label><input class="settings-input" id="accessCode" type="password" autocomplete="off" placeholder="Serverda belgilangan maxfiy kod">
+      <p class="field-help">Backend manzili va serverga qo‘yilgan alohida ulanish kodini kiriting. OpenAI kaliti faqat serverda saqlanadi.</p>
       <div class="modal-actions"><button class="secondary" id="testBackend">Ulanishni tekshirish</button><button class="primary" id="saveBackend">Saqlash</button></div>
       <div class="settings-feedback" id="settingsFeedback" role="status">Hozircha backend ulanmagan.</div>
       <div class="modal-foot">API kalitini himoyalash bo‘yicha: <a href="https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety" target="_blank" rel="noopener">OpenAI xavfsizlik tavsiyalari ↗</a></div>
