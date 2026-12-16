@@ -64,6 +64,14 @@
       </section>
 
       <section class="panel glass simulator-panel view-section" data-view="lab"><div class="panel-head"><div><span class="eyebrow">DEVICE LAB</span><h3>Telefon va kompyuter simulyatori</h3></div><div class="sim-controls"><button class="secondary selected" data-simulator="desktop">▣ Kompyuter</button><button class="secondary" data-simulator="phone">▯ Telefon</button></div></div><div class="sim-stage"><div class="sim-caption" id="simulatorLabel">Kompyuter simulyatori · Desktop</div><p>Preview oynasini telefon yoki kompyuter o‘lchamida tekshiring. Bu UI/responsive simulyator; haqiqiy Android yoki Windows emulyatori emas.</p><iframe id="simulatorPreview" title="Telefon va kompyuter simulyatori" sandbox="allow-scripts"></iframe></div></section>
+      <section class="panel glass game-studio view-section" data-view="game">
+        <div class="panel-head"><div><span class="eyebrow">GAME DEVELOPMENT LAB</span><h3>Game Studio</h3></div><span class="soon">PHONE + CLOUD BUILD</span></div>
+        <p class="muted">Telefoningizda loyiha g‘oyasini yozing, boshlang‘ich kod yarating va yengil o‘yinlarni shu oynada sinang. Og‘ir Unity/Unreal build uchun cloud build server kerak bo‘ladi.</p>
+        <div class="engine-grid"><button class="engine-card selected" data-engine="Godot 4"><b>GODOT 4</b><span>2D / 3D · GDScript / C#</span><small>Yengil prototiplar</small></button><button class="engine-card" data-engine="Unity"><b>UNITY</b><span>2D / 3D · C#</span><small>Mobil va desktop</small></button><button class="engine-card" data-engine="Unreal Engine 5"><b>UNREAL ENGINE 5</b><span>3D · Blueprint / C++</span><small>Katta 3D loyihalar</small></button></div>
+        <div class="game-toolbar"><span id="gameEngineLabel">Tanlangan dvigatel: Godot 4</span><button class="primary" id="createGameTemplate">✦ O‘yin namunasini yaratish</button></div>
+        <div class="game-preview-wrap"><div class="preview-toolbar"><span class="window-dots"><i></i><i></i><i></i></span><span>game / phone preview</span><button id="reloadGamePreview" type="button">↻</button></div><iframe id="gamePreview" title="O‘yin telefon preview" sandbox="allow-scripts"></iframe></div>
+        <p class="game-note">Preview hozir brauzerda ishlaydigan yengil prototiplarni sinaydi. Bu hali Unity yoki Unreal editorining telefonda ishlashi emas; to‘liq dvigatel buildlari uchun cloud runner, editor vositalari va litsenziya sozlamalari kerak.</p>
+      </section>
       <section class="panel glass agents-panel view-section" data-view="agents"><div class="panel-head"><div><span class="eyebrow">05 / MULTI-AGENT ORCHESTRATOR</span><h3>20 ta AI mutaxassis agent</h3></div><span class="soon">BIR ORKESTRATOR · 20 ROL</span></div><p class="muted">Agent rollari bitta AI so‘rovida muvofiqlashtiriladi, shuning uchun har bir topshiriqda 20 ta alohida API chaqiruvi ketmaydi.</p><div class="agent-grid" id="agentGrid"></div></section>
       <section class="bottom-grid view-section" data-view="ai">
         <article class="panel glass ai-panel"><div class="panel-head"><div><span class="eyebrow">03 / AI DEVELOPER</span><h3>AI yordamchi <span class="sparkle">✦</span></h3></div><span class="soon" id="aiBadge">BACKEND KERAK</span></div>
@@ -85,6 +93,7 @@
     <button class="bottom-nav-item" data-view-target="agents"><span>✦</span><small>Agentlar</small></button>
     <button class="bottom-nav-item" data-view-target="lab"><span>▣</span><small>Sinov</small></button>
     <button class="bottom-nav-item" data-view-target="ai"><span>◉</span><small>AI yordamchi</small></button>
+    <button class="bottom-nav-item" data-view-target="game"><span>🎮</span><small>Game Studio</small></button>
   </nav>
 
   <div class="modal-backdrop" id="settingsModal" hidden>
