@@ -46,3 +46,8 @@ button{font-family:inherit}button:hover{filter:brightness(1.12)}button:active{tr
 
 /* Voice chat controls */
 .ai-input{display:flex;align-items:center;gap:7px}.ai-input input{min-width:0;flex:1}.voice-btn{width:40px;height:40px;flex:none;border:1px solid #8faeff38;border-radius:12px;background:#101b33;color:#d7f7ff;font-size:17px;cursor:pointer;transition:.2s}.voice-btn:active{transform:scale(.94)}.voice-output-on{border-color:#67e8ff55;background:#67e8ff14}.voice-btn.recording{background:#ff496b25;border-color:#ff6688;color:#ff9caf;animation:voicePulse .8s infinite alternate}@keyframes voicePulse{to{box-shadow:0 0 0 5px #ff668822}}
+
+/* Live preview inside the dedicated device lab */
+#simulatorPreview{display:block;width:100%;height:520px;margin-top:13px;border:1px solid #8faeff25;border-radius:12px;background:#fff;transition:width .25s,height .25s,box-shadow .25s}
+#simulatorPreview.phone-sim{width:min(100%,390px);height:680px;margin:14px auto;border:7px solid #253250;border-radius:28px;box-shadow:0 0 0 2px #9eb9ff44,0 15px 40px #0008}
+#simulatorPreview.desktop-sim{width:100%;height:520px;margin-top:13px;border:1px solid #8faeff25;border-radius:12px}
