@@ -82,5 +82,30 @@ button{font-family:inherit}button:hover{filter:brightness(1.12)}button:active{tr
 .key-activity-row b{color:#d9f8ff;text-transform:capitalize}.key-activity-row small{font:9px 'DM Mono',monospace;color:#8298bd;text-align:right}
 .key-empty{padding:16px;border:1px dashed #8faeff35;border-radius:11px;color:#8fa6ca;font-size:11px;text-align:center}
 #refreshKeys:disabled{opacity:.5}
-.bottom-nav{grid-template-columns:repeat(8,minmax(0,1fr))}
-@media(max-width:680px){.key-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.key-summary{padding:10px 7px}.key-summary span{font-size:7px}.key-summary b{font-size:20px}.key-provider-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.key-provider-card{padding:10px}.key-provider-head{align-items:flex-start;flex-direction:column}.key-activity-row{grid-template-columns:75px 1fr;gap:5px}.key-activity-row small{grid-column:1/-1;text-align:left}.bottom-nav-item small{font-size:6px}}
+/* Bottom navigation: keep all 8 destinations reachable on touch screens */
+.bottom-nav{
+  grid-template-columns:none;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.bottom-nav::-webkit-scrollbar{display:none}
+.bottom-nav-item{min-width:66px;min-height:48px;flex-shrink:0}
+@media(max-width:680px){
+  .key-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .key-summary{padding:10px 7px}
+  .key-summary span{font-size:7px}
+  .key-summary b{font-size:20px}
+  .key-provider-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .key-provider-card{padding:10px}
+  .key-provider-head{align-items:flex-start;flex-direction:column}
+  .key-activity-row{grid-template-columns:75px 1fr;gap:5px}
+  .key-activity-row small{grid-column:1/-1;text-align:left}
+  .bottom-nav{grid-auto-columns:72px;width:calc(100% - 20px);padding:7px 8px;justify-content:start}
+  .bottom-nav-item small{font-size:9px}
+}
