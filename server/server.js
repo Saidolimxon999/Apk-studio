@@ -39,11 +39,11 @@ const server=http.createServer(async(req,res)=>{
 
  if(req.method==='POST'&&pathname==='/api/build-apk'){
   if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
-  if(!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati hali sozlanmagan: Render backendiga GITHUB_TOKEN maxfiy o‘zgaruvchisini qo‘shish kerak.'},origin);
   try{
    const b=await body(req),appName=String(b.appName||'').trim().slice(0,40),appId=String(b.appId||'').trim(),html=String(b.html||''),css=String(b.css||''),js=String(b.js||''),iconSvg=String(b.iconSvg||'');
-   if(!appName||!html||!/^([a-zA-Z][a-zA-Z0-9_]*\\.){2,}[a-zA-Z][a-zA-Z0-9_]*$/.test(appId))return send(res,400,{error:'Ilova nomi, HTML yoki Android paket nomi noto‘g‘ri'},origin);
+   if(!appName||!html||!/^([a-zA-Z][a-zA-Z0-9_]*\.){2,}[a-zA-Z][a-zA-Z0-9_]*$/.test(appId))return send(res,400,{error:'Ilova nomi, HTML yoki Android paket nomi noto‘g‘ri'},origin);
    if(!iconSvg.startsWith('<svg')||iconSvg.length>12000)return send(res,400,{error:'Ilova ikonka formati noto‘g‘ri'},origin);
    if(Buffer.byteLength(html+css+js+iconSvg)>58000)return send(res,413,{error:'Loyiha kodi 58 KB dan oshmasligi kerak'},origin);
    const buildKey=randomBytes(12).toString('hex');
@@ -54,7 +54,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.method==='GET'&&pathname==='/api/build-apk/status'){
   if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
-  if(!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
   const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
   if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
