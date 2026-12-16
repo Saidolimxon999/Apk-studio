@@ -1,15 +1,38 @@
-name: Build DevStudio Android APK
+name: Build Android APK from DevStudio project
+run-name: APK-${{ inputs.build_key }}
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'index.html'
-      - 'package.json'
-      - 'vite.config.js'
-      - 'capacitor.config.json'
-      - '.github/workflows/build-apk.yml'
+    inputs:
+      build_key:
+        description: Unique build ID
+        required: true
+        type: string
+      app_name:
+        description: Android application name
+        required: true
+        type: string
+      app_id:
+        description: Android package ID
+        required: true
+        type: string
+      project_html:
+        description: User project HTML
+        required: true
+        type: string
+      project_css:
+        description: User project CSS
+        required: false
+        type: string
+      project_js:
+        description: User project JavaScript
+        required: false
+        type: string
+      icon_svg:
+        description: Launcher icon SVG
+        required: true
+        type: string
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,25 +43,66 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install web and Capacitor dependencies
-        run: npm install
-      - name: Build web app
-        run: npm run build
-      - name: Create Android wrapper
-        run: npx cap add android
-      - name: Sync Android assets
-        run: npx cap sync android
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - name: Build debug APK
+      - name: Install image tools
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - name: Install dependencies
+        run: npm install
+      - name: Prepare submitted Android app
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+          APP_ID: ${{ inputs.app_id }}
+          PROJECT_HTML: ${{ inputs.project_html }}
+          PROJECT_CSS: ${{ inputs.project_css }}
+          PROJECT_JS: ${{ inputs.project_js }}
+          ICON_SVG: ${{ inputs.icon_svg }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          let html = process.env.PROJECT_HTML || '';
+          const css = process.env.PROJECT_CSS || '';
+          const js = process.env.PROJECT_JS || '';
+          if (!/<html[\\s>]/i.test(html)) html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + html + '</body></html>';
+          if (!/<head[\\s>]/i.test(html)) html = html.replace(/<html([^>]*)>/i, '<html$1><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>');
+          if (css && !/href=["'][^"']*style/i.test(html)) html = html.replace(/<\\/head>/i, '<style>' + css.replace(/<\\/style/gi, '<\\/style') + '</style></head>');
+          if (js && !/src=["'][^"']*script/i.test(html)) html = html.replace(/<\\/body>/i, '<script>' + js.replace(/<\\/script/gi, '<\\/script') + '</script></body>');
+          fs.writeFileSync('index.html', html);
+          fs.writeFileSync('build-icon.svg', process.env.ICON_SVG || '');
+          const cfg = { appId: process.env.APP_ID, appName: process.env.APP_NAME, webDir: 'dist', server: { androidScheme: 'https' } };
+          fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
+          NODE
+          npm run build
+      - name: Create native Android project
+        run: npx cap add android && npx cap sync android
+      - name: Apply custom launcher icon
+        run: |
+          for spec in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+            dir="${spec%%:*}"; size="${spec##*:}"
+            target="android/app/src/main/res/$dir"
+            mkdir -p "$target"
+            convert build-icon.svg -background none -resize "${size}x${size}" "$target/ic_launcher.png"
+            cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
+            cp "$target/ic_launcher.png" "$target/ic_launcher_foreground.png"
+          done
+      - name: Build Android APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
-      - name: Upload APK
+      - name: Prepare APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk app.apk
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: devstudio-ai-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: android-apk-${{ inputs.build_key }}
+          path: app.apk
           if-no-files-found: error
+          retention-days: 14
+      - name: Publish APK download
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_KEY: ${{ inputs.build_key }}
+          APP_NAME: ${{ inputs.app_name }}
+        run: gh release create "apk-$BUILD_KEY" app.apk --repo "$GITHUB_REPOSITORY" --title "$APP_NAME APK" --notes "APK generated by DevStudio AI."
