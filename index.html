@@ -91,6 +91,19 @@
       <div class="modal-foot">API kalitini himoyalash bo‘yicha: <a href="https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety" target="_blank" rel="noopener">OpenAI xavfsizlik tavsiyalari ↗</a></div>
     </section>
   </div>
+  <div class="modal-backdrop" id="apkModal" hidden>
+    <section class="settings-modal glass apk-modal" role="dialog" aria-modal="true" aria-labelledby="apkTitle">
+      <div class="modal-head"><div><span class="eyebrow">ANDROID BUILD STUDIO</span><h2 id="apkTitle">Loyihani APK qilish</h2></div><button class="close-modal" id="closeApk" aria-label="Yopish">×</button></div>
+      <p class="muted">Muharrirdagi HTML, CSS va JavaScript alohida Android ilovasiga joylanadi.</p>
+      <label for="apkName">Ilova nomi</label><input class="settings-input" id="apkName" maxlength="40" value="Mening ilovam">
+      <label for="apkId">Android paket nomi</label><input class="settings-input" id="apkId" maxlength="120" value="uz.devstudio.myapp">
+      <div class="apk-icon-row"><img id="apkIconPreview" alt="Ilova ikonka ko‘rinishi"><div><label for="apkIconPrompt">Ikonka dizayni tavsifi</label><input class="settings-input" id="apkIconPrompt" placeholder="Masalan: ko‘k neon, minimal, robot belgisi"><p class="field-help">Tavsif asosida ikonka maketi avtomatik yangilanadi.</p></div></div>
+      <div class="apk-size" id="apkSize">Taxminiy APK hajmi hisoblanmoqda…</div>
+      <div class="settings-feedback" id="apkFeedback" role="status">Tayyor.</div>
+      <div class="modal-actions"><button class="primary" id="startApkBuild">⬇ Android APK yig‘ish va yuklash</button></div>
+      <div class="modal-foot">Build uchun backendda GitHub Actions ruxsati sozlangan bo‘lishi kerak. Yakuniy APK Android qurilmaga mos debug imzosida yig‘iladi.</div>
+    </section>
+  </div>
   <input type="file" id="fileInput" hidden accept=".html,.htm,.txt,.css,.js,.json">
   <script src="src/app.js"></script>
 </body>
