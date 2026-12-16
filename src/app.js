@@ -9,7 +9,7 @@ const editor=$('#codeEditor');
 function setEditor(){editor.value=files[active];document.querySelectorAll('.file-tab').forEach(b=>b.classList.toggle('selected',b.dataset.file===active));updateLines()}
 function updateLines(){ $('#lineCount').textContent=editor.value.split('\\n').length+' qator';}
 function save(){files[active]=editor.value;$('#saveState').textContent='● Saqlangan';localStorage.setItem('devstudio-files',JSON.stringify(files));updateLines()}
-function preview(){save();const safeJs=files.js.replace(/<\\/script/gi,'<\\\\/script');const html=files.html.replace('</head>',`<style>${files.css}</style></head>`).replace('</body>',`<script>${safeJs}</script></body>`);$('#preview').srcdoc=html}
+function preview(){save();const safeJs=files.js;const html=files.html.replace('</head>',`<style>${files.css}</style></head>`).replace('</body>',`<script>${safeJs}</script></body>`);$('#preview').srcdoc=html}
 const stored=localStorage.getItem('devstudio-files');if(stored){try{Object.assign(files,JSON.parse(stored))}catch{}}
 document.querySelectorAll('.file-tab').forEach(b=>b.addEventListener('click',()=>{save();active=b.dataset.file;setEditor()}));
 editor.addEventListener('input',()=>{$('#saveState').textContent='● Saqlanmoqda…';updateLines();clearTimeout(window.saveTimer);window.saveTimer=setTimeout(save,450)});
