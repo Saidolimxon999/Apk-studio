@@ -37,7 +37,7 @@ $('#aiSend').onclick=sendAI;$('#aiPrompt').addEventListener('keydown',e=>{if(e.k
 // Android APK builder: build the current editor project, not DevStudio itself.
 function makeIconSvg(label,prompt){
  const colors=prompt.toLowerCase().includes('yashil')?['#00d68f','#006b72']:prompt.toLowerCase().includes('qizil')?['#ff6b6b','#7c173c']:prompt.toLowerCase().includes('oltin')?['#ffd166','#9c4f16']:['#65eaff','#7357ff'];
- const glyph=(label.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2)||'APP').toUpperCase();
+ const glyph=(label.trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2)||'APP').toUpperCase();
  return '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="'+colors[1]+'"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#10172c"/><rect x="30" y="30" width="452" height="452" rx="96" fill="url(#g)"/><circle cx="256" cy="256" r="156" fill="#ffffff" opacity=".13"/><text x="256" y="300" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+(glyph.length>1?150:210)+'" font-weight="800" fill="white">'+glyph.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text></svg>';
 }
 const apkModal=$('#apkModal'),apkName=$('#apkName'),apkId=$('#apkId'),apkIconPrompt=$('#apkIconPrompt'),apkPreview=$('#apkIconPreview'),apkSize=$('#apkSize'),apkFeedback=$('#apkFeedback');
@@ -46,7 +46,7 @@ function estimateApkSize(){const bytes=new Blob([files.html,files.css,files.js])
 $('#buildApk').onclick=()=>{apkModal.hidden=false;apkName.value='Mening ilovam';apkId.value='uz.devstudio.myapp';refreshApkIcon();estimateApkSize();apkFeedback.textContent='Loyiha kodlari APK uchun tayyorlanadi.'};
 $('#closeApk').onclick=()=>apkModal.hidden=true;
 apkModal.addEventListener('click',e=>{if(e.target===apkModal)apkModal.hidden=true});
-apkName.addEventListener('input',()=>{refreshApkIcon();if(!apkId.dataset.edited)apkId.value='uz.devstudio.'+(apkName.value.toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\\.|\\.$/g,'')||'myapp')});
+apkName.addEventListener('input',()=>{refreshApkIcon();if(!apkId.dataset.edited)apkId.value='uz.devstudio.'+(apkName.value.toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')||'myapp')});
 apkId.addEventListener('input',()=>apkId.dataset.edited='1');
 apkIconPrompt.addEventListener('input',refreshApkIcon);
 $('#startApkBuild').onclick=async()=>{
@@ -56,7 +56,7 @@ $('#startApkBuild').onclick=async()=>{
  const payload={appName:apkName.value.trim(),appId:apkId.value.trim(),iconPrompt:apkIconPrompt.value.trim(),iconSvg:refreshApkIcon(),html:files.html,css:files.css,js:files.js};
  const size=new Blob([JSON.stringify(payload)]).size;
  if(size>58000){apkFeedback.textContent='Loyiha juda katta ('+(size/1024).toFixed(1)+' KB). APK build uchun kod hajmini 58 KB dan kamaytiring.';return}
- if(!/^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
+ if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
  $('#startApkBuild').disabled=true;apkFeedback.textContent='Android APK yig‘ish navbatiga yuborilmoqda…';
  try{
   const headers={'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')};
