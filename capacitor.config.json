@@ -1,0 +1,8 @@
+{
+  "appId": "com.devstudio.ai",
+  "appName": "DevStudio AI",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
