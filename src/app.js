@@ -166,7 +166,7 @@ document.querySelector('#createGameTemplate')?.addEventListener('click', () => {
 // GitHub repository Auto-Diagnosis and safe Auto-Fix
 const repoStatus=document.querySelector('#repoStatus'),repoReport=document.querySelector('#repoReport');
 async function runRepoTask(mode){
- const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\\/+$/,'').replace(/\\/api\\/chat$/i,'').replace(/\\/health$/i,'');
+ const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');
  const code=sessionStorage.getItem('devstudio-access-code')||'';
  if(!endpoint){repoStatus.textContent='Avval AI sozlamalarida backend URL kiriting.';return}
  const diagnose=$('#repoDiagnose'),fix=$('#repoAutoFix');diagnose.disabled=true;fix.disabled=true;
