@@ -38,8 +38,19 @@ $('#aiSend').onclick=sendAI;$('#aiPrompt').addEventListener('keydown',e=>{if(e.k
 const voiceButton=$('#voiceInput'),voiceOutputButton=$('#voiceOutput');
 let voiceEnabled=localStorage.getItem('devstudio-voice-output')!=='off',recognition=null,voiceAutoSend=false;
 function updateVoiceOutput(){voiceOutputButton.textContent=voiceEnabled?'🔊':'🔇';voiceOutputButton.classList.toggle('voice-output-on',voiceEnabled);voiceOutputButton.title=voiceEnabled?'Ovozli javob yoqilgan':'Ovozli javob o‘chirilgan'}
-function speakReply(text){if(!voiceEnabled||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||''));utterance.lang='uz-UZ';utterance.rate=1;window.speechSynthesis.speak(utterance)}
-voiceOutputButton.onclick=()=>{voiceEnabled=!voiceEnabled;localStorage.setItem('devstudio-voice-output',voiceEnabled?'on':'off');if(!voiceEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();updateVoiceOutput()};
+function speakReply(text){
+ if(!voiceEnabled)return;
+ if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){$('#aiNote').textContent='Bu brauzer ovoz chiqarishni qo‘llamaydi. Chrome yoki telefonning asosiy brauzerida oching.';return}
+ const synth=window.speechSynthesis,utterance=new SpeechSynthesisUtterance(String(text||'').slice(0,3500));
+ const chooseVoice=()=>{const voices=synth.getVoices()||[];const voice=voices.find(v=>/^uz(-|$)/i.test(v.lang))||voices.find(v=>/^ru(-|$)/i.test(v.lang))||voices.find(v=>/^en(-|$)/i.test(v.lang));if(voice){utterance.voice=voice;utterance.lang=voice.lang}else utterance.lang='uz-UZ'};
+ chooseVoice();utterance.rate=0.94;utterance.pitch=1;utterance.volume=1;
+ utterance.onerror=e=>{$('#aiNote').textContent='Ovoz sintezida xatolik: '+(e.error||'noma’lum')+'. Telefon media ovozini va TTS xizmatini tekshiring.'};
+ utterance.onstart=()=>{$('#aiNote').textContent='AI javobi ovozda ijro etilmoqda…'};
+ utterance.onend=()=>{$('#aiNote').textContent='Ovozli javob tugadi.'};
+ synth.cancel();synth.speak(utterance);
+ if(synth.paused)synth.resume();
+}
+voiceOutputButton.onclick=()=>{voiceEnabled=!voiceEnabled;localStorage.setItem('devstudio-voice-output',voiceEnabled?'on':'off');if(!voiceEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();updateVoiceOutput();if(voiceEnabled)speakReply('Ovozli javob yoqildi.');else $('#aiNote').textContent='Ovozli javob o‘chirildi.'};
 updateVoiceOutput();
 function stopVoiceInput(){if(recognition){voiceAutoSend=false;recognition.stop()}voiceButton.classList.remove('recording');voiceButton.textContent='🎙';voiceButton.title='Ovoz bilan gapirish'}
 voiceButton.onclick=()=>{
