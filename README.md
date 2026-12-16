@@ -1,34 +1,30 @@
-# DevStudio AI v1.0
+# DevStudio AI v1.1
 
-Rangli Glassmorphism interfeysli kod muharriri va Live Preview prototipi.
+Glass UI, HTML/CSS/JS editor, live preview, multi-provider AI fallback, AI file-edit proposals and Android debug APK workflow.
 
-## GitHub Pages
-GitHub Pages faqat frontendni joylaydi. AI yordamchi uchun alohida Node.js backend kerak.
+## AI providers
+Server secrets (never frontend):
+- GEMINI_API_KEY
+- GROQ_API_KEY
+- OPENROUTER_API_KEY
+- AI_PROVIDER_ORDER=gemini,groq,openrouter
+- Optional model variables: GEMINI_MODEL, GROQ_MODEL, OPENROUTER_MODEL
+- DEVSTUDIO_ACCESS_CODE
+- ALLOWED_ORIGIN=https://saidolimxon999.github.io
 
-## Hozir ishlaydigan qismlar
-- Telefon va desktop uchun moslashuvchan Glass UI
-- HTML/CSS/JavaScript tahriri, lokal saqlash va sandbox preview
-- Fayl import qilish
-- AI backend URL sozlamasi
-- Backendga alohida ulanish kodi (faqat joriy brauzer sessiyasida saqlanadi)
+Each provider has a separate adapter under server/providers/. If one fails, the backend tries the next configured provider. Free access, model availability and rate limits depend on each provider/account. GitHub Pages hosts only the frontend; deploy the Node server separately and set secrets in its private environment settings. Frontend endpoint must end in /api/chat.
 
-## AI backendni ishga tushirish
-1. Node.js 20 yoki undan yangi versiyani o‘rnating.
-2. Terminalda npm run backend buyrug‘i bilan serverni ishga tushiring.
-3. Hosting xizmatida quyidagi maxfiy environment variable'larni belgilang:
-   - OPENAI_API_KEY — OpenAI API kaliti
-   - DEVSTUDIO_ACCESS_CODE — o‘zingiz yaratadigan uzun, taxmin qilish qiyin ulanish kodi
-   - ALLOWED_ORIGIN — https://saidolimxon999.github.io
-   - OPENAI_MODEL — ixtiyoriy; standart: gpt-4.1-mini
-4. Hosting serveringiz URL manzilini DevStudio AI > AI sozlamalariga kiriting. Backend endpoint oxiri /api/chat bo‘lsin.
-5. Serverda belgilangan DEVSTUDIO_ACCESS_CODE ni AI sozlamalaridagi shaxsiy ulanish kodi maydoniga kiriting.
+## AI file editing
+AI can suggest complete replacements for index.html, styles.css and script.js. The user must click “Takliflarni qo‘llash” before changes are written to the editor and live preview.
 
-## Muhim xavfsizlik
-- OpenAI API kalitini index.html, src/app.js, APK yoki GitHub repository'ga hech qachon yozmang.
-- API kaliti faqat backend hosting muhitidagi secret/environment variable sifatida saqlanadi.
-- Backend IP rate-limit va alohida ulanish kodi bilan himoyalangan. Production uchun hosting darajasida ham rate limit, usage limit va monitoring yoqing.
-- API ishlatilishi alohida to‘lovga olib kelishi mumkin; limitlarni oldindan belgilang.
-- Bu backend hozircha AI javoblarini qaytaradi; AI tomonidan fayllarni bevosita o‘zgartirish keyingi bosqichda qo‘shiladi.
+## Web testing
+HTML/CSS/JS can be previewed in the isolated iframe. Other language compile/test runners are not yet included.
 
-## Mahalliy frontend
-npm install so‘ng npm run start buyrug‘ini ishlating.
+## Android APK
+GitHub Actions workflow: Actions → Build DevStudio Android APK → Run workflow. After a successful run, download the devstudio-ai-debug-apk artifact. This is a debug APK for testing; release signing is not configured.
+
+## Security
+Never put provider API keys in HTML, JS, APK or GitHub. Keep them only in backend environment secrets. Check AI code proposals before applying. Free plans have quotas and can change; do not enable paid billing without a parent/guardian's help.
+
+## Local
+npm install; npm run start. Backend: npm run backend.
