@@ -50,7 +50,7 @@
 
       <section class="workspace-grid" id="workspace">
         <article class="panel glass editor-panel">
-          <div class="panel-head"><div><span class="eyebrow">01 / CODE STUDIO</span><h3>Kod muharriri</h3></div><div class="head-tools"><select id="language" aria-label="Dasturlash tili"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>TypeScript</option><option>Python</option><option>Java</option><option>Kotlin</option><option>C++</option><option>SQL</option><option>PHP</option><option>C#</option></select><button class="run-btn" id="runPreview">▶ Ishga tushirish</button></div></div>
+          <div class="panel-head"><div><span class="eyebrow">01 / CODE STUDIO</span><h3>Kod muharriri</h3></div><div class="head-tools"><select id="language" aria-label="Dasturlash tili"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>TypeScript</option><option>Python</option><option>Java</option><option>Kotlin</option><option>C++</option><option>SQL</option><option>PHP</option><option>C#</option></select><button class="run-btn" id="runPreview">▶ Ishga tushirish</button><button class="secondary" id="buildApk" type="button">⬇ APK yig‘ish</button></div></div>
           <div class="file-tabs"><button class="file-tab selected" data-file="html">index.html</button><button class="file-tab" data-file="css">styles.css</button><button class="file-tab" data-file="js">script.js</button><span class="save-state" id="saveState">● Saqlangan</span></div>
           <textarea id="codeEditor" spellcheck="false" aria-label="Kod muharriri"></textarea>
           <div class="editor-foot"><span id="lineCount">1 qator</span><span>UTF-8 <i>·</i> SPACES: 2</span></div>
@@ -70,7 +70,7 @@
           <div class="ai-input"><input id="aiPrompt" placeholder="Masalan: ushbu sahifani mobilga moslashtir..." autocomplete="off"><button id="aiSend" aria-label="Yuborish">↑</button></div><div class="ai-note" id="aiNote">AI server manzili AI sozlamalarida kiritiladi. API kalitini bu sahifaga yozmang.</div>
         </article>
         <article class="panel glass health-panel"><div class="panel-head"><div><span class="eyebrow">04 / PROJECT HEALTH</span><h3>Loyiha holati</h3></div><span class="health">● LOKAL</span></div>
-          <div class="health-row"><span>HTML live preview</span><b>Faol</b></div><div class="health-row"><span>Fayllarni saqlash</span><b>Faol</b></div><div class="health-row"><span>AI backend</span><b class="pending" id="backendHealth">Ulanmagan</b></div><div class="health-row"><span>Ko‘p tilli runner</span><b class="pending">Keyingi bosqich</b></div>
+          <div class="health-row"><span>HTML live preview</span><b>Faol</b></div><div class="health-row"><span>Fayllarni saqlash</span><b>Faol</b></div><div class="health-row"><span>AI backend</span><b class="pending" id="backendHealth">Ulanmagan</b></div><div class="health-row"><span>AI fayl tahriri</span><b class="pending">Faol</b></div><div class="health-row"><span>APK build</span><b class="pending">GitHub Actions</b></div>
           <button class="settings-link" id="healthSettings">AI ulanishini sozlash <span>→</span></button>
         </article>
       </section>
