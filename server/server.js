@@ -2,6 +2,7 @@ const http=require('node:http');
 const {timingSafeEqual,randomBytes}=require('node:crypto');
 const providers=[require('./providers/gemini'),require('./providers/groq'),require('./providers/openrouter')];
 const agents=require('./agents');
+const AdmZip=require('adm-zip');
 
 const PORT=Number(process.env.PORT||8787);
 const ACCESS=process.env.DEVSTUDIO_ACCESS_CODE||'';
@@ -60,12 +61,38 @@ const server=http.createServer(async(req,res)=>{
   if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
   try{
    const headers={'Authorization':'Bearer '+process.env.GITHUB_TOKEN,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
-   const release=await fetch('https://api.github.com/repos/Saidolimxon999/Apk-studio/releases/tags/apk-'+key,{headers});
-   if(release.ok){const data=await release.json(),asset=(data.assets||[]).find(a=>a.name==='app.apk');if(asset)return send(res,200,{status:'success',downloadUrl:asset.browser_download_url},origin)}
    const runs=await fetch('https://api.github.com/repos/Saidolimxon999/Apk-studio/actions/workflows/build-apk.yml/runs?per_page=20',{headers});
-   if(runs.ok){const data=await runs.json(),run=(data.workflow_runs||[]).find(x=>String(x.display_title||'').includes(key));if(run&&run.status==='completed'&&run.conclusion!=='success')return send(res,200,{status:'failed',error:'Android build xatolik bilan tugadi. Build loglarini tekshirish kerak.'},origin)}
+   let run=null;if(runs.ok){const data=await runs.json();run=(data.workflow_runs||[]).find(x=>String(x.display_title||'').includes(key))}
+   if(run&&run.status==='completed'&&run.conclusion==='success')return send(res,200,{status:'success',downloadUrl:'/api/build-apk/download?key='+key},origin)
+   if(run&&run.status==='completed'&&run.conclusion!=='success')return send(res,200,{status:'failed',error:'Android build xatolik bilan tugadi. Build loglarini tekshirish kerak.'},origin)
    return send(res,200,{status:'building'},origin);
   }catch{return send(res,502,{error:'Build holatini tekshirishda server xatosi'},origin)}
+ }
+
+ if(req.method==='GET'&&pathname==='/api/build-apk/download'){
+  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
+  const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
+  if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
+  try{
+   const headers={'Authorization':'Bearer '+process.env.GITHUB_TOKEN,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+   const runs=await fetch('https://api.github.com/repos/Saidolimxon999/Apk-studio/actions/workflows/build-apk.yml/runs?per_page=30',{headers});
+   if(!runs.ok)return send(res,502,{error:'Build ma’lumotini olishda xato'},origin);
+   const data=await runs.json(),run=(data.workflow_runs||[]).find(x=>String(x.display_title||'').includes(key));
+   if(!run||run.status!=='completed'||run.conclusion!=='success')return send(res,409,{error:'APK hali tayyor emas'},origin);
+   const list=await fetch('https://api.github.com/repos/Saidolimxon999/Apk-studio/actions/runs/'+run.id+'/artifacts',{headers});
+   if(!list.ok)return send(res,502,{error:'APK faylini topib bo‘lmadi'},origin);
+   const items=await list.json(),artifact=(items.artifacts||[]).find(a=>a.name==='android-apk-'+key&&!a.expired);
+   if(!artifact)return send(res,404,{error:'APK saqlash muddati tugagan yoki fayl topilmadi'},origin);
+   const zip=await fetch('https://api.github.com/repos/Saidolimxon999/Apk-studio/actions/artifacts/'+artifact.id+'/zip',{headers});
+   if(!zip.ok)return send(res,502,{error:'APK arxivini yuklab bo‘lmadi'},origin);
+   const archive=Buffer.from(await zip.arrayBuffer()),entry=new AdmZip(archive).getEntry('app.apk');
+   if(!entry)return send(res,500,{error:'APK arxiv ichida topilmadi'},origin);
+   const apk=entry.getData(),safeName='devstudio-project.apk';
+   const h={'Content-Type':'application/vnd.android.package-archive','Content-Length':apk.length,'Content-Disposition':'attachment; filename="'+safeName+'"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'};
+   if(origin&&allowedOrigins.has(origin))h['Access-Control-Allow-Origin']=origin;
+   res.writeHead(200,h);return res.end(apk);
+  }catch(e){console.error('APK download failed',String(e.message||e).slice(0,200));return send(res,502,{error:'APK faylini tayyorlashda xato'},origin)}
  }
  if(origin&&!allowedOrigins.has(origin))return send(res,403,{error:'Origin ruxsat etilmagan'},'');
  if(req.method==='OPTIONS'){
