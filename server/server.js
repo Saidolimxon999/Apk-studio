@@ -65,7 +65,8 @@ const server=http.createServer(async(req,res)=>{
     });
     const data=await response.json();
     if(!response.ok)return send(res,response.status,{error:data.error?.message||'AI provayderidan xatolik.'},ALLOWED_ORIGIN);
-    return send(res,200,{reply:data.output_text||'AI javobi olinmadi.'},ALLOWED_ORIGIN);
+    const reply=data.output_text||(data.output||[]).flatMap(item=>item.content||[]).filter(part=>part.type==='output_text'||typeof part.text==='string').map(part=>part.text).join('\n');
+    return send(res,200,{reply:reply||'AI javobi olinmadi.'},ALLOWED_ORIGIN);
   }catch(error){return send(res,500,{error:error.message||'Server xatosi.'},ALLOWED_ORIGIN)}
 });
 server.listen(PORT,()=>console.log('DevStudio AI backend listening on '+PORT));
