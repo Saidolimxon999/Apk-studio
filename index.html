@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#080b18">
-  <meta name="description" content="DevStudio AI — kod yozish, preview va AI yordamchi">
+  <meta name="description" content="DevStudio AI — kod yozish, preview, GitHub diagnostika va AI yordamchi">
   <title>DevStudio AI — Developer Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,6 +64,14 @@
       </section>
 
       <section class="panel glass simulator-panel view-section" data-view="lab"><div class="panel-head"><div><span class="eyebrow">DEVICE LAB</span><h3>Telefon va kompyuter simulyatori</h3></div><div class="sim-controls"><button class="secondary selected" data-simulator="desktop">▣ Kompyuter</button><button class="secondary" data-simulator="phone">▯ Telefon</button></div></div><div class="sim-stage"><div class="sim-caption" id="simulatorLabel">Kompyuter simulyatori · Desktop</div><p>Preview oynasini telefon yoki kompyuter o‘lchamida tekshiring. Bu UI/responsive simulyator; haqiqiy Android yoki Windows emulyatori emas.</p><iframe id="simulatorPreview" title="Telefon va kompyuter simulyatori" sandbox="allow-scripts"></iframe></div></section>
+      <section class="panel glass repo-health-panel view-section" data-view="github">
+        <div class="panel-head"><div><span class="eyebrow">GITHUB REPOSITORY GUARDIAN</span><h3>Auto-Diagnostika va Auto-Fix</h3></div><span class="soon">PRIVATE BACKEND</span></div>
+        <p class="muted">GitHub’dagi kodni tekshiradi, AI xatolarni tahlil qiladi va xavfsiz tuzatishlarni alohida branch orqali Pull Request qilib yuboradi. Asosiy main branch bevosita o‘zgartirilmaydi.</p>
+        <div class="repo-actions"><button class="primary" id="repoDiagnose">⌕ Loyihani diagnostika qilish</button><button class="secondary" id="repoAutoFix">✦ Xatolarni AI bilan tuzatish</button></div>
+        <div class="repo-status" id="repoStatus" role="status">GitHub tekshiruvi boshlanmagan.</div>
+        <pre class="repo-report" id="repoReport">Diagnostika natijalari shu yerda ko‘rinadi.</pre>
+        <p class="game-note">Auto-Fix faqat ruxsat berilgan frontend fayllarini tahrirlaydi. GitHub token serverda maxfiy saqlanadi. Pull Request ochilgach, GitHub Actions test va buildni bajaradi; PR’ni ko‘rib chiqib, o‘zingiz merge qilasiz.</p>
+      </section>
       <section class="panel glass game-studio view-section" data-view="game">
         <div class="panel-head"><div><span class="eyebrow">GAME DEVELOPMENT LAB</span><h3>Game Studio</h3></div><span class="soon">PHONE + CLOUD BUILD</span></div>
         <p class="muted">Telefoningizda loyiha g‘oyasini yozing, boshlang‘ich kod yarating va yengil o‘yinlarni shu oynada sinang. Og‘ir Unity/Unreal build uchun cloud build server kerak bo‘ladi.</p>
@@ -94,6 +102,7 @@
     <button class="bottom-nav-item" data-view-target="lab"><span>▣</span><small>Sinov</small></button>
     <button class="bottom-nav-item" data-view-target="ai"><span>◉</span><small>AI yordamchi</small></button>
     <button class="bottom-nav-item" data-view-target="game"><span>🎮</span><small>Game Studio</small></button>
+    <button class="bottom-nav-item" data-view-target="github"><span>⌘</span><small>GitHub AI</small></button>
   </nav>
 
   <div class="modal-backdrop" id="settingsModal" hidden>
