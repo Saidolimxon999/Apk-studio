@@ -11,7 +11,25 @@ const editor=$('#codeEditor');
 function setEditor(){editor.disabled=false;editor.readOnly=false;editor.removeAttribute('disabled');editor.removeAttribute('readonly');editor.value=files[active];document.querySelectorAll('.file-tab').forEach(b=>b.classList.toggle('selected',b.dataset.file===active));updateLines()}
 function updateLines(){$('#lineCount').textContent=editor.value.split('\n').length+' qator'}
 function save(){files[active]=editor.value;$('#saveState').textContent='● Saqlangan';localStorage.setItem('devstudio-files',JSON.stringify(files));updateLines()}
-function preview(){save();$('#preview').srcdoc=files.html.replace('</head>',`<style>${files.css}</style></head>`).replace('</body>',`<script>${files.js}</script></body>`)}
+function buildPreviewDocument(){
+ const parser=new DOMParser();
+ const source=String(files.html||'').trim()||'<!doctype html><html><head></head><body></body></html>';
+ const doc=parser.parseFromString(source,'text/html');
+ if(!doc.head)doc.documentElement.insertBefore(doc.createElement('head'),doc.body||null);
+ if(!doc.body)doc.documentElement.appendChild(doc.createElement('body'));
+ const style=doc.createElement('style');
+ style.textContent=String(files.css||'');
+ doc.head.appendChild(style);
+ const script=doc.createElement('script');
+ script.textContent=String(files.js||'').replace(/<\\/script/gi,'<\\\\/script');
+ doc.body.appendChild(script);
+ return '<!doctype html>\\n'+doc.documentElement.outerHTML;
+}
+function preview(){
+ save();
+ const source=buildPreviewDocument();
+ ['#preview','#simulatorPreview'].forEach(selector=>{const frame=$(selector);if(frame)frame.srcdoc=source});
+}
 try{Object.assign(files,JSON.parse(localStorage.getItem('devstudio-files')||'{}'))}catch{}
 document.querySelectorAll('.file-tab').forEach(b=>b.onclick=()=>{save();active=b.dataset.file;setEditor()});
 editor.disabled=false;editor.readOnly=false;editor.addEventListener('input',()=>{files[active]=editor.value;$('#saveState').textContent='● Saqlanmoqda…';updateLines();clearTimeout(window.saveTimer);window.saveTimer=setTimeout(save,250)});editor.addEventListener('focus',()=>{editor.disabled=false;editor.readOnly=false});
@@ -30,7 +48,7 @@ $('#testBackend').onclick=testBackend;
 function addMessage(text,role){const el=document.createElement('div');el.className='chat-message '+role;el.textContent=text;$('#aiMessages').appendChild(el);$('#aiMessages').scrollTop=$('#aiMessages').scrollHeight}
 function offerChanges(changes){const valid=changes.filter(c=>c&&['html','css','js'].includes(c.file)&&typeof c.content==='string'&&c.content.trim());if(!valid.length)return;valid.forEach(c=>files[c.file]=c.content);active=valid[0].file;setEditor();preview();addMessage('AI '+valid.length+' ta faylni yangiladi va avtomatik saqladi. Natija preview oynasida ochildi.','assistant')}
 function renderAgents(statuses=[]){const host=$('#agentGrid');if(!host)return;const state=new Map(statuses.map(x=>[x.id,x.status]));host.innerHTML='';agentRoster.forEach(([id,name])=>{const status=state.get(id)||'idle';const el=document.createElement('div');el.className='agent-chip '+(status==='completed'?'completed':status==='working'?'working':'');el.dataset.agent=id;el.innerHTML='<i></i><span></span><small></small>';el.querySelector('span').textContent=name;el.querySelector('small').textContent=status==='completed'?'Bajarildi':status==='not_selected'?'Tanlanmadi':'Kutmoqda';host.appendChild(el)})}
-function setSimulator(mode){const frame=$('#preview');frame.classList.toggle('phone-sim',mode==='phone');frame.classList.toggle('desktop-sim',mode==='desktop');document.querySelectorAll('[data-simulator]').forEach(b=>b.classList.toggle('selected',b.dataset.simulator===mode));$('#simulatorLabel').textContent=mode==='phone'?'Telefon simulyatori · 390px':'Kompyuter simulyatori · Desktop'}
+function setSimulator(mode){['#preview','#simulatorPreview'].forEach(selector=>{const frame=$(selector);if(frame){frame.classList.toggle('phone-sim',mode==='phone');frame.classList.toggle('desktop-sim',mode==='desktop')}});document.querySelectorAll('[data-simulator]').forEach(b=>b.classList.toggle('selected',b.dataset.simulator===mode));$('#simulatorLabel').textContent=mode==='phone'?'Telefon simulyatori · 390px':'Kompyuter simulyatori · Desktop'}
 document.querySelectorAll('[data-simulator]').forEach(b=>b.onclick=()=>setSimulator(b.dataset.simulator));
 async function sendAI(){const prompt=$('#aiPrompt').value.trim(),endpoint=localStorage.getItem('devstudio-backend-url');if(!prompt)return;addMessage(prompt,'user');$('#aiPrompt').value='';if(!endpoint){addMessage('AI backend ulanmagan. AI sozlamalaridan server URL kiriting.','assistant');return}$('#aiSend').disabled=true;$('#aiNote').textContent='Bosh agent mos mutaxassislarni tanlab, parallel ishlatmoqda…';renderAgents(agentRoster.map(a=>a[0]));try{const apiUrl=endpoint.trim().replace(/\/+$/,'').replace(/\/health$/i,'').replace(/\/api\/chat$/i,'')+'/api/chat';const r=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')},body:JSON.stringify({message:prompt,language:$('#language').value,project:{html:files.html,css:files.css,js:files.js}})}),data=await r.json();if(!r.ok)throw Error(data.error||'HTTP '+r.status);addMessage(data.reply||'AI javobi bo‘sh', 'assistant');speakReply(data.reply||'');if(data.changes?.length){offerChanges(data.changes);$('#aiNote').textContent='Provayder: '+(data.provider||'AI')+'. Kod fayllari avtomatik saqlandi.'}else{$('#aiNote').textContent='Provayder: '+(data.provider||'AI')+'. Bu so‘rovda kod o‘zgartirilmadi.'}renderAgents(data.agents||[])}catch(e){addMessage('Xatolik: '+e.message,'assistant');$('#aiNote').textContent='Backend yoki provayder sozlamasini tekshiring';renderAgents([])}finally{$('#aiSend').disabled=false}}
 $('#aiSend').onclick=sendAI;$('#aiPrompt').addEventListener('keydown',e=>{if(e.key==='Enter')sendAI()});
