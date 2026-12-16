@@ -66,22 +66,23 @@ jobs:
           let html = process.env.PROJECT_HTML || '';
           const css = process.env.PROJECT_CSS || '';
           const js = process.env.PROJECT_JS || '';
-          if (!/<html[\s>]/i.test(html)) html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + html + '</body></html>';
-          if (!/<head[\s>]/i.test(html)) html = html.replace(/<html([^>]*)>/i, '<html$1><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>');
-          // Always package the editor's separate CSS and JS files. AI-generated HTML
-          // often contains local stylesheet/script links, but those source files are
-          // not part of the submitted payload; inline the submitted files explicitly.
+          if (!/<html[\\s>]/i.test(html)) html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + html + '</body></html>';
+          if (!/<head[\\s>]/i.test(html)) html = html.replace(/<html([^>]*)>/i, '<html$1><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>');
+          // Generated HTML may refer to local files that are not uploaded. Replace
+          // those local references and package the submitted CSS/JS as real assets.
+          html = html.replace(/<link\\b[^>]*rel=["']stylesheet["'][^>]*href=["'](?!https?:|data:|\\/\\/)[^"']+["'][^>]*>/gi, '');
+          html = html.replace(/<script\\b(?=[^>]*src=["'](?!https?:|data:|\\/\\/))[^>]*>\\s*<\\/script>/gi, '');
           if (css) {
-            const styleTag = '<style>' + css.replace(/<\/style/gi, '<\\/style') + '</style>';
-            if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, styleTag + '</head>');
-            else html = html.replace(/<body/i, styleTag + '<body');
+            const link = '<link rel="stylesheet" href="./styles.css">';
+            html = /<\\/head>/i.test(html) ? html.replace(/<\\/head>/i, link + '</head>') : link + html;
           }
           if (js) {
-            const scriptTag = '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script>';
-            if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, scriptTag + '</body>');
-            else html += scriptTag;
+            const script = '<script type="module" src="./script.js"></script>';
+            html = /<\\/body>/i.test(html) ? html.replace(/<\\/body>/i, script + '</body>') : html + script;
           }
           fs.writeFileSync('index.html', html);
+          fs.writeFileSync('styles.css', css);
+          fs.writeFileSync('script.js', js);
           fs.writeFileSync('build-icon.svg', process.env.ICON_SVG || '');
           const cfg = { appId: process.env.APP_ID, appName: process.env.APP_NAME, webDir: 'dist', server: { androidScheme: 'https' } };
           fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
@@ -109,14 +110,18 @@ jobs:
           </svg>
           SVG
           fi
+          # Use raster launcher assets on every Android version. Remove adaptive
+          # XML files so they cannot override the custom PNG launcher icon.
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           for spec in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
             dir="${spec%%:*}"; size="${spec##*:}"
             target="android/app/src/main/res/$dir"
             mkdir -p "$target"
-            convert -background none -resize "${size}x${size}" build-icon.svg "$target/ic_launcher.png"
+            convert -background none -density 384 build-icon.svg -resize "${size}x${size}" -gravity center -extent "${size}x${size}" "$target/ic_launcher.png"
             cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
-            cp "$target/ic_launcher.png" "$target/ic_launcher_foreground.png"
           done
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
       - name: Build Android APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
