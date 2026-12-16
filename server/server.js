@@ -58,7 +58,7 @@ const server=http.createServer(async(req,res)=>{
    try{data=JSON.parse(String(raw).replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'').trim())}catch{data={reply:String(raw),changes:[]}}
    const changes=Array.isArray(data.changes)?data.changes.filter(x=>x&&['html','css','js'].includes(x.file)&&typeof x.content==='string').slice(0,3):[];
    return send(res,200,{reply:String(data.reply||'AI javobi tayyor').slice(0,12000),changes,provider:provider.name,agents:agents.map(a=>({id:a.id,name:a.name,status:'reviewed'}))},origin);
-  }catch(e){/* Do not expose provider errors, URLs or secrets to clients. Continue to the next configured provider. */}}
+  }catch(e){const detail=String(e?.message||'unknown provider error').replace(/https?:\/\/\S+/gi,'[url]').slice(0,240);console.error('AI provider failed ('+provider.name+'): '+detail);/* Never expose provider errors, URLs or secrets to clients. Continue to the next configured provider. */}}
   return send(res,503,{error:'AI provayderlari hozir javob bermayapti. Keyinroq urinib ko‘ring.'},origin);
  }catch(e){return send(res,e.status||500,{error:e.status===413?'So‘rov hajmi juda katta':e.status===400?'JSON formati noto‘g‘ri':'Serverda xatolik yuz berdi'},origin)}
 });
