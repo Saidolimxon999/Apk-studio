@@ -1,6 +1,21 @@
 {
-  "name":"devstudio-ai","version":"1.1.0","private":true,
-  "scripts":{"start":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview --host 0.0.0.0","backend":"node server/server.js","android:sync":"npm run build && cap sync android"},
-  "dependencies":{"@capacitor/android":"^7.4.3","@capacitor/core":"^7.4.3"},
-  "devDependencies":{"@capacitor/cli":"^7.4.3","vite":"^6.0.0"}
+  "name": "devstudio-ai",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "start": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "backend": "node server/server.js",
+    "test": "node --test",
+    "android:sync": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "vite": "^6.0.0"
+  }
 }
