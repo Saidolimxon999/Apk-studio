@@ -1,5 +1,5 @@
 const http=require('node:http');
-const {timingSafeEqual}=require('node:crypto');
+const {timingSafeEqual,randomBytes}=require('node:crypto');
 const providers=[require('./providers/gemini'),require('./providers/groq'),require('./providers/openrouter')];
 const agents=require('./agents');
 
@@ -36,6 +36,37 @@ function ready(){return ORDER.map(n=>providers.find(p=>p.name===n)).filter(p=>p&
 const server=http.createServer(async(req,res)=>{
  const origin=req.headers.origin||'';
  const pathname=new URL(req.url,'http://localhost').pathname.replace(/\/+$/,'')||'/';
+
+ if(req.method==='POST'&&pathname==='/api/build-apk'){
+  if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
+  if(!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati hali sozlanmagan: Render backendiga GITHUB_TOKEN maxfiy o‘zgaruvchisini qo‘shish kerak.'},origin);
+  try{
+   const b=await body(req),appName=String(b.appName||'').trim().slice(0,40),appId=String(b.appId||'').trim(),html=String(b.html||''),css=String(b.css||''),js=String(b.js||''),iconSvg=String(b.iconSvg||'');
+   if(!appName||!html||!/^([a-zA-Z][a-zA-Z0-9_]*\\.){2,}[a-zA-Z][a-zA-Z0-9_]*$/.test(appId))return send(res,400,{error:'Ilova nomi, HTML yoki Android paket nomi noto‘g‘ri'},origin);
+   if(!iconSvg.startsWith('<svg')||iconSvg.length>12000)return send(res,400,{error:'Ilova ikonka formati noto‘g‘ri'},origin);
+   if(Buffer.byteLength(html+css+js+iconSvg)>58000)return send(res,413,{error:'Loyiha kodi 58 KB dan oshmasligi kerak'},origin);
+   const buildKey=randomBytes(12).toString('hex');
+   const gh=await fetch('https://api.github.com/repos/Saidolimxon999/Apk-studio/actions/workflows/build-apk.yml/dispatches',{method:'POST',headers:{'Authorization':'Bearer '+process.env.GITHUB_TOKEN,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{build_key:buildKey,app_name:appName,app_id:appId,project_html:html,project_css:css,project_js:js,icon_svg:iconSvg}})});
+   if(!gh.ok){const detail=await gh.text();console.error('GitHub APK dispatch failed',gh.status,detail.slice(0,300));return send(res,502,{error:'GitHub build navbatiga yuborilmadi. Backend GitHub token ruxsatlarini tekshiring.'},origin)}
+   return send(res,202,{status:'queued',buildKey},origin);
+  }catch(e){return send(res,e.status||500,{error:e.status===413?'So‘rov hajmi juda katta':'APK build so‘rovini yuborib bo‘lmadi'},origin)}
+ }
+ if(req.method==='GET'&&pathname==='/api/build-apk/status'){
+  if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
+  if(!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
+  const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
+  if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
+  try{
+   const headers={'Authorization':'Bearer '+process.env.GITHUB_TOKEN,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+   const release=await fetch('https://api.github.com/repos/Saidolimxon999/Apk-studio/releases/tags/apk-'+key,{headers});
+   if(release.ok){const data=await release.json(),asset=(data.assets||[]).find(a=>a.name==='app.apk');if(asset)return send(res,200,{status:'success',downloadUrl:asset.browser_download_url},origin)}
+   const runs=await fetch('https://api.github.com/repos/Saidolimxon999/Apk-studio/actions/workflows/build-apk.yml/runs?per_page=20',{headers});
+   if(runs.ok){const data=await runs.json(),run=(data.workflow_runs||[]).find(x=>String(x.display_title||'').includes(key));if(run&&run.status==='completed'&&run.conclusion!=='success')return send(res,200,{status:'failed',error:'Android build xatolik bilan tugadi. Build loglarini tekshirish kerak.'},origin)}
+   return send(res,200,{status:'building'},origin);
+  }catch{return send(res,502,{error:'Build holatini tekshirishda server xatosi'},origin)}
+ }
  if(origin&&!allowedOrigins.has(origin))return send(res,403,{error:'Origin ruxsat etilmagan'},'');
  if(req.method==='OPTIONS'){
   if(origin&&!allowedOrigins.has(origin)){res.writeHead(403);return res.end()}
