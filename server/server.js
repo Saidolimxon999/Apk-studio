@@ -34,6 +34,36 @@ async function body(req){
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}')}catch{throw Object.assign(Error('invalid json'),{status:400})}
 }
 function ready(){return ORDER.map(n=>providers.find(p=>p.name===n)).filter(p=>p&&p.configured())}
+
+const providerActivity=new Map();
+const activityFeed=[];
+const providerLabels={gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow'};
+function providerKeyCount(name){const prefix=name.toUpperCase()+'_API_KEY';return [process.env[prefix],process.env[prefix+'_2']].filter(Boolean).length}
+function taskLabel(prompt,options){
+ const s=String(prompt||'').toLowerCase();
+ if(options&&options.format==='svg'||/app icon|ikonka|svg/.test(s))return 'Ilova ikonkasini yaratish';
+ if(/diagnost|repo|repository/.test(s))return 'GitHub diagnostika';
+ if(/auto.fix|tuzatish|debug|bug/.test(s))return 'Kod xatolarini tuzatish';
+ if(/apk|android build/.test(s))return 'Android APK build';
+ if(/game|o‘yin|oyin/.test(s))return 'O‘yin loyihasi';
+ if(/html|css|javascript|frontend|interfeys|dizayn/.test(s))return 'Kod va interfeys yaratish';
+ if(/security|xavfsizlik/.test(s))return 'Xavfsizlik tahlili';
+ return 'AI yordamchi vazifasi';
+}
+for(const provider of providers){
+ const original=provider.generate.bind(provider);
+ provider.generate=async(prompt,options={})=>{
+  const name=provider.name,task=taskLabel(prompt,options),now=new Date().toISOString();
+  const state=providerActivity.get(name)||{active:0,calls:0,lastStatus:'idle'};
+  state.active++;state.calls++;state.lastTask=task;state.lastUsedAt=now;state.lastError='';providerActivity.set(name,state);
+  const entry={provider:name,providerLabel:providerLabels[name]||name,task,at:now,status:'working'};
+  activityFeed.unshift(entry);if(activityFeed.length>40)activityFeed.length=40;
+  try{const result=await original(prompt,options);state.lastStatus='success';entry.status='success';return result}
+  catch(error){state.lastStatus='error';state.lastError=String(error&&error.message||'API xatosi').slice(0,180);entry.status='error';throw error}
+  finally{state.active=Math.max(0,state.active-1);state.lastFinishedAt=new Date().toISOString()}
+ };
+}
+
 const server=http.createServer(async(req,res)=>{
  const origin=req.headers.origin||'';
  const pathname=new URL(req.url,'http://localhost').pathname.replace(/\/+$/,'')||'/';
@@ -146,6 +176,16 @@ const server=http.createServer(async(req,res)=>{
    const pr=await fetch(api+'/pulls',{method:'POST',headers:ghHeaders,body:JSON.stringify({title:'DevStudio AI: avtomatik kod tuzatish',head:branch,base:'main',body:'## AI Auto-Fix\n\n'+String(result.report||'AI tomonidan tayyorlangan ehtiyotkor tuzatish.')+'\n\n- O‘zgarishlar alohida branchda.\n- GitHub Actions CI test va production buildni ishga tushiradi.\n- Merge qilishdan oldin diff va CI natijalarini tekshiring.'})});if(!pr.ok){const detail=await pr.text();console.error('PR create failed',pr.status,detail.slice(0,300));throw Error('Branch yaratildi, ammo Pull Request ochilmadi. GitHub Pull Requests ruxsatini tekshiring.');}const prData=await pr.json();
    return send(res,201,{status:'pull_request_created',report:String(result.report||'AI tuzatishlari tayyorlandi.'),branch,pullRequest:prData.html_url,changedFiles:changes.map(c=>c.file),checks,provider:chosen},origin);
   }catch(e){console.error('Repo automation failed',String(e.message||e).slice(0,300));return send(res,502,{error:String(e.message||'GitHub diagnostika xatosi').slice(0,240)},origin)}
+ }
+
+
+ if(req.method==='GET'&&pathname==='/api/keys/status'){
+  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  const list=providers.map(p=>{
+   const state=providerActivity.get(p.name)||{active:0,calls:0,lastStatus:'idle'};
+   return {name:p.name,label:providerLabels[p.name]||p.name,configured:p.configured(),keyCount:providerKeyCount(p.name),active:state.active>0,lastStatus:state.lastStatus,lastTask:state.lastTask||'',lastUsedAt:state.lastUsedAt||null,lastError:state.lastError||'',calls:state.calls||0};
+  });
+  return send(res,200,{providers:list,activity:activityFeed.slice(0,20),serverTime:new Date().toISOString()},origin);
  }
 
  if(req.method==='GET'&&pathname==='/health'){
