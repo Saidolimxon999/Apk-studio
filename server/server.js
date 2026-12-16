@@ -12,12 +12,12 @@ const ORDER=(process.env.AI_PROVIDER_ORDER||'gemini,groq,openrouter').split(',')
 const WINDOW_MS=10*60*1000, MAX_REQUESTS=12, MAX_BODY=90000, MAX_IPS=5000;
 const hits=new Map();
 
-function securityHeaders(res,origin){
+function securityHeaders(res,status,origin){
  const h={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Vary':'Origin'};
  if(origin&&allowedOrigins.has(origin)){h['Access-Control-Allow-Origin']=origin;h['Access-Control-Allow-Methods']='POST, OPTIONS, GET';h['Access-Control-Allow-Headers']='Content-Type, Authorization';h['Access-Control-Max-Age']='600'}
- res.writeHead(200,h);
+ res.writeHead(status,h);
 }
-function send(res,status,data,origin){securityHeaders(res,origin);res.statusCode=status;res.end(JSON.stringify(data))}
+function send(res,status,data,origin){securityHeaders(res,status,origin);res.end(JSON.stringify(data))}
 function equal(a,b){const x=Buffer.from(String(a||'')),y=Buffer.from(String(b||''));return x.length===y.length&&x.length>0&&timingSafeEqual(x,y)}
 function clientIp(req){return req.socket.remoteAddress||'unknown'}
 function allowed(ip){
@@ -38,7 +38,7 @@ const server=http.createServer(async(req,res)=>{
  if(origin&&!allowedOrigins.has(origin))return send(res,403,{error:'Origin ruxsat etilmagan'},'');
  if(req.method==='OPTIONS'){
   if(origin&&!allowedOrigins.has(origin)){res.writeHead(403);return res.end()}
-  securityHeaders(res,origin||'https://localhost');res.statusCode=204;return res.end();
+  securityHeaders(res,204,origin||'https://localhost');return res.end();
  }
  if(req.method==='GET'&&req.url==='/health'){
   const ps=ready().map(p=>p.name);return send(res,200,{status:'ok',providers:ps,aiReady:ps.length>0},origin);
