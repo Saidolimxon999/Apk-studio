@@ -1,4 +1,20 @@
 const $=s=>document.querySelector(s);
+
+// Navigation is initialized first so unrelated page-script errors cannot disable it.
+function switchView(view){
+ const sections=document.querySelectorAll('.view-section');
+ if(![...sections].some(section=>section.dataset.view===view)) return;
+ sections.forEach(section=>{section.hidden=section.dataset.view!==view});
+ document.querySelectorAll('.bottom-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.viewTarget===view));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('.bottom-nav-item[data-view-target]');
+ if(!button) return;
+ event.preventDefault();
+ switchView(button.dataset.viewTarget);
+},true);
+
 const agentRoster=[['planner','Rejalashtirish'],['architect','Arxitektura'],['ui','UI dizayn'],['ux','UX'],['frontend','Frontend'],['backend','Backend'],['mobile','Telefon'],['desktop','Kompyuter'],['game','O‘yin'],['graphics','Grafika'],['3d','3D'],['qa','QA test'],['debug','Bug hunter'],['performance','Tezlik'],['security','Xavfsizlik'],['accessibility','Qulaylik'],['api','API'],['database','Ma’lumot'],['review','Kod review'],['release','Build / APK']];
 const files={html:`<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mening loyiham</title></head>
@@ -144,13 +160,6 @@ $('#startApkBuild').onclick=async()=>{
 };
 document.querySelectorAll('.nav-item[data-panel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav-item[data-panel]').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.panel==='workspace')$('#workspace').scrollIntoView({behavior:'smooth'});else{addMessage(b.textContent.trim()+' bo‘limi keyingi bosqichda kengaytiriladi.','assistant');document.querySelector('.ai-panel').scrollIntoView({behavior:'smooth'})}});
 setEditor();preview();updateBackendStatus();renderAgents([]);setSimulator('desktop');
-
-function switchView(view){
- document.querySelectorAll('.view-section').forEach(section=>{section.hidden=section.dataset.view!==view});
- document.querySelectorAll('.bottom-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.viewTarget===view));
- window.scrollTo({top:0,behavior:'smooth'});
-}
-document.querySelectorAll('.bottom-nav-item').forEach(button=>button.addEventListener('click',()=>switchView(button.dataset.viewTarget)));
 
 switchView('home');
 
