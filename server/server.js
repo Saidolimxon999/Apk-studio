@@ -40,15 +40,15 @@ const server=http.createServer(async(req,res)=>{
 
 
  if(req.method==='POST'&&pathname==='/api/generate-icon'){
-  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   if(!allowed(clientIp(req)))return send(res,429,{error:'AI so‘rovlari limiti tugadi'},origin);
   try{
    const b=await body(req),appName=String(b.appName||'My App').slice(0,40),description=String(b.prompt||'modern app icon').slice(0,500);
    const prompt='Create a polished Android launcher app icon as pure SVG markup only. App name: '+appName+'. Visual description: '+description+'. Requirements: square 512x512 viewBox, rounded-square background, strong simple central symbol, attractive gradient, clean professional icon, no text outside SVG, no markdown fences, no scripts, no external URLs, no foreignObject, no embedded images. Return exactly one complete <svg> element.';
    let svg='';
-   for(const provider of ready()){try{const raw=String(await provider.generate(prompt));svg=(raw.match(/<svg[\\s\\S]*?<\\/svg>/i)||[])[0]||'';if(svg)break}catch{}}
+   for(const provider of ready()){try{const raw=String(await provider.generate(prompt));svg=(raw.match(/<svg[\s\\S]*?<\\/svg>/i)||[])[0]||'';if(svg)break}catch{}}
    if(!svg)return send(res,503,{error:'AI ikonka yaratolmadi. Tavsifni qisqartirib qayta urinib ko‘ring.'},origin);
-   svg=svg.replace(/<!--[\\s\\S]*?-->/g,'').replace(/<script[\\s\\S]*?<\\/script>/gi,'').replace(/<foreignObject[\\s\\S]*?<\\/foreignObject>/gi,'').replace(/\\son[a-z]+\\s*=\\s*(['"]).*?\\1/gi,'').replace(/\\s(?:href|xlink:href)\\s*=\\s*(['"])(?!#).*?\\1/gi,'').replace(/<image[\\s\\S]*?>/gi,'').replace(/<use[\\s\\S]*?>/gi,'');
+   svg=svg.replace(/<!--[\s\\S]*?-->/g,'').replace(/<script[\s\\S]*?<\\/script>/gi,'').replace(/<foreignObject[\s\\S]*?<\\/foreignObject>/gi,'').replace(/\son[a-z]+\s*=\s*(['"]).*?\\1/gi,'').replace(/\s(?:href|xlink:href)\s*=\s*(['"])(?!#).*?\\1/gi,'').replace(/<image[\s\\S]*?>/gi,'').replace(/<use[\s\\S]*?>/gi,'');
    if(svg.length>12000)return send(res,400,{error:'AI ikonka hajmi juda katta'},origin);
    if(!/viewBox=/i.test(svg))svg=svg.replace('<svg','<svg viewBox="0 0 512 512"');
    return send(res,200,{svg},origin);
