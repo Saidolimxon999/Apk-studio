@@ -8,13 +8,13 @@ js:`// JavaScript kodingizni shu yerga yozing
 console.log("DevStudio AI tayyor!");`};
 let active='html';
 const editor=$('#codeEditor');
-function setEditor(){editor.value=files[active];document.querySelectorAll('.file-tab').forEach(b=>b.classList.toggle('selected',b.dataset.file===active));updateLines()}
+function setEditor(){editor.disabled=false;editor.readOnly=false;editor.removeAttribute('disabled');editor.removeAttribute('readonly');editor.value=files[active];document.querySelectorAll('.file-tab').forEach(b=>b.classList.toggle('selected',b.dataset.file===active));updateLines()}
 function updateLines(){$('#lineCount').textContent=editor.value.split('\n').length+' qator'}
 function save(){files[active]=editor.value;$('#saveState').textContent='● Saqlangan';localStorage.setItem('devstudio-files',JSON.stringify(files));updateLines()}
 function preview(){save();$('#preview').srcdoc=files.html.replace('</head>',`<style>${files.css}</style></head>`).replace('</body>',`<script>${files.js}</script></body>`)}
 try{Object.assign(files,JSON.parse(localStorage.getItem('devstudio-files')||'{}'))}catch{}
 document.querySelectorAll('.file-tab').forEach(b=>b.onclick=()=>{save();active=b.dataset.file;setEditor()});
-editor.addEventListener('input',()=>{$('#saveState').textContent='● Saqlanmoqda…';updateLines();clearTimeout(window.saveTimer);window.saveTimer=setTimeout(save,450)});
+editor.disabled=false;editor.readOnly=false;editor.addEventListener('input',()=>{files[active]=editor.value;$('#saveState').textContent='● Saqlanmoqda…';updateLines();clearTimeout(window.saveTimer);window.saveTimer=setTimeout(save,250)});editor.addEventListener('focus',()=>{editor.disabled=false;editor.readOnly=false});
 $('#runPreview').onclick=preview;$('#refreshPreview').onclick=preview;$('#openEditor').onclick=()=>{switchView('editor');setTimeout(()=>editor.focus(),180)};$('#sampleProject').onclick=()=>{files.html='<!doctype html>\\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yangi loyiha</title></head><body><main><h1>Yangi loyiha</h1><p>AI yordamida ilova yaratishni boshlang.</p></main></body></html>';files.css='body{font-family:Arial,sans-serif;margin:0;padding:32px;background:#f4f6fb;color:#172033}main{max-width:760px;margin:8vh auto;padding:32px;background:white;border-radius:24px}';files.js='console.log("Yangi loyiha tayyor");';active='html';setEditor();preview()};
 $('#newProject').onclick=()=>{if(confirm('Yangi loyiha ochilsinmi?')){files.html='<!doctype html>\n<html><head><meta charset="utf-8"></head><body><h1>Yangi loyiha</h1></body></html>';files.css='';files.js='';active='html';setEditor();preview()}};
 $('#importBtn').onclick=()=>$('#fileInput').click();
