@@ -39,7 +39,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET' && req.url==='/health')return send(res,200,{status:'ok',service:'DevStudio AI backend'},ALLOWED_ORIGIN);
   if(req.method!=='POST' || req.url!=='/api/chat')return send(res,404,{error:'Endpoint topilmadi.'},ALLOWED_ORIGIN);
   if(!OPENAI_API_KEY || !ACCESS_CODE)return send(res,503,{error:'Server maxfiy sozlamalari to‘liq kiritilmagan.'},ALLOWED_ORIGIN);
-  const ip=req.headers['x-forwarded-for']?.split(',')[0]?.trim()||req.socket.remoteAddress||'unknown';
+  const ip=req.headers['x-forwarded-for']?.split(',').pop()?.trim()||req.socket.remoteAddress||'unknown';
   if(!rateAllowed(ip))return send(res,429,{error:'So‘rovlar limiti tugadi. Keyinroq qayta urinib ko‘ring.'},ALLOWED_ORIGIN);
   const supplied=(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
   if(!safeEqual(supplied,ACCESS_CODE))return send(res,401,{error:'Ulanish kodi noto‘g‘ri.'},ALLOWED_ORIGIN);
