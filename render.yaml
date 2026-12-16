@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: devstudio-ai-backend
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8787"
+      - key: ALLOWED_ORIGINS
+        value: https://saidolimxon999.github.io
+      - key: AI_PROVIDER_ORDER
+        value: gemini,groq,openrouter
+      - key: DEVSTUDIO_ACCESS_CODE
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY_2
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_API_KEY_2
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY_2
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: OPENROUTER_MODEL
+        value: openrouter/free
+      - key: APP_PUBLIC_URL
+        value: https://saidolimxon999.github.io/Apk-studio/
