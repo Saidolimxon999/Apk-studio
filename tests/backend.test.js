@@ -33,7 +33,16 @@ test('health endpoint reports status without exposing secrets',async()=>{
  assert.equal(JSON.stringify(d).includes('test-access-code'),false);
 });
 
-test('health endpoint accepts a trailing slash and query string',async()=>{\n const a=await fetch(base+'/health/');\n const b=await fetch(base+'/health?check=1');\n assert.equal(a.status,200);\n assert.equal(b.status,200);\n assert.equal((await a.json()).status,'ok');\n assert.equal((await b.json()).status,'ok');\n});\n\ntest('preflight returns 204 only for an allowed origin',async()=>{
+test('health endpoint accepts a trailing slash and query string',async()=>{
+ const a=await fetch(base+'/health/');
+ const b=await fetch(base+'/health?check=1');
+ assert.equal(a.status,200);
+ assert.equal(b.status,200);
+ assert.equal((await a.json()).status,'ok');
+ assert.equal((await b.json()).status,'ok');
+});
+
+test('preflight returns 204 only for an allowed origin',async()=>{
  const r=await fetch(base+'/api/chat',{method:'OPTIONS',headers:{Origin:origin}});
  assert.equal(r.status,204);
  assert.equal(r.headers.get('access-control-allow-origin'),origin);
