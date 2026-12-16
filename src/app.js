@@ -42,7 +42,22 @@ function makeIconSvg(label,prompt){
 }
 const apkModal=$('#apkModal'),apkName=$('#apkName'),apkId=$('#apkId'),apkIconPrompt=$('#apkIconPrompt'),apkPreview=$('#apkIconPreview'),apkSize=$('#apkSize'),apkFeedback=$('#apkFeedback');
 let aiIconSvg='';
-function refreshApkIcon(){const svg=makeIconSvg(apkName.value||'My App',apkIconPrompt.value||'Neon');apkPreview.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return svg}
+let apkPreviewUrl='';
+function showApkIcon(svg,fallback=true){
+ if(apkPreviewUrl){URL.revokeObjectURL(apkPreviewUrl);apkPreviewUrl=''}
+ const source=String(svg||'').trim();
+ if(!source){apkPreview.removeAttribute('src');apkPreview.alt='Ikonka mavjud emas';return}
+ const blob=new Blob([source],{type:'image/svg+xml;charset=utf-8'});
+ apkPreviewUrl=URL.createObjectURL(blob);
+ apkPreview.onerror=()=>{
+  apkPreview.onerror=null;
+  if(fallback){const safe=makeIconSvg(apkName.value||'My App','Neon');showApkIcon(safe,false);apkFeedback.textContent='AI ikonka formati noto‘g‘ri edi. Ko‘rish uchun standart ikonka ko‘rsatildi.'}
+  else{apkPreview.removeAttribute('src');apkFeedback.textContent='Ikonka ko‘rinmadi. Standart ikonka ham yuklanmadi.'}
+ };
+ apkPreview.onload=()=>{apkPreview.alt='Ilova ikonka ko‘rinishi'};
+ apkPreview.src=apkPreviewUrl;
+}
+function refreshApkIcon(){const svg=makeIconSvg(apkName.value||'My App',apkIconPrompt.value||'Neon');showApkIcon(svg);return svg}
 function estimateApkSize(){const bytes=new Blob([files.html,files.css,files.js]).size;const mb=(5.2+bytes/1048576*1.35).toFixed(1);apkSize.textContent='Taxminiy APK hajmi: '+mb+' MB · yakuniy hajm buildga bog‘liq'}
 $('#buildApk').onclick=()=>{apkModal.hidden=false;apkName.value='Mening ilovam';apkId.value='uz.devstudio.myapp';refreshApkIcon();estimateApkSize();apkFeedback.textContent='Loyiha kodlari APK uchun tayyorlanadi.'};
 $('#closeApk').onclick=()=>apkModal.hidden=true;
@@ -50,7 +65,7 @@ apkModal.addEventListener('click',e=>{if(e.target===apkModal)apkModal.hidden=tru
 apkName.addEventListener('input',()=>{refreshApkIcon();if(!apkId.dataset.edited)apkId.value='uz.devstudio.'+(apkName.value.toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')||'myapp')});
 apkId.addEventListener('input',()=>apkId.dataset.edited='1');
 apkIconPrompt.addEventListener('input',()=>{aiIconSvg='';refreshApkIcon()});
-$('#generateAiIcon').onclick=async()=>{const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');if(!endpoint){apkFeedback.textContent='Avval AI backend URL ni sozlang.';return}const btn=$('#generateAiIcon');btn.disabled=true;btn.textContent='✦ AI ikonka tayyorlamoqda…';apkFeedback.textContent='AI tavsifingiz asosida ikonka chizmoqda…';try{const r=await fetch(endpoint+'/api/generate-icon',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')},body:JSON.stringify({appName:apkName.value,prompt:apkIconPrompt.value})});const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);aiIconSvg=d.svg;apkPreview.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(aiIconSvg);apkFeedback.textContent='AI ikonka yaratildi. APK shu ikonka bilan yig‘iladi.'}catch(e){apkFeedback.textContent='Ikonka xatosi: '+e.message}finally{btn.disabled=false;btn.textContent='✦ AI ikonka yaratish'}};
+$('#generateAiIcon').onclick=async()=>{const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');if(!endpoint){apkFeedback.textContent='Avval AI backend URL ni sozlang.';return}const btn=$('#generateAiIcon');btn.disabled=true;btn.textContent='✦ AI ikonka tayyorlamoqda…';apkFeedback.textContent='AI tavsifingiz asosida ikonka chizmoqda…';try{const r=await fetch(endpoint+'/api/generate-icon',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')},body:JSON.stringify({appName:apkName.value,prompt:apkIconPrompt.value})});const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);if(typeof d.svg!=='string'||!d.svg.trim().startsWith('<svg'))throw Error('Server yaroqli SVG ikonka qaytarmadi');aiIconSvg=d.svg;showApkIcon(aiIconSvg);apkFeedback.textContent='AI ikonka yaratildi. APK shu ikonka bilan yig‘iladi.'}catch(e){apkFeedback.textContent='Ikonka xatosi: '+e.message}finally{btn.disabled=false;btn.textContent='✦ AI ikonka yaratish'}};
 $('#startApkBuild').onclick=async()=>{
  const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\/+$/,'');
  if(!endpoint){apkFeedback.textContent='Avval AI sozlamalarida backend URL kiriting.';return}
