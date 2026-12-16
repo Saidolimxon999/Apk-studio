@@ -136,10 +136,10 @@ const server=http.createServer(async(req,res)=>{
   if(complexIntent){roleIds.add('architect');if(codingIntent)roleIds.add('review');}
   const selected=agents.filter(a=>roleIds.has(a.id)).slice(0,4);
   const runAgent=async agent=>{
-   const agentPrompt=prompt+'\\n\\nSENING AGENT ROLING: '+agent.name+'. Vazifa: '+agent.task+'. Bu mustaqil mutaxassis agent. Faqat o‘z roling bo‘yicha natija ber. Agar sen kod yozuvchi agent bo‘lmasang, changes=[] qaytar. Faqat frontend yoki backend kod agenti tegishli to‘liq fayllarni changes ichida qaytarishi mumkin.';
+   const agentPrompt=prompt+'\n\nSENING AGENT ROLING: '+agent.name+'. Vazifa: '+agent.task+'. Bu mustaqil mutaxassis agent. Faqat o‘z roling bo‘yicha natija ber. Agar sen kod yozuvchi agent bo‘lmasang, changes=[] qaytar. Faqat frontend yoki backend kod agenti tegishli to‘liq fayllarni changes ichida qaytarishi mumkin.';
    for(const provider of ps){try{
     const raw=await provider.generate(agentPrompt);let data;
-    try{data=JSON.parse(String(raw).replace(/^\\s*```(?:json)?\\s*/i,'').replace(/\\s*```\\s*$/,'').trim())}catch{data={reply:String(raw),changes:[]}}
+    try{data=JSON.parse(String(raw).replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'').trim())}catch{data={reply:String(raw),changes:[]}}
     const changes=Array.isArray(data.changes)?data.changes.filter(x=>x&&['html','css','js'].includes(x.file)&&typeof x.content==='string').slice(0,3):[];
     return {agent,provider:provider.name,reply:String(data.reply||'Tahlil yakunlandi').slice(0,6000),changes};
    }catch(e){const detail=String(e?.message||'provider error').slice(0,160);console.error('Agent '+agent.id+' provider '+provider.name+' failed: '+detail);}}
@@ -150,7 +150,7 @@ const server=http.createServer(async(req,res)=>{
   if(!successful.length)return send(res,503,{error:'AI provayderlari hozir javob bermayapti. Keyinroq urinib ko‘ring.'},origin);
   const writer=successful.find(x=>x.changes.length)||successful[0];
   const allChanges=writer.changes;
-  const reply=successful.map(x=>'['+x.agent.name+'] '+x.reply).join('\\n\\n').slice(0,12000);
+  const reply=successful.map(x=>'['+x.agent.name+'] '+x.reply).join('\n\n').slice(0,12000);
   const completedIds=new Set(successful.map(x=>x.agent.id));
   return send(res,200,{reply,changes:allChanges,provider:[...new Set(successful.map(x=>x.provider))].join(', '),agents:agents.map(a=>({id:a.id,name:a.name,status:completedIds.has(a.id)?'completed':'not_selected'})),agentSummary:{selected:selected.length,completed:successful.length,failed:results.length-successful.length,parallel:true}},origin);
  }catch(e){return send(res,e.status||500,{error:e.status===413?'So‘rov hajmi juda katta':e.status===400?'JSON formati noto‘g‘ri':'Serverda xatolik yuz berdi'},origin)}
