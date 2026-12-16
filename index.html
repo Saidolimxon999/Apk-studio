@@ -143,6 +143,39 @@
     </section>
   </div>
   <input type="file" id="fileInput" hidden accept=".html,.htm,.txt,.css,.js,.json">
+  <script>
+  // Standalone navigation fallback: remains active even if app.js has a syntax/runtime error.
+  (() => {
+    const nav = document.querySelector('.bottom-nav');
+    if (!nav) return;
+    const show = (view) => {
+      const sections = document.querySelectorAll('.view-section[data-view]');
+      if (![...sections].some(section => section.dataset.view === view)) return;
+      sections.forEach(section => { section.hidden = section.dataset.view !== view; });
+      nav.querySelectorAll('[data-view-target]').forEach(button => {
+        const active = button.dataset.viewTarget === view;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-current', active ? 'page' : 'false');
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    nav.addEventListener('click', event => {
+      const button = event.target.closest('button[data-view-target]');
+      if (!button || !nav.contains(button)) return;
+      event.preventDefault();
+      show(button.dataset.viewTarget);
+    }, true);
+    nav.querySelectorAll('button[data-view-target]').forEach(button => {
+      button.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          show(button.dataset.viewTarget);
+        }
+      });
+    });
+    show('home');
+  })();
+  </script>
   <script src="src/app.js"></script>
 </body>
 </html>
