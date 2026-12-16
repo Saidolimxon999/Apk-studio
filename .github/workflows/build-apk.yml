@@ -80,11 +80,29 @@ jobs:
         run: npx cap add android && npx cap sync android
       - name: Apply custom launcher icon
         run: |
+          # AI-generated SVG can occasionally contain invalid XML. Validate it first
+          # and fall back to a known-good DevStudio icon instead of failing the APK build.
+          if ! convert -background none -resize 192x192 build-icon.svg /tmp/devstudio-icon-test.png 2>/tmp/icon-error.log; then
+            echo "Custom SVG is invalid; using the built-in fallback icon."
+            cat > build-icon.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#675cff"/>
+                <stop offset="1" stop-color="#00c6ff"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="112" fill="url(#g)"/>
+            <path d="M160 128h192a32 32 0 0 1 32 32v192a32 32 0 0 1-32 32H160a32 32 0 0 1-32-32V160a32 32 0 0 1 32-32z" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="12"/>
+            <path d="M208 208h96M208 256h96M208 304h56" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+          </svg>
+          SVG
+          fi
           for spec in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
             dir="${spec%%:*}"; size="${spec##*:}"
             target="android/app/src/main/res/$dir"
             mkdir -p "$target"
-            convert build-icon.svg -background none -resize "${size}x${size}" "$target/ic_launcher.png"
+            convert -background none -resize "${size}x${size}" build-icon.svg "$target/ic_launcher.png"
             cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
             cp "$target/ic_launcher.png" "$target/ic_launcher_foreground.png"
           done
