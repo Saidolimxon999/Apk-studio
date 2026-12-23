@@ -10,6 +10,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="APK Studio">
+  <link rel="icon" type="image/svg+xml" href="./app-icon.svg">
+  <style>
+    .install-app-btn{display:inline-flex;align-items:center;gap:9px}
+    .install-app-btn .install-symbol{font-size:18px;line-height:1}
+    .install-app-btn[hidden]{display:none!important}
+    .install-hint{font-size:11px;color:#aab6d4;margin:9px 0 0;min-height:16px}
+  </style>
 
   <style id="devstudioIntroStyles">
   #devstudioIntro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#02030a;color:#fff;font-family:Manrope,system-ui,sans-serif;isolation:isolate;transition:opacity .55s ease,visibility .55s ease}
@@ -70,7 +82,8 @@
       <section class="welcome glass view-section" data-view="home">
         <div class="welcome-copy"><span class="hero-kicker"><i></i> YOUR CREATIVE WORKSPACE</span><h2>G‘oyangizni <span>ishga tushiring.</span></h2>
         <p>Kod yozing, natijani real vaqtda ko‘ring va AI yordamida loyihangizni rivojlantiring.</p>
-        <div class="welcome-actions"><button class="primary" id="openEditor">Muharrirni ochish <span>↗</span></button><button class="secondary" id="sampleProject">Namuna loyihani yuklash</button></div></div>
+        <div class="welcome-actions"><button class="primary" id="openEditor">Muharrirni ochish <span>↗</span></button><button class="secondary" id="sampleProject">Namuna loyihani yuklash</button>
+        <button class="secondary install-app-btn" id="installAppBtn" type="button"><span class="install-symbol">⇩</span> Ilovani o‘rnatish</button></div></div>
         <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-cube"><span>&lt;/&gt;</span></div><div class="float-chip chip-a">AI ✦</div><div class="float-chip chip-b">01 / CODE</div></div>
       </section>
 
@@ -249,6 +262,49 @@
     if(document.fonts&&document.fonts.ready)Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1200))]).then(()=>{if(!finished)timer=setTimeout(close,2550)});else timer=setTimeout(close,3800);
     timer=timer||setTimeout(close,3900);
     window.addEventListener('pagehide',()=>{finished=true;cancelAnimationFrame(frame);clearTimeout(timer)},{once:true});
+  })();
+  </script>
+  <script id="devstudioPwaInstall">
+  (() => {
+    let installPrompt = null;
+    const button = document.getElementById('installAppBtn');
+    if (!button) return;
+    const hint = document.createElement('p');
+    hint.className = 'install-hint';
+    hint.id = 'installAppHint';
+    button.insertAdjacentElement('afterend', hint);
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const setInstalled = () => {
+      button.textContent = '✓ Ilova o‘rnatilgan';
+      button.disabled = true;
+      hint.textContent = 'APK Studio telefoningizda ilova sifatida o‘rnatilgan.';
+    };
+    if (isStandalone()) setInstalled();
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      button.hidden = false;
+      button.disabled = false;
+      hint.textContent = 'Telefoningizga alohida ilova sifatida o‘rnating.';
+    });
+    button.addEventListener('click', async () => {
+      if (isStandalone()) return setInstalled();
+      if (installPrompt) {
+        installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        hint.textContent = choice && choice.outcome === 'accepted' ? 'O‘rnatish boshlandi.' : 'O‘rnatish bekor qilindi.';
+        installPrompt = null;
+      } else {
+        hint.textContent = 'Chrome menyusi (⋮) → “Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish”ni tanlang.';
+      }
+    });
+    window.addEventListener('appinstalled', setInstalled);
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(error => {
+        console.warn('PWA service worker registration failed:', error);
+      }));
+    }
+    if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
   <script src="src/app.js"></script>
