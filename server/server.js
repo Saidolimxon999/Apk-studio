@@ -38,7 +38,7 @@ function ready(){return ORDER.map(n=>providers.find(p=>p.name===n)).filter(p=>p&
 const providerActivity=new Map();
 const activityFeed=[];
 const providerLabels={gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow'};
-function providerKeyCount(name){const prefix=name.toUpperCase()+'_API_KEY';return [process.env[prefix],process.env[prefix+'_2']].filter(Boolean).length}
+function providerKeyCount(name){if(name==='gemini'){const values=[];for(let i=1;i<=20;i++){const v=process.env['GEMINI_API_KEY_'+i];if(v&&v.trim()&&!values.includes(v.trim()))values.push(v.trim())}for(const v of [process.env.GEMINI_API_KEY,process.env.GEMINI_API_KEY_2])if(v&&v.trim()&&!values.includes(v.trim()))values.push(v.trim());return Math.min(20,values.length)}const prefix=name.toUpperCase()+'_API_KEY';return [process.env[prefix],process.env[prefix+'_2']].filter(Boolean).length}
 function taskLabel(prompt,options){
  const s=String(prompt||'').toLowerCase();
  if(options&&options.format==='svg'||/app icon|ikonka|svg/.test(s))return 'Ilova ikonkasini yaratish';
