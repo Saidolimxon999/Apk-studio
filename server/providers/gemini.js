@@ -1,5 +1,12 @@
-// Gemini adapter with a permitted backup key. Keys stay server-side.
-const keys=()=>[process.env.GEMINI_API_KEY,process.env.GEMINI_API_KEY_2].filter(Boolean);
+// Gemini adapter: supports up to 20 server-side keys with legacy env compatibility.
+// Keys must be configured as GEMINI_API_KEY_1 ... GEMINI_API_KEY_20 in Render.
+const keys=()=>{
+ const list=[];
+ for(let i=1;i<=20;i++){const value=process.env['GEMINI_API_KEY_'+i];if(value&&value.trim())list.push(value.trim())}
+ // Backward compatibility for the original unnumbered and _2 variables.
+ for(const value of [process.env.GEMINI_API_KEY,process.env.GEMINI_API_KEY_2])if(value&&value.trim()&&!list.includes(value.trim()))list.push(value.trim());
+ return list.slice(0,20);
+};
 module.exports={name:'gemini',configured:()=>keys().length>0,async generate(prompt,options={}){
  const iconMode=options.format==='svg';
  const systemText=iconMode
@@ -7,7 +14,7 @@ module.exports={name:'gemini',configured:()=>keys().length>0,async generate(prom
   : 'You are DevStudio AI orchestrator coordinating 20 specialist roles. Answer in Uzbek. Return ONLY valid JSON: {"reply":"summary","changes":[{"file":"html|css|js","content":"complete file"}]}. Return empty changes when no edits needed. Keep output concise but technically sound.';
  let last;
  for(const key of keys()){try{
-  const model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
+  const model=process.env.GEMINI_MODEL||'gemini-2.5-flash';
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemText}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:iconMode?.35:.2,maxOutputTokens:iconMode?2048:7000,...(iconMode?{}:{responseMimeType:'application/json'})}}),signal:AbortSignal.timeout(60000)});
   const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Gemini HTTP '+r.status);
   return d.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'';
