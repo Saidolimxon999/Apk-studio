@@ -144,9 +144,34 @@
   </div>
   <input type="file" id="fileInput" hidden accept=".html,.htm,.txt,.css,.js,.json">
   <script>
-  // Standalone navigation fallback: remains active even if app.js has a syntax/runtime error.
+  // Standalone navigation + settings fallback. Works even if src/app.js fails to load.
   (() => {
     const nav = document.querySelector('.bottom-nav');
+    const modal = document.getElementById('settingsModal');
+    const openSettings = () => {
+      if (!modal) return;
+      const url = document.getElementById('backendUrl');
+      const code = document.getElementById('accessCode');
+      const feedback = document.getElementById('settingsFeedback');
+      if (url && !url.value) url.value = localStorage.getItem('devstudio-backend-url') || 'https://devstudio-access-code.onrender.com';
+      if (code) code.value = sessionStorage.getItem('devstudio-access-code') || '';
+      if (feedback) feedback.textContent = 'Backend manzili va shaxsiy ulanish kodini tekshiring.';
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    };
+    const closeSettings = () => {
+      if (modal) modal.hidden = true;
+      document.body.style.overflow = '';
+    };
+    document.addEventListener('click', event => {
+      const target = event.target.closest('#openSettings, #settingsShortcut, #healthSettings');
+      if (target) { event.preventDefault(); openSettings(); return; }
+      if (event.target.closest('#closeSettings')) { event.preventDefault(); closeSettings(); return; }
+      if (modal && event.target === modal) closeSettings();
+    }, true);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && modal && !modal.hidden) closeSettings();
+    });
     if (!nav) return;
     const show = (view) => {
       const sections = document.querySelectorAll('.view-section[data-view]');
