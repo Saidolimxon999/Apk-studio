@@ -15,7 +15,7 @@ document.addEventListener('click',event=>{
  switchView(button.dataset.viewTarget);
 },true);
 
-const agentRoster=[['planner','Rejalashtirish'],['architect','Arxitektura'],['ui','UI dizayn'],['ux','UX'],['frontend','Frontend'],['backend','Backend'],['mobile','Telefon'],['desktop','Kompyuter'],['game','O‘yin'],['graphics','Grafika'],['3d','3D'],['qa','QA test'],['debug','Bug hunter'],['performance','Tezlik'],['security','Xavfsizlik'],['accessibility','Qulaylik'],['api','API'],['database','Ma’lumot'],['review','Kod review'],['release','Build / APK']];
+const agentRoster=[["planner","Rejalashtirish"],["architect","Arxitektura"],["product","Product"],["ui","UI dizayn"],["ux","UX"],["frontend","Frontend"],["backend","Backend"],["mobile","Mobil"],["desktop","Desktop"],["game","O‘yin"],["graphics","Grafika"],["3d","3D"],["animation","Animatsiya"],["image","Rasm tahlili"],["video","Video"],["audio","Audio"],["qa","QA test"],["debug","Bug hunter"],["performance","Tezlik"],["security","Xavfsizlik"],["accessibility","Qulaylik"],["api","API"],["database","Ma’lumotlar"],["review","Kod review"],["release","Build"],["devops","DevOps"],["docs","Hujjatlar"],["localization","Tarjima"],["data","Data"],["integration","Integratsiya"]];
 const files={html:`<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mening loyiham</title></head>
 <body><main><h1>Salom, DevStudio AI!</h1><p>Bu sizning birinchi jonli preview sahifangiz.</p><button onclick="document.querySelector('p').textContent='Tugma ishladi!'">Sinab ko‘rish</button></main></body></html>`,
