@@ -113,3 +113,22 @@ button{font-family:inherit}button:hover{filter:brightness(1.12)}button:active{tr
 /* Keep the fixed navigation above all page content and reliably tappable. */
 .bottom-nav{z-index:9999!important;pointer-events:auto!important;isolation:isolate}
 .bottom-nav-item{position:relative;z-index:1;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+
+/* Freefall companion bridge */
+.freefall-bridge{margin-top:14px;padding:14px;border:1px solid #8ba8ff2b;border-radius:15px;background:linear-gradient(135deg,#101b35b8,#13294791);box-shadow:inset 0 1px #ffffff0b}
+.freefall-bridge-head,.freefall-bridge-connect,.freefall-bridge-task,.freefall-bridge-actions{display:flex;align-items:center;gap:8px}
+.freefall-bridge-head{justify-content:space-between;margin-bottom:10px}
+.freefall-bridge-head h4{margin:4px 0 0;font-size:13px;color:#eaf5ff}
+.freefall-status{font:9px 'DM Mono';color:#f5cf82;border:1px solid #f5cf8233;padding:6px 9px;border-radius:20px}
+.freefall-status.connected{color:#83edbb;border-color:#83edbb44}
+.freefall-bridge-connect input,.freefall-bridge-task input{min-width:0;flex:1;width:100%;background:#080f20d9;color:#e7f1ff;border:1px solid #91a9e833;border-radius:9px;padding:10px;font:10px 'DM Mono'}
+.freefall-bridge-connect button,.freefall-bridge-task button,.freefall-bridge-actions button{white-space:nowrap;padding:9px 11px;font-size:10px}
+.freefall-bridge-task{margin-top:8px}
+.freefall-bridge-actions{margin-top:8px;flex-wrap:wrap}
+.freefall-bridge button:disabled{opacity:.42;cursor:not-allowed}
+.freefall-command-log{max-height:130px;overflow:auto;margin-top:10px;padding:10px;border-radius:9px;background:#070d1bd9;border:1px solid #ffffff12;color:#b9c9e8;font:10px/1.6 'DM Mono';white-space:pre-wrap;overflow-wrap:anywhere}
+.freefall-privacy{margin:8px 0 0;color:#8193b6;font-size:9px;line-height:1.6}
+#freefallScreenPreview{display:block;width:100%;max-height:180px;object-fit:contain;margin-top:9px;border-radius:9px;background:#050914}
+#freefallScreenPreview[hidden]{display:none}
+@media(max-width:560px){.freefall-bridge-connect,.freefall-bridge-task{flex-wrap:wrap}.freefall-bridge-connect input,.freefall-bridge-task input{flex-basis:100%}.freefall-bridge-connect button,.freefall-bridge-task button{flex:1}}
