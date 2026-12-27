@@ -167,3 +167,24 @@ button{font-family:inherit}button:hover{filter:brightness(1.12)}button:active{tr
 .studio-v2-disclaimer,.studio-v2-note{border-radius:10px;padding:12px 14px;background:#0b1730aa}
 @media(max-width:850px){.studio-v2-header{gap:10px;padding:10px 12px}.studio-v2-nav{order:0;width:auto;display:flex;flex:1;justify-content:flex-end}.studio-v2-tab{min-width:0;flex:1;padding:10px 7px;font-size:11px}.studio-v2-brand{flex:0 1 auto}.studio-v2-status{display:none}.studio-v2-hero{min-height:0}}
 @media(max-width:520px){.studio-v2-app-shell{padding:8px}.studio-v2-header{display:grid;grid-template-columns:1fr;position:relative}.studio-v2-brand{justify-content:center}.studio-v2-nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.studio-v2-tab{font-size:11px;padding:11px 4px}.studio-v2-hero{padding:20px;border-radius:18px}.studio-v2-orb{width:48px;height:48px;font-size:22px}.studio-v2-quick{display:flex;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;scrollbar-width:none}.studio-v2-quick button{flex:0 0 auto;white-space:nowrap}.studio-v2-content .ai-input{gap:4px}.studio-v2-content .ai-input input{min-width:0;font-size:12px}.studio-v2-profile-grid{grid-template-columns:1fr}}
+
+/* Final compact layout: chat first, only three destinations. */
+.studio-v2-app-shell{max-width:1120px;min-height:100dvh;padding:clamp(8px,2vw,22px)}
+.studio-v2{gap:14px;min-height:calc(100dvh - 44px)}
+.studio-v2-header{position:sticky;top:8px;z-index:40}
+.studio-v2-chat-heading{padding:clamp(10px,2vw,22px) 4px 0}
+.studio-v2-chat-heading h1{font-size:clamp(25px,4vw,36px);margin:6px 0 3px;letter-spacing:-1.2px}
+.studio-v2-chat-heading p{margin:0;color:#9eafd0;font-size:12px}
+.studio-v2-page[data-page-view="ai"]{min-height:calc(100dvh - 125px);grid-template-rows:auto minmax(0,1fr)}
+.studio-v2-content{min-height:0}
+.studio-v2-content .ai-panel{min-height:min(68dvh,720px);display:flex;flex-direction:column;gap:12px}
+.studio-v2-content .ai-panel>.panel-head{margin-bottom:0}
+.studio-v2-content .ai-panel>.muted{display:none}
+.studio-v2-content .ai-panel .ai-messages{flex:1;min-height:220px;max-height:none;overflow:auto}
+.studio-v2-content .ai-input{margin-top:auto}
+.studio-v2-content .ai-note{font-size:10px}
+.studio-v2-page[data-page-view="emulator"]{gap:12px}
+.studio-v2-page[data-page-view="emulator"] .studio-v2-page-title{padding:8px 3px 0}
+.studio-v2-page[data-page-view="profile"]{gap:12px}
+.studio-v2-app-shell .studio-v2-agent-wrap,.studio-v2-app-shell .studio-v2-quick,.studio-v2-app-shell .studio-v2-disclaimer,.studio-v2-app-shell .freefall-bridge{display:none!important}
+@media(max-width:520px){.studio-v2-app-shell{padding:7px}.studio-v2{gap:10px}.studio-v2-header{gap:8px;padding:9px}.studio-v2-brand{justify-content:flex-start}.studio-v2-brand small{display:none}.studio-v2-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.studio-v2-tab{min-width:0;padding:10px 4px;font-size:11px}.studio-v2-page[data-page-view="ai"]{min-height:calc(100dvh - 105px)}.studio-v2-content .ai-panel{min-height:calc(100dvh - 215px);padding:12px}.studio-v2-content .ai-panel .ai-messages{min-height:180px}.studio-v2-chat-heading{padding-top:6px}}
