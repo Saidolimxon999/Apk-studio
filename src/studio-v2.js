@@ -37,7 +37,7 @@
  move('.repo-health-panel',$('#studioV2GithubMount'));
  move('.health-panel',$('#studioV2GithubMount'));
  $('.sidebar')?.setAttribute('hidden','');$('.topbar')?.setAttribute('hidden','');
- $('.bottom-nav')?.setAttribute('hidden','');$('footer')?.setAttribute('hidden','');
+ document.querySelectorAll('.bottom-nav').forEach(el=>el.remove());$('footer')?.setAttribute('hidden','');
  $('.app-shell')?.classList.add('studio-v2-app-shell');
  $('.bottom-grid')?.remove();
  function showPage(name){
