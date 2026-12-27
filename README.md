@@ -15,7 +15,7 @@ GitHub Pages serves only the public frontend. The Node backend must be deployed 
 The frontend AI settings need the backend `/api/chat` URL and the separate access code. Provider keys must never be entered in the website or packaged APK. Do not share the access code publicly. Health check: `GET /health`.
 
 ## AI roles and edits
-The 20 listed specialist roles are coordinated as one orchestrator prompt/API request, not 20 independent agents. The AI can propose complete HTML, CSS and JS file replacements. Review proposals and click “Takliflarni qo‘llash” to apply them.
+The backend includes 30 specialist roles. The orchestrator scores the request and runs up to 8 relevant roles as parallel model calls through the configured provider(s); users still work in one chat. These are role-specialized tasks using your configured model provider, not 30 separately hosted AI models. Image/video/audio roles can only perform real analysis or generation when the selected provider/model and request payload support those modalities. The AI can propose complete HTML, CSS and JS file replacements. Review proposals and click “Takliflarni qo‘llash” to apply them.
 
 ## Current preview limits
 The preview runs HTML/CSS/JS in a sandboxed iframe. The phone/desktop selector changes the preview viewport; it is not a full Android or Windows emulator. Python, Java, Kotlin, C++, SQL, PHP, C# and TypeScript do not yet have dedicated compiler/runtime integrations.
