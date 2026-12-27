@@ -14,13 +14,10 @@
  '<button class="studio-v2-tab" data-page="profile">◉ <span>Profil</span></button></nav>'+
  '<span class="studio-v2-status"><i></i><span id="studioV2Status">Tayyor</span></span></header>'+
  '<section class="studio-v2-page active" data-page-view="ai">'+
- '<div class="studio-v2-hero glass"><div><span class="eyebrow">BIRTA SO‘ROV · KO‘P MUTAXASSIS</span><h1>G‘oyangizni yozing. <em>AI bajarsin.</em></h1><p>Kod, ilova, o‘yin, rasm, video, 2D/3D animatsiya yoki loyiha tekshiruvi — vazifani oddiy tilda yozing.</p></div><div class="studio-v2-orb">✦</div></div>'+
- '<div class="studio-v2-quick"><button data-prompt="Ilovam uchun kod yoz, tekshir va xatolarini tuzat.">⌘ Kod yozish</button><button data-prompt="Yuqori sifatli 3D o‘yin konsepsiyasi, mexanikasi va prototipini yarat.">🎮 O‘yin yaratish</button><button data-prompt="Rasm konsepsiyasi va vizual assetlar yarat.">▧ Rasm yaratish</button><button data-prompt="Video ssenariy, storyboard va montaj rejasini yarat.">▶ Video yaratish</button><button data-prompt="2D va 3D animatsiya sahnalari va harakatlarini yarat.">✧ Animatsiya</button><button data-prompt="Loyihamdagi kod, rasm va video materiallarini tekshir.">⌕ Tekshirish</button></div>'+
- '<div id="studioV2AiMount" class="studio-v2-content"></div>'+
- '<div class="studio-v2-agent-wrap glass"><div class="studio-v2-section-head"><div><span class="eyebrow">AI ORCHESTRATOR</span><h2>30 ta mutaxassis</h2></div><span class="studio-v2-chip">Bitta boshqaruv oynasi</span></div><p class="muted">Bosh agent vazifaga mos rollarni tanlaydi. Amallar backend va ulangan modellarning imkoniyatlariga bog‘liq.</p><div class="agent-grid studio-v2-agent-grid" id="studioV2AgentGrid"></div></div>'+
- '<p class="studio-v2-disclaimer">Rasm/video generatsiyasi va multimodal tahlil uchun mos model/API; video render va og‘ir 3D buildlar uchun server/GPU kerak bo‘lishi mumkin. Interfeysning o‘zi bu xizmatlarni avtomatik ta’minlamaydi.</p></section>'+
- '<section class="studio-v2-page" data-page-view="emulator"><div class="studio-v2-page-title"><span class="eyebrow">PREVIEW · TEST · EXPORT</span><h1>Emulyator</h1><p>Ilovani tekshiring, telefon/kompyuter o‘lchamida ko‘ring va build faylini oling.</p></div><div id="studioV2EditorMount"></div><div id="studioV2SimulatorMount"></div><div id="studioV2GameMount"></div><div class="studio-v2-note">Brauzer preview va responsive simulyator haqiqiy Android/Windows emulyatori emas. Haqiqiy qurilma emulyatsiyasi uchun cloud runner yoki qurilma laboratoriyasi kerak.</div></section>'+
- '<section class="studio-v2-page" data-page-view="profile"><div class="studio-v2-page-title"><span class="eyebrow">ACCOUNT · HISTORY · SETTINGS</span><h1>Profil va boshqaruv</h1><p>Loyihalar, topshiriqlar tarixi, API provayderlar va sozlamalar.</p></div><div class="studio-v2-profile-grid"><article id="studioV2ProfileCard" class="studio-v2-profile-card glass"><span class="studio-v2-profile-icon">DS</span><h2>DevStudio AI</h2><p>Shaxsiy ish maydoni</p><button class="secondary" id="studioV2OpenSettings">⚙ AI sozlamalari</button><button class="secondary" id="studioV2OpenKeys">⌁ API provayderlar</button></article><article class="studio-v2-profile-card glass"><div class="studio-v2-section-head"><div><span class="eyebrow">LOCAL HISTORY</span><h2>Topshiriqlar tarixi</h2></div><button class="secondary" id="studioV2ClearHistory">Tozalash</button></div><div id="studioV2History" class="studio-v2-history"><p class="muted">Hozircha tarix yo‘q.</p></div></article></div><div id="studioV2KeysMount"></div><div id="studioV2GithubMount"></div></section>';
+ '<div class="studio-v2-chat-heading"><span class="eyebrow">DEVSTUDIO AI</span><h1>Nima yaratamiz?</h1><p>Vazifani yozing — AI mos mutaxassislarni o‘zi tanlaydi.</p></div>'+
+ '<div id="studioV2AiMount" class="studio-v2-content"></div></section>'+
+ '<section class="studio-v2-page" data-page-view="emulator"><div class="studio-v2-page-title"><span class="eyebrow">PREVIEW · TEST · EXPORT</span><h1>Emulyator</h1><p>Yaratilgan loyihani ishga tushiring, tekshiring va yuklab oling.</p></div><div id="studioV2EditorMount"></div><div id="studioV2SimulatorMount"></div><div class="studio-v2-note">Bu sahifadagi preview brauzer simulyatori; haqiqiy Android/Windows emulyatori alohida build muhiti talab qiladi.</div></section>'+
+ '<section class="studio-v2-page" data-page-view="profile"><div class="studio-v2-page-title"><span class="eyebrow">PROFIL</span><h1>Sozlamalar va tarix</h1></div><div class="studio-v2-profile-grid"><article id="studioV2ProfileCard" class="studio-v2-profile-card glass"><span class="studio-v2-profile-icon">DS</span><h2>DevStudio AI</h2><p>Shaxsiy ish maydoni</p><button class="secondary" id="studioV2OpenSettings">AI sozlamalari</button><button class="secondary" id="studioV2OpenKeys">API provayderlar</button></article><article class="studio-v2-profile-card glass"><div class="studio-v2-section-head"><div><span class="eyebrow">TARIX</span><h2>Topshiriqlar</h2></div><button class="secondary" id="studioV2ClearHistory">Tozalash</button></div><div id="studioV2History" class="studio-v2-history"><p class="muted">Hozircha tarix yo‘q.</p></div></article></div><div id="studioV2KeysMount"></div></section>';
  main.prepend(shell);
  function move(selector,target){const el=$(selector);if(!el||!target)return;target.appendChild(el);el.hidden=false;el.classList.remove('view-section');el.removeAttribute('data-view');}
  $('.welcome')?.remove();
@@ -31,11 +28,11 @@
  $('.agents-panel')?.remove();
  move('#workspace',$('#studioV2EditorMount'));
  move('.simulator-panel',$('#studioV2SimulatorMount'));
- move('.game-studio',$('#studioV2GameMount'));
+ $('.game-studio')?.remove();
  $('.stats')?.remove();
  move('.api-keys-panel',$('#studioV2KeysMount'));
- move('.repo-health-panel',$('#studioV2GithubMount'));
- move('.health-panel',$('#studioV2GithubMount'));
+ $('.repo-health-panel')?.remove();
+ $('.health-panel')?.remove();
  $('.sidebar')?.setAttribute('hidden','');$('.topbar')?.setAttribute('hidden','');
  document.querySelectorAll('.bottom-nav').forEach(el=>el.remove());$('footer')?.setAttribute('hidden','');
  $('.app-shell')?.classList.add('studio-v2-app-shell');
@@ -60,6 +57,7 @@
  document.addEventListener('keydown',e=>{if(e.target?.id==='aiPrompt'&&e.key==='Enter')remember(e.target.value)},true);
  $('#studioV2ClearHistory').addEventListener('click',()=>{if(confirm('Topshiriqlar tarixi tozalansinmi?')){localStorage.removeItem(historyKey);renderHistory()}});
  const media=document.createElement('input');media.type='file';media.multiple=true;media.accept='image/*,video/*,.pdf,.txt,.md,.js,.ts,.py,.html,.css,.json';media.hidden=true;document.body.append(media);
+ $('#freefallBridge')?.remove();
  const aiInput=$('.ai-input');let attachments=[];
  if(aiInput){const attach=document.createElement('button');attach.type='button';attach.className='voice-btn studio-v2-attach';attach.textContent='＋';attach.title='Rasm, video yoki fayl biriktirish';aiInput.insertBefore(attach,aiInput.firstChild);attach.addEventListener('click',()=>media.click());const list=document.createElement('div');list.id='studioV2Attachments';list.className='studio-v2-attachments';aiInput.insertAdjacentElement('afterend',list);
  media.addEventListener('change',async()=>{attachments=[];list.replaceChildren();let total=0;for(const file of [...media.files].slice(0,4)){if(file.size>8*1024*1024||total+file.size>12*1024*1024){const warn=document.createElement('small');warn.textContent=file.name+' — hajm limiti sabab qo‘shilmadi.';list.append(warn);continue;}const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});attachments.push({name:file.name,type:file.type||'application/octet-stream',size:file.size,dataUrl});total+=file.size;const tag=document.createElement('span');tag.textContent=file.name;list.append(tag)}media.value='';window.__devstudioAttachments=attachments;if(attachments.length)$('#aiNote').textContent='Fayllar biriktirildi. Tahlil backend va modelning fayl/rasm/video qo‘llashiga bog‘liq.'})}
