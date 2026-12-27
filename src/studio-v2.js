@@ -20,16 +20,19 @@
  '<div class="studio-v2-agent-wrap glass"><div class="studio-v2-section-head"><div><span class="eyebrow">AI ORCHESTRATOR</span><h2>30 ta mutaxassis</h2></div><span class="studio-v2-chip">Bitta boshqaruv oynasi</span></div><p class="muted">Bosh agent vazifaga mos rollarni tanlaydi. Amallar backend va ulangan modellarning imkoniyatlariga bog‘liq.</p><div class="agent-grid studio-v2-agent-grid" id="studioV2AgentGrid"></div></div>'+
  '<p class="studio-v2-disclaimer">Rasm/video generatsiyasi va multimodal tahlil uchun mos model/API; video render va og‘ir 3D buildlar uchun server/GPU kerak bo‘lishi mumkin. Interfeysning o‘zi bu xizmatlarni avtomatik ta’minlamaydi.</p></section>'+
  '<section class="studio-v2-page" data-page-view="emulator"><div class="studio-v2-page-title"><span class="eyebrow">PREVIEW · TEST · EXPORT</span><h1>Emulyator</h1><p>Ilovani tekshiring, telefon/kompyuter o‘lchamida ko‘ring va build faylini oling.</p></div><div id="studioV2EditorMount"></div><div id="studioV2SimulatorMount"></div><div id="studioV2GameMount"></div><div class="studio-v2-note">Brauzer preview va responsive simulyator haqiqiy Android/Windows emulyatori emas. Haqiqiy qurilma emulyatsiyasi uchun cloud runner yoki qurilma laboratoriyasi kerak.</div></section>'+
- '<section class="studio-v2-page" data-page-view="profile"><div class="studio-v2-page-title"><span class="eyebrow">ACCOUNT · HISTORY · SETTINGS</span><h1>Profil va boshqaruv</h1><p>Loyihalar, topshiriqlar tarixi, API provayderlar va sozlamalar.</p></div><div class="studio-v2-profile-grid"><article class="studio-v2-profile-card glass"><span class="studio-v2-profile-icon">DS</span><h2>DevStudio AI</h2><p>Shaxsiy ish maydoni</p><button class="secondary" id="studioV2OpenSettings">⚙ AI sozlamalari</button><button class="secondary" id="studioV2OpenKeys">⌁ API provayderlar</button><button class="secondary" id="studioV2Install">⇩ Ilovani o‘rnatish</button></article><article class="studio-v2-profile-card glass"><div class="studio-v2-section-head"><div><span class="eyebrow">LOCAL HISTORY</span><h2>Topshiriqlar tarixi</h2></div><button class="secondary" id="studioV2ClearHistory">Tozalash</button></div><div id="studioV2History" class="studio-v2-history"><p class="muted">Hozircha tarix yo‘q.</p></div></article></div><div id="studioV2KeysMount"></div><div id="studioV2GithubMount"></div></section>';
+ '<section class="studio-v2-page" data-page-view="profile"><div class="studio-v2-page-title"><span class="eyebrow">ACCOUNT · HISTORY · SETTINGS</span><h1>Profil va boshqaruv</h1><p>Loyihalar, topshiriqlar tarixi, API provayderlar va sozlamalar.</p></div><div class="studio-v2-profile-grid"><article id="studioV2ProfileCard" class="studio-v2-profile-card glass"><span class="studio-v2-profile-icon">DS</span><h2>DevStudio AI</h2><p>Shaxsiy ish maydoni</p><button class="secondary" id="studioV2OpenSettings">⚙ AI sozlamalari</button><button class="secondary" id="studioV2OpenKeys">⌁ API provayderlar</button><button class="secondary" id="studioV2Install">⇩ Ilovani o‘rnatish</button></article><article class="studio-v2-profile-card glass"><div class="studio-v2-section-head"><div><span class="eyebrow">LOCAL HISTORY</span><h2>Topshiriqlar tarixi</h2></div><button class="secondary" id="studioV2ClearHistory">Tozalash</button></div><div id="studioV2History" class="studio-v2-history"><p class="muted">Hozircha tarix yo‘q.</p></div></article></div><div id="studioV2KeysMount"></div><div id="studioV2GithubMount"></div></section>';
  main.prepend(shell);
  function move(selector,target){const el=$(selector);if(!el||!target)return;target.appendChild(el);el.hidden=false;el.classList.remove('view-section');el.removeAttribute('data-view');}
- move('.welcome',$('#studioV2AiMount'));
+ $('.welcome')?.remove();
+ const installButton=$('#installAppBtn');
+ if(installButton)$('#studioV2ProfileCard')?.append(installButton);
+
  move('.bottom-grid .ai-panel',$('#studioV2AiMount'));
- move('.agents-panel',$('#studioV2AiMount'));
+ $('.agents-panel')?.remove();
  move('#workspace',$('#studioV2EditorMount'));
  move('.simulator-panel',$('#studioV2SimulatorMount'));
  move('.game-studio',$('#studioV2GameMount'));
- move('.stats',$('#studioV2KeysMount'));
+ $('.stats')?.remove();
  move('.api-keys-panel',$('#studioV2KeysMount'));
  move('.repo-health-panel',$('#studioV2GithubMount'));
  move('.health-panel',$('#studioV2GithubMount'));
@@ -49,9 +52,6 @@
  $('#studioV2OpenSettings').addEventListener('click',()=>$('#openSettings')?.click());
  $('#studioV2OpenKeys').addEventListener('click',()=>showPage('profile'));
  $('#studioV2Install').addEventListener('click',()=>$('#installAppBtn')?.click());
- const roles=['Rejalashtiruvchi','Arxitektor','UI dizayner','UX mutaxassisi','Frontend dasturchi','Backend dasturchi','Mobil ilova','Desktop ilova','API mutaxassisi','Ma’lumotlar bazasi','Kod tekshiruvchi','Xato topuvchi','Xavfsizlik tahlilchisi','QA testchi','Tezlik optimizatori','O‘yin dizayneri','O‘yin dasturchisi','Level dizayner','3D model va sahna','Shader mutaxassisi','Rasm generatsiyasi','Rasm tahlili','Video ssenariy','Video montaj','2D animatsiya','3D animatsiya','Motion grafika','Ovoz va nutq','Hujjat va tarjima','Build va release'];
- const grid=$('#studioV2AgentGrid');
- roles.forEach((name,i)=>{const el=document.createElement('div');el.className='agent-chip studio-v2-role';el.innerHTML='<i></i><span></span><small>Mutaxassis '+(i+1)+'</small>';el.querySelector('span').textContent=name;grid.append(el)});
  const historyKey='devstudio-v2-history';
  function readHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{return []}}
  function renderHistory(){const host=$('#studioV2History');host.replaceChildren();const items=readHistory();if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='Hozircha tarix yo‘q.';host.append(p);return;}items.forEach(item=>{const b=document.createElement('button');b.className='studio-v2-history-item';const s=document.createElement('span');s.textContent=item.text;const t=document.createElement('small');t.textContent=new Date(item.at).toLocaleString();b.append(s,t);b.addEventListener('click',()=>{const input=$('#aiPrompt');if(input){input.value=item.text;showPage('ai');input.focus()}});host.append(b)})}
