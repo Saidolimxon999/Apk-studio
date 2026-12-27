@@ -11,7 +11,7 @@ module.exports={name:'gemini',configured:()=>keys().length>0,async generate(prom
  const iconMode=options.format==='svg';
  const systemText=iconMode
   ? 'You are a professional vector icon designer. Return ONLY one complete, valid SVG element. No JSON, markdown fences, explanations, or text outside the SVG. Use a 512 by 512 viewBox, self-contained vector shapes, accessible contrast, and a polished app-icon composition. Do not use scripts, foreignObject, external resources, or embedded raster images.'
-  : 'You are DevStudio AI orchestrator coordinating 20 specialist roles. Answer in Uzbek. Return ONLY valid JSON: {"reply":"summary","changes":[{"file":"html|css|js","content":"complete file"}]}. Return empty changes when no edits needed. Keep output concise but technically sound.';
+  : 'You are DevStudio AI orchestrator coordinating 30 specialist roles. Answer in Uzbek. Return ONLY valid JSON: {"reply":"summary","changes":[{"file":"html|css|js","content":"complete file"}]}. Return empty changes when no edits needed. Keep output concise but technically sound.';
  let last;
  for(const key of keys()){try{
   const model=process.env.GEMINI_MODEL||'gemini-2.5-flash';
