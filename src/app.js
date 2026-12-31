@@ -8,9 +8,10 @@ function playNavTransition(done){
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){done();return}
  const layer=document.createElement('div');
  layer.className='nav-particle-transition';
- layer.innerHTML='<canvas aria-hidden="true"></canvas>';
+ layer.innerHTML='<canvas aria-hidden="true"></canvas><div class="nav-transition-title">Bugun nima qilamiz?</div>';
  document.body.appendChild(layer);
- const canvas=layer.querySelector('canvas'),ctx=canvas.getContext('2d');
+ const canvas=layer.querySelector('canvas'),ctx=canvas.getContext('2d'),transitionTitle=layer.querySelector('.nav-transition-title');
+ setTimeout(()=>transitionTitle?.classList.add('visible'),320);
  const dpr=Math.min(window.devicePixelRatio||1,2),w=window.innerWidth,h=window.innerHeight;
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
  const mask=document.createElement('canvas');mask.width=520;mask.height=170;
@@ -29,7 +30,7 @@ function playNavTransition(done){
   y:h/2+(Math.random()-.5)*38,
   target,delay:Math.random()*.18,size:.75+Math.random()*1.25
  }));
- const startTime=performance.now(),duration=880;
+ const startTime=performance.now(),duration=1050;
  function draw(now){
   const raw=Math.min(1,(now-startTime)/duration);ctx.clearRect(0,0,w,h);
   ctx.fillStyle='rgba(2,3,5,.985)';ctx.fillRect(0,0,w,h);
