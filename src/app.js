@@ -5,14 +5,14 @@ function switchView(view){
  const sections=document.querySelectorAll('.view-section');
  if(![...sections].some(section=>section.dataset.view===view)) return;
  sections.forEach(section=>{section.hidden=section.dataset.view!==view});
- document.querySelectorAll('.bottom-nav-item').forEach(button=>button.classList.toggle('active',button.dataset.viewTarget===view));
+ document.querySelectorAll('.bottom-nav-item,.app-menu-item[data-view-target]').forEach(button=>button.classList.toggle('active',button.dataset.viewTarget===view));
  window.scrollTo({top:0,behavior:'smooth'});
 }
 document.addEventListener('click',event=>{
- const button=event.target.closest('.bottom-nav-item[data-view-target]');
+ const button=event.target.closest('.bottom-nav-item[data-view-target],.app-menu-item[data-view-target]');
  if(!button) return;
  event.preventDefault();
- switchView(button.dataset.viewTarget);
+ switchView(button.dataset.viewTarget); closeAppDrawer();
 },true);
 
 const agentRoster=[["planner","Rejalashtirish"],["architect","Arxitektura"],["product","Product"],["ui","UI dizayn"],["ux","UX"],["frontend","Frontend"],["backend","Backend"],["mobile","Mobil"],["desktop","Desktop"],["game","O‘yin"],["graphics","Grafika"],["3d","3D"],["animation","Animatsiya"],["image","Rasm tahlili"],["video","Video"],["audio","Audio"],["qa","QA test"],["debug","Bug hunter"],["performance","Tezlik"],["security","Xavfsizlik"],["accessibility","Qulaylik"],["api","API"],["database","Ma’lumotlar"],["review","Kod review"],["release","Build"],["devops","DevOps"],["docs","Hujjatlar"],["localization","Tarjima"],["data","Data"],["integration","Integratsiya"]];
@@ -49,11 +49,15 @@ function preview(){
 try{Object.assign(files,JSON.parse(localStorage.getItem('devstudio-files')||'{}'))}catch{}
 document.querySelectorAll('.file-tab').forEach(b=>b.onclick=()=>{save();active=b.dataset.file;setEditor()});
 editor.disabled=false;editor.readOnly=false;editor.addEventListener('input',()=>{files[active]=editor.value;$('#saveState').textContent='● Saqlanmoqda…';updateLines();clearTimeout(window.saveTimer);window.saveTimer=setTimeout(save,250)});editor.addEventListener('focus',()=>{editor.disabled=false;editor.readOnly=false});
-$('#runPreview').onclick=preview;$('#refreshPreview').onclick=preview;$('#openEditor').onclick=()=>{switchView('editor');setTimeout(()=>editor.focus(),180)};$('#sampleProject').onclick=()=>{files.html='<!doctype html>\\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yangi loyiha</title></head><body><main><h1>Yangi loyiha</h1><p>AI yordamida ilova yaratishni boshlang.</p></main></body></html>';files.css='body{font-family:Arial,sans-serif;margin:0;padding:32px;background:#f4f6fb;color:#172033}main{max-width:760px;margin:8vh auto;padding:32px;background:white;border-radius:24px}';files.js='console.log("Yangi loyiha tayyor");';active='html';setEditor();preview()};
+$('#runPreview').onclick=()=>$('#language').value==='UZCODE'?runUzcode():preview();$('#refreshPreview').onclick=preview;$('#openEditor').onclick=()=>{switchView('editor');setTimeout(()=>editor.focus(),180)};$('#sampleProject').onclick=()=>{files.html='<!doctype html>\\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yangi loyiha</title></head><body><main><h1>Yangi loyiha</h1><p>AI yordamida ilova yaratishni boshlang.</p></main></body></html>';files.css='body{font-family:Arial,sans-serif;margin:0;padding:32px;background:#f4f6fb;color:#172033}main{max-width:760px;margin:8vh auto;padding:32px;background:white;border-radius:24px}';files.js='console.log("Yangi loyiha tayyor");';active='html';setEditor();preview()};
 $('#newProject').onclick=()=>{if(confirm('Yangi loyiha ochilsinmi?')){files.html='<!doctype html>\n<html><head><meta charset="utf-8"></head><body><h1>Yangi loyiha</h1></body></html>';files.css='';files.js='';active='html';setEditor();preview()}};
 $('#importBtn').onclick=()=>$('#fileInput').click();
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
 const modal=$('#settingsModal'),urlInput=$('#backendUrl'),feedback=$('#settingsFeedback');
+const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');
+function openAppDrawer(){drawer.classList.add('open');drawerScrim.hidden=false;$('#menuToggle').setAttribute('aria-expanded','true');drawer.setAttribute('aria-hidden','false')}
+function closeAppDrawer(){if(!drawer)return;drawer.classList.remove('open');drawerScrim.hidden=true;$('#menuToggle').setAttribute('aria-expanded','false');drawer.setAttribute('aria-hidden','true')}
+$('#menuToggle').onclick=()=>drawer.classList.contains('open')?closeAppDrawer():openAppDrawer();$('#drawerClose').onclick=closeAppDrawer;drawerScrim.onclick=closeAppDrawer;$('#drawerNewProject').onclick=()=>{$('#newProject').click();closeAppDrawer()};$('#drawerImport').onclick=()=>{$('#importBtn').click();closeAppDrawer()};$('#drawerSettings').onclick=()=>{closeAppDrawer();openSettings()};
 function openSettings(){urlInput.value=localStorage.getItem('devstudio-backend-url')||'https://devstudio-ai-backend.onrender.com';$('#accessCode').value=sessionStorage.getItem('devstudio-access-code')||'';feedback.textContent='API kalitlarini faqat backend serverda saqlang.';modal.hidden=false}
 function closeSettings(){modal.hidden=true}
 $('#openSettings').onclick=openSettings;$('#openApiKeys').onclick=()=>switchView('keys');$('#keysShortcut').onclick=()=>switchView('keys');$('#healthSettings').onclick=openSettings;$('#settingsShortcut').onclick=openSettings;$('#closeSettings').onclick=closeSettings;modal.addEventListener('click',e=>{if(e.target===modal)closeSettings()});
@@ -62,7 +66,7 @@ function updateBackendStatus(){const on=!!localStorage.getItem('devstudio-backen
 async function testBackend(){const u=urlInput.value.trim().replace(/\/+$/,'');if(!u){feedback.textContent='Avval backend URL kiriting';return}feedback.textContent='Tekshirilmoqda…';try{const base=u.replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');const r=await fetch(base+'/health',{method:'GET',cache:'no-store'});const d=await r.json().catch(()=>({}));feedback.textContent=r.ok&&d.status==='ok'?'Server ishlayapti. AI: '+((d.providers||[]).join(', ')||'hali provayder yo‘q'):'HTTP '+r.status+' — '+(d.error||'Health tekshiruvi muvaffaqiyatsiz')}catch{feedback.textContent='Ulanmadi. URL, server va CORS ni tekshiring'}}
 $('#testBackend').onclick=testBackend;
 function addMessage(text,role){const el=document.createElement('div');el.className='chat-message '+role;el.textContent=text;$('#aiMessages').appendChild(el);$('#aiMessages').scrollTop=$('#aiMessages').scrollHeight}
-function offerChanges(changes){const valid=changes.filter(c=>c&&['html','css','js'].includes(c.file)&&typeof c.content==='string'&&c.content.trim());if(!valid.length)return;valid.forEach(c=>files[c.file]=c.content);active=valid[0].file;setEditor();preview();addMessage('AI '+valid.length+' ta faylni yangiladi va avtomatik saqladi. Natija preview oynasida ochildi.','assistant')}
+function offerChanges(changes){const valid=changes.filter(c=>c&&['html','css','js','uz'].includes(c.file)&&typeof c.content==='string'&&c.content.trim());if(!valid.length)return;valid.forEach(c=>files[c.file]=c.content);active=valid[0].file;if(active==='uz')$('#language').value='UZCODE';setEditor();if(active==='uz')editor.value=files.uz;else preview();addMessage('AI '+valid.length+' ta faylni yangiladi va avtomatik saqladi.','assistant')}
 function renderAgents(statuses=[]){const host=$('#agentGrid');if(!host)return;const state=new Map(statuses.map(x=>[x.id,x.status]));host.innerHTML='';agentRoster.forEach(([id,name])=>{const status=state.get(id)||'idle';const el=document.createElement('div');el.className='agent-chip '+(status==='completed'?'completed':status==='working'?'working':'');el.dataset.agent=id;el.innerHTML='<i></i><span></span><small></small>';el.querySelector('span').textContent=name;el.querySelector('small').textContent=status==='completed'?'Bajarildi':status==='not_selected'?'Tanlanmadi':'Kutmoqda';host.appendChild(el)})}
 function setSimulator(mode){['#preview','#simulatorPreview'].forEach(selector=>{const frame=$(selector);if(frame){frame.classList.toggle('phone-sim',mode==='phone');frame.classList.toggle('desktop-sim',mode==='desktop')}});document.querySelectorAll('[data-simulator]').forEach(b=>b.classList.toggle('selected',b.dataset.simulator===mode));$('#simulatorLabel').textContent=mode==='phone'?'Telefon simulyatori · 390px':'Kompyuter simulyatori · Desktop'}
 document.querySelectorAll('[data-simulator]').forEach(b=>b.onclick=()=>setSimulator(b.dataset.simulator));
@@ -73,8 +77,8 @@ async function sendAI(){
  if(profiles.length){
   let active=Math.max(0,Math.min(profiles.length-1,Number(localStorage.getItem('devstudio-active-gemini')||profiles.length-1)));
   const order=[...profiles.slice(active),...profiles.slice(0,active)];
-  const projectText='\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js;
-  const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida javob ber. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+projectText+'\n\nVazifa: '+prompt;
+  const projectText='\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js+'\n\nUZCODE (.uz):\n'+(files.uz||'Hozircha UZCODE fayli yo‘q');
+  const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida javob ber. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+projectText+'\n\nVazifa: '+prompt;
   $('#aiNote').textContent='Gemini API tekshirilmoqda…';renderAgents(agentRoster.map(a=>a[0]));
   let lastError=null,used=null,result=null;
   for(let n=0;n<order.length;n++){
@@ -94,7 +98,7 @@ async function sendAI(){
   }
   const saved=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]');
   localStorage.setItem('devstudio-api-profiles',JSON.stringify(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x})));
-  updateGeminiCount();
+  window.updateGeminiCount?.();
   if(!used){
    addMessage('Ulangan API kalitlar ishlamadi: '+(lastError?.message||'Noma’lum xato'),'assistant');
    $('#aiNote').textContent='API ishlamadi. Boshqa kalitga o‘tib qayta urinib ko‘ring.';
@@ -112,6 +116,40 @@ async function sendAI(){
  $('#aiNote').textContent='AI backend so‘rovini bajarmoqda…';renderAgents(agentRoster.map(a=>a[0]));
  try{const apiUrl=endpoint.replace(/\/+$/,'').replace(/\/health$/i,'').replace(/\/api\/chat$/i,'')+'/api/chat';const r=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')},body:JSON.stringify({message:prompt,language:$('#language').value,project:{html:files.html,css:files.css,js:files.js}})}),data=await r.json();if(!r.ok)throw Error(data.error||'HTTP '+r.status);addMessage(data.reply||'AI javobi bo‘sh','assistant');speakReply(data.reply||'');if(data.changes?.length){offerChanges(data.changes);$('#aiNote').textContent='Provayder: '+(data.provider||'AI')+'. Kod yangilandi.'}else $('#aiNote').textContent='Provayder: '+(data.provider||'AI')+'. Tayyor.';renderAgents(data.agents||[])}catch(e){addMessage('Xatolik: '+e.message,'assistant');$('#aiNote').textContent='Backend yoki provayderni tekshiring';renderAgents([])}finally{$('#aiSend').disabled=false}
 }
+
+let uzcodeRuntimePromise=null;
+const uzcodeStarter='chiqar("Salom, UZCODE!")\na = 7\nb = 5\nchiqar("Yig‘indi:", a + b)';
+$('#language').addEventListener('change',()=>{
+ const lang=$('#language').value;
+ if(lang==='UZCODE'){
+  if(active!=='uz'){save();active='uz';if(!files.uz)files.uz=uzcodeStarter;editor.value=files.uz;document.querySelectorAll('.file-tab').forEach(b=>b.classList.remove('selected'));$('#uzcodeConsole').hidden=false;$('#runPreview').textContent='▶ UZCODE ishga tushirish';updateLines()}
+ }else if(active==='uz'){save();active='html';setEditor();$('#uzcodeConsole').hidden=true;$('#runPreview').textContent='▶ Ishga tushirish'}
+});
+async function loadUzcodeRuntime(){
+ if(uzcodeRuntimePromise)return uzcodeRuntimePromise;
+ uzcodeRuntimePromise=(async()=>{
+  $('#uzcodeStatus').textContent='UZCODE dvigateli yuklanmoqda…';
+  if(!window.loadPyodide)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';s.onload=resolve;s.onerror=()=>reject(Error('UZCODE dvigateli yuklanmadi. Internetni tekshiring.'));document.head.appendChild(s)});
+  const py=await loadPyodide();
+  const src=await fetch('./src/uzcode.py',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('UZCODE manba fayli topilmadi');return r.text()});
+  py.FS.writeFile('/home/pyodide/uzcode.py',src);
+  await py.runPythonAsync("import sys; sys.path.insert(0, '/home/pyodide'); import uzcode");
+  return py;
+ })().catch(e=>{uzcodeRuntimePromise=null;throw e});
+ return uzcodeRuntimePromise;
+}
+async function runUzcode(){
+ const code=editor.value;files.uz=code;localStorage.setItem('devstudio-files',JSON.stringify(files));
+ const output=$('#uzcodeOutput'),status=$('#uzcodeStatus'),button=$('#runPreview');
+ $('#uzcodeConsole').hidden=false;button.disabled=true;status.textContent='Bajarilmoqda…';output.textContent='UZCODE kodi bajarilmoqda…';
+ try{
+  const py=await loadUzcodeRuntime();py.globals.set('uz_source',code);
+  const result=await py.runPythonAsync("import io, contextlib, uzcode\n_out=io.StringIO()\n_err=io.StringIO()\ntry:\n with contextlib.redirect_stdout(_out), contextlib.redirect_stderr(_err):\n  uzcode.ishga_tushir(uz_source, '<APK Studio>')\nexcept Exception as _e:\n print(uzcode.xato_xabari(_e) if hasattr(uzcode, 'xato_xabari') else str(_e), file=_err)\n_out.getvalue()+_err.getvalue()");
+  output.textContent=result||'Dastur muvaffaqiyatli bajarildi. Natija chiqarilmadi.';status.textContent='Bajarildi ✓';$('#aiNote').textContent='UZCODE interpreter ishladi — alohida dastur kerak emas.';
+ }catch(e){output.textContent='UZCODE xatosi: '+e.message;status.textContent='Xatolik'}
+ finally{button.disabled=false}
+}
+
 $('#aiSend').onclick=sendAI;
 $('#apiSwitchRetry')?.addEventListener('click',()=>{const all=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]');const good=all.filter(x=>x.type==='gemini'&&x.key);if(good.length<2)return;const current=Number(localStorage.getItem('devstudio-active-gemini')||good.length-1);localStorage.setItem('devstudio-active-gemini',String((current+1)%good.length));$('#apiSwitchRetry').hidden=true;$('#aiPrompt').value=window.__lastAiPrompt||'';if($('#aiPrompt').value)sendAI();else $('#aiNote').textContent='Keyingi API tanlandi. Yangi so‘rov yuboring.'});const promptBox=$('#aiPrompt');function resizePrompt(){promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,180)+'px'}promptBox.addEventListener('input',resizePrompt);promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI()}});
 // Voice input/output: browser-native speech APIs; no audio is stored by this app.
