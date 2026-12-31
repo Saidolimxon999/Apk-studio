@@ -74,7 +74,7 @@
     </aside>
 
     <main class="main">
-      <header class="topbar glass">
+      <header class="topbar glass"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Menyuni ochish" aria-expanded="false"><span></span><span></span><span></span></button>
         <div><div class="eyebrow">DEVELOPMENT WORKSPACE <span class="eyebrow-dot"></span> V1.0</div><h1>Salom, dasturchi <span class="wave">✦</span></h1></div>
         <div class="top-actions"><span class="device-pill"><i></i> RESPONSIVE</span><button class="icon-btn" id="importBtn" title="Fayl import qilish">⇧</button><button class="icon-btn" id="settingsShortcut" title="Sozlamalar">⚙</button><button class="secondary" id="keysShortcut" type="button">API Keys</button><button class="avatar">DS</button></div>
       </header>
@@ -95,10 +95,10 @@
 
       <section class="workspace-grid view-section" id="workspace" data-view="editor">
         <article class="panel glass editor-panel">
-          <div class="panel-head"><div><span class="eyebrow">01 / CODE STUDIO</span><h3>Kod muharriri</h3></div><div class="head-tools"><select id="language" aria-label="Dasturlash tili"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>TypeScript</option><option>Python</option><option>Java</option><option>Kotlin</option><option>C++</option><option>SQL</option><option>PHP</option><option>C#</option></select><button class="run-btn" id="runPreview">▶ Ishga tushirish</button><button class="secondary" id="buildApk" type="button">⬇ APK yig‘ish</button></div></div>
+          <div class="panel-head"><div><span class="eyebrow">01 / CODE STUDIO</span><h3>Kod muharriri</h3></div><div class="head-tools"><select id="language" aria-label="Dasturlash tili"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>TypeScript</option><option>Python</option><option>Java</option><option>Kotlin</option><option>C++</option><option>SQL</option><option>PHP</option><option>C#</option><option value="UZCODE">UZCODE · O‘zbekcha</option></select><button class="run-btn" id="runPreview">▶ Ishga tushirish</button><button class="secondary" id="buildApk" type="button">⬇ APK yig‘ish</button></div></div>
           <div class="file-tabs"><button class="file-tab selected" data-file="html">index.html</button><button class="file-tab" data-file="css">styles.css</button><button class="file-tab" data-file="js">script.js</button><span class="save-state" id="saveState">● Saqlangan</span></div>
           <textarea id="codeEditor" spellcheck="false" aria-label="Kod muharriri"></textarea>
-          <div class="editor-foot"><span id="lineCount">1 qator</span><span>UTF-8 <i>·</i> SPACES: 2</span></div>
+          <div class="editor-foot"><span id="lineCount">1 qator</span><span>UTF-8 <i>·</i> SPACES: 2</span></div><section class="uzcode-console" id="uzcodeConsole" hidden><div class="uzcode-console-head"><b>UZCODE NATIJA</b><span id="uzcodeStatus">Tayyor</span></div><pre id="uzcodeOutput">UZCODE kodini ishga tushiring.</pre></section>
         </article>
         <article class="panel glass preview-panel">
           <div class="panel-head"><div><span class="eyebrow">02 / LIVE PREVIEW</span><h3>Natija oynasi</h3></div><span class="preview-status"><i></i> READY</span></div>
@@ -176,6 +176,7 @@
       <footer>DEVSTUDIO AI <span>·</span> V1.0 <span>·</span> DESIGNED TO BUILD</footer>
     </main>
   </div>
+<div class="drawer-scrim" id="drawerScrim" hidden></div><aside class="app-drawer glass" id="appDrawer" aria-label="Asosiy menyu" aria-hidden="true"><div class="drawer-head"><div class="brand"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>HAMMA BO‘LIMLAR</small></span></div><button id="drawerClose" class="drawer-close" type="button" aria-label="Yopish">×</button></div><button class="drawer-action primary" id="drawerNewProject" type="button">＋ Yangi loyiha</button><nav class="drawer-nav"><button class="app-menu-item active" data-view-target="home">⌂ <span>Asosiy sahifa</span></button><button class="app-menu-item" data-view-target="editor">⌘ <span>Kod muharriri</span></button><button class="app-menu-item" data-view-target="agents">✦ <span>AI agentlar</span></button><button class="app-menu-item" data-view-target="lab">▣ <span>Telefon / PC sinov</span></button><button class="app-menu-item" data-view-target="ai">◉ <span>AI yordamchi</span></button><button class="app-menu-item" data-view-target="game">🎮 <span>Game Studio</span></button><button class="app-menu-item" data-view-target="github">⌘ <span>GitHub diagnostika</span></button><button class="app-menu-item" data-view-target="profile">♙ <span>API kalitlarim</span></button><button class="app-menu-item" data-view-target="keys">⌁ <span>Server API holati</span></button></nav><div class="drawer-divider"></div><button class="app-menu-item" id="drawerImport">⇧ <span>Fayl import qilish</span></button><button class="app-menu-item" id="drawerSettings">⚙ <span>AI / Backend sozlamalari</span></button><div class="drawer-foot"><i></i> API kalitlari va vazifalar bir joyda</div></aside>
   <nav class="bottom-nav glass" aria-label="Asosiy navigatsiya">
     <button class="bottom-nav-item active" data-view-target="home"><span>⌂</span><small>Asosiy</small></button>
     <button class="bottom-nav-item" data-view-target="editor"><span>⌘</span><small>Muharrir</small></button>
