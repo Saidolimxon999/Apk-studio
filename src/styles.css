@@ -703,3 +703,57 @@ body #drawerScrim{z-index:1201!important}
 .settings-modal #directGeminiModel{margin:0 0 14px!important;padding:12px!important;font-size:14px!important}
 @media(min-width:761px){#studioV2 .studio-v2-content .ai-panel{min-height:calc(100dvh - 210px)!important}}
 @media(max-width:760px){#studioV2 .studio-v2-content .ai-panel{min-height:calc(100dvh - 190px)!important}#studioV2 .studio-v2-chat-heading{padding-top:clamp(30px,7vh,72px)!important}}
+
+
+/* FINAL HAMBURGER OVERRIDE: show the real three-line button on every viewport. */
+body #studioV2 .studio-v2-header>#menuToggle,
+body #studioV2 .studio-v2-header .menu-toggle{
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+ position:relative!important;
+ inset:auto!important;
+ order:-10!important;
+ flex:0 0 46px!important;
+ width:46px!important;
+ height:46px!important;
+ min-width:46px!important;
+ min-height:46px!important;
+ margin:0 12px 0 0!important;
+ padding:9px!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ align-items:center!important;
+ gap:5px!important;
+ overflow:visible!important;
+ z-index:99999!important;
+ background:rgba(255,255,255,.09)!important;
+ border:1px solid rgba(220,235,255,.32)!important;
+ border-radius:13px!important;
+}
+body #studioV2 .studio-v2-header>#menuToggle span,
+body #studioV2 .studio-v2-header .menu-toggle span{
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+ width:21px!important;
+ min-width:21px!important;
+ height:2px!important;
+ min-height:2px!important;
+ margin:0!important;
+ border:0!important;
+ border-radius:3px!important;
+ background:#f5f8ff!important;
+ box-shadow:0 0 7px rgba(139,234,255,.55)!important;
+ transform:none!important;
+}
+body #studioV2 .studio-v2-header .studio-v2-brand{justify-content:flex-start!important;margin:0!important}
+@media(min-width:761px){
+ body #studioV2 .studio-v2-header>#menuToggle,
+ body #studioV2 .studio-v2-header .menu-toggle{display:flex!important}
+ body #studioV2 .studio-v2-header{display:flex!important;flex-direction:row!important;align-items:center!important}
+}
+@media(max-width:760px){
+ body #studioV2 .studio-v2-header>#menuToggle,
+ body #studioV2 .studio-v2-header .menu-toggle{display:flex!important}
+}
