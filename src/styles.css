@@ -1657,3 +1657,40 @@ html body #studioV2 .studio-v2-content .ai-input{transform:translateY(-7px)!impo
 
 /* Final composer position: move the entire bottom input panel lower. */
 html body #studioV2 .studio-v2-content .ai-panel .ai-input{transform:translateY(8px)!important;margin-bottom:0!important;}
+
+
+/* ChatGPT-like conversation: remove the separate message-card/icon treatment. */
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-welcome,
+html body #studioV2 .studio-v2-content .ai-panel .chat-message.assistant{
+  display:block!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:10px 0!important;
+  margin:0!important;
+  color:#d6d9dc!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .chat-message.user{
+  display:table!important;
+  max-width:88%!important;
+  margin:8px 0 8px auto!important;
+  padding:10px 14px!important;
+  color:#e5e7e9!important;
+  background:#292d31!important;
+  border:0!important;
+  border-radius:18px!important;
+  box-shadow:none!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages .ai-avatar,
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages [class*="avatar"],
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages [class*="icon"]{
+  display:none!important;
+}
