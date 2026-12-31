@@ -121,7 +121,7 @@ $('#sidebarKeysBtn')?.addEventListener('click',()=>switchView('keys'));
 /* Mobile navigation is handled by the single app drawer below. Avoid a second hamburger handler. */
 
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
-const modal=$('#settingsModal'),urlInput=$('#backendUrl'),feedback=$('#settingsFeedback');
+const feedback=$('#settingsFeedback');
 const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');
 function openAppDrawer(){if(!drawer)return;drawer.classList.add('open');if(drawerScrim)drawerScrim.hidden=false;$('#menuToggle')?.setAttribute('aria-expanded','true');drawer.setAttribute('aria-hidden','false')}
 function closeAppDrawer(){if(!drawer)return;drawer.classList.remove('open');if(drawerScrim)drawerScrim.hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false');drawer.setAttribute('aria-hidden','true')}
@@ -345,56 +345,7 @@ $('#repoDiagnose')?.addEventListener('click',()=>runRepoTask('diagnose'));
 $('#repoAutoFix')?.addEventListener('click',()=>runRepoTask('fix'));
 
 
-// API Key monitor: reads only safe status metadata from the authenticated backend.
-const keyProviderGrid=document.querySelector('#keyProviderGrid');
-const keyActivityList=document.querySelector('#keyActivityList');
-const keysStatus=document.querySelector('#keysStatus');
-function keyNode(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el}
-function renderKeyStatus(data){
- const providers=Array.isArray(data.providers)?data.providers:[];
- $('#keyProviderCount').textContent=providers.filter(p=>p.configured).length+' / '+providers.length;
- $('#keyTotalCount').textContent=providers.reduce((n,p)=>n+(p.keyCount||0),0);
- $('#keyActiveCount').textContent=providers.filter(p=>p.active).length;
- keyProviderGrid.replaceChildren();
- providers.forEach(p=>{
-  const card=keyNode('article','key-provider-card');
-  const head=keyNode('div','key-provider-head');
-  head.append(keyNode('b','',p.label||p.name));
-  const state=keyNode('span','key-state '+(p.active?'working':p.lastStatus==='error'?'error':p.configured?'ready':'missing'),p.active?'ISH YURITYAPTI':p.lastStatus==='error'?'XATOLIK':p.configured?'SOZLANGAN':'KALIT YO‘Q');
-  head.append(state);card.append(head);
-  const count=keyNode('div','key-count',p.keyCount+' ta kalit');card.append(count);
-  card.append(keyNode('div','key-task',p.active?'Vazifa: '+(p.lastTask||'AI so‘rovi bajarilmoqda'):p.lastTask?'Oxirgi vazifa: '+p.lastTask:'Hali vazifa bajarmagan'));
-  card.append(keyNode('div','key-meta',p.lastUsedAt?'Oxirgi faollik: '+new Date(p.lastUsedAt).toLocaleString():'Faollik qaydi yo‘q'));
-  if(p.lastError)card.append(keyNode('div','key-error','Xato: '+p.lastError));
-  keyProviderGrid.append(card);
- });
- keyActivityList.replaceChildren();
- const activity=Array.isArray(data.activity)?data.activity:[];
- if(!activity.length)keyActivityList.append(keyNode('div','key-empty','Hozircha AI so‘rovlari bajarilmagan.'));
- activity.slice(0,15).forEach(item=>{
-  const row=keyNode('div','key-activity-row');
-  row.append(keyNode('b','',item.providerLabel||item.provider));
-  row.append(keyNode('span','',item.task||'AI vazifasi'));
-  row.append(keyNode('small','',new Date(item.at).toLocaleString()+' · '+(item.status==='success'?'Muvaffaqiyatli':item.status==='error'?'Xatolik':'Bajarilmoqda')));
-  keyActivityList.append(row);
- });
- $('#keysUpdatedAt').textContent='Yangilandi: '+new Date().toLocaleTimeString();
- keysStatus.textContent='Server bilan aloqa faol. Kalit qiymatlari maxfiy saqlanmoqda.';
-}
-async function loadKeyStatus(){
-  const endpoint=(localStorage.getItem('devstudio-backend-url')||'https://devstudio-ai-backend.onrender.com').trim().replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');
- const code=sessionStorage.getItem('devstudio-access-code')||'';
- if(!code){keysStatus.textContent='Shaxsiy ulanish kodini AI sozlamalarida kiriting.';return}
- const button=$('#refreshKeys');if(button)button.disabled=true;
- try{
-  const response=await fetch(endpoint+'/api/keys/status',{headers:{Authorization:'Bearer '+code},cache:'no-store'});
-  const data=await response.json();if(!response.ok)throw Error(data.error||'HTTP '+response.status);
-  renderKeyStatus(data);
- }catch(error){keysStatus.textContent='API holatini olib bo‘lmadi: '+error.message}
- finally{if(button)button.disabled=false}
-}
-$('#refreshKeys')?.addEventListener('click',loadKeyStatus);
-document.querySelector('[data-view-target="keys"]')?.addEventListener('click',loadKeyStatus);
+// Server API monitoring olib tashlandi; Gemini kalitlari Profil bo‘limida boshqariladi.
 
 // Simple Profile API: paste from clipboard, validate automatically, then save locally.
 (()=>{
