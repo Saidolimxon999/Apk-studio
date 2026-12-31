@@ -7,7 +7,7 @@
  shell.id='studioV2';shell.className='studio-v2';
  shell.innerHTML=
  '<header class="studio-v2-header glass">'+
- '<a class="studio-v2-brand" href="#"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>ONE WORKSPACE · 30 SPECIALISTS</small></span></a>'+
+ '<a class="studio-v2-brand" href="#"><span>DevStudio <b>AI</b></span></a>'+
  '<span class="studio-v2-status"><i></i><span id="studioV2Status">Tayyor</span></span></header>'+
  '<section class="studio-v2-page active" data-page-view="ai">'+
  '<div class="studio-v2-chat-heading"><h1>Nima yaratamiz?</h1></div>'+
