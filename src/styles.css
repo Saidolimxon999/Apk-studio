@@ -479,3 +479,20 @@ button:active{transform:scale(.97)!important}
  .menu-toggle{display:none!important}
 }
 @media(max-width:760px){.app-shell{display:block!important;margin:0!important;padding:8px 8px calc(108px + env(safe-area-inset-bottom))!important}.app-shell>.sidebar{display:none!important}}
+
+/* Sidebar quick menu: polished hover + entrance motion */
+.nav-label-tools{margin-top:22px!important;color:#91a4c7!important;letter-spacing:.16em!important}
+.sidebar-quick-actions{display:grid;gap:7px;margin:0 0 14px;animation:quickMenuIn .65s cubic-bezier(.2,.75,.25,1) both}
+.sidebar-quick-actions .quick-action{position:relative;overflow:hidden;border:1px solid rgba(139,234,255,.10)!important;background:linear-gradient(110deg,rgba(139,234,255,.045),rgba(255,255,255,.025))!important;border-radius:12px!important;transition:transform .24s ease,border-color .24s ease,background .24s ease,box-shadow .24s ease!important}
+.sidebar-quick-actions .quick-action:nth-child(1){animation:quickItemIn .48s .08s both}
+.sidebar-quick-actions .quick-action:nth-child(2){animation:quickItemIn .48s .16s both}
+.sidebar-quick-actions .quick-action:nth-child(3){animation:quickItemIn .48s .24s both}
+.sidebar-quick-actions .quick-action:hover{transform:translateX(5px)!important;border-color:#7ce9ff66!important;background:linear-gradient(100deg,#61d9ff1c,#8b75ff12)!important;box-shadow:0 7px 22px #050b1c88,inset 0 0 0 1px #9beaff10!important}
+.sidebar-quick-actions .quick-action:active{transform:scale(.97)!important}
+.sidebar-quick-actions .quick-action .nav-icon{color:#a8eaff!important;transition:transform .25s ease,color .25s ease!important}
+.sidebar-quick-actions .quick-action:hover .nav-icon{transform:rotate(-8deg) scale(1.13)!important;color:#fff!important}
+.sidebar .nav-item{transition:transform .22s ease,background .22s ease,color .22s ease!important}
+.sidebar .nav-item:hover{transform:translateX(3px)}
+@keyframes quickMenuIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes quickItemIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.sidebar-quick-actions,.sidebar-quick-actions .quick-action,.sidebar .nav-item{animation:none!important;transition:none!important}}
