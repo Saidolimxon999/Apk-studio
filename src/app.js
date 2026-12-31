@@ -121,7 +121,7 @@ $('#sidebarKeysBtn')?.addEventListener('click',()=>switchView('keys'));
 /* Mobile navigation is handled by the single app drawer below. Avoid a second hamburger handler. */
 
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
-const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');
+const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');\nfunction closeAppDrawer(){drawer?.classList.remove('open');if(drawerScrim)drawerScrim.hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false');drawer?.setAttribute('aria-hidden','true')}
 function openSettings(){switchView('profile');document.getElementById('profileApiKey')?.focus()}
 function closeSettings(){}
 $('#openSettings')?.addEventListener('click',openSettings);$('#openApiKeys')?.addEventListener('click',()=>switchView('profile'));$('#keysShortcut')?.addEventListener('click',()=>switchView('profile'));$('#healthSettings')?.addEventListener('click',openSettings);$('#settingsShortcut')?.addEventListener('click',openSettings);
