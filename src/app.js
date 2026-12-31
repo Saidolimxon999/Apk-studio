@@ -62,7 +62,7 @@ function openSettings(){urlInput.value=localStorage.getItem('devstudio-backend-u
 function closeSettings(){modal.hidden=true}
 $('#openSettings').onclick=openSettings;$('#openApiKeys').onclick=()=>switchView('keys');$('#keysShortcut').onclick=()=>switchView('keys');$('#healthSettings').onclick=openSettings;$('#settingsShortcut').onclick=openSettings;$('#closeSettings').onclick=closeSettings;modal.addEventListener('click',e=>{if(e.target===modal)closeSettings()});
 $('#saveBackend').onclick=()=>{const u=urlInput.value.trim();if(u&&!/^https:\/\//i.test(u)){feedback.textContent='HTTPS manzil kiriting';return}if(u)localStorage.setItem('devstudio-backend-url',u);else localStorage.removeItem('devstudio-backend-url');const code=$('#accessCode').value.trim();if(code)sessionStorage.setItem('devstudio-access-code',code);else sessionStorage.removeItem('devstudio-access-code');updateBackendStatus();feedback.textContent=u?'Backend manzili saqlandi':'Backend URL tozalandi'};
-function updateBackendStatus(){let direct=0;try{direct=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]').filter(x=>x.type==='gemini'&&x.key).length}catch{}const on=!!localStorage.getItem('devstudio-backend-url');$('#backendHealth').textContent=direct?'Gemini direct · '+direct+' ta API':on?'Manzil kiritilgan':'Ulanmagan';$('#aiBadge').textContent=direct?'GEMINI DIRECT · '+direct+' API':on?'AI ENDPOINT SOZLANGAN':'GEMINI API KERAK';$('#connectionLabel').textContent=direct?'Gemini bevosita ulangan':on?'Backend manzili kiritilgan':'Frontend tayyor'}
+function updateBackendStatus(){let direct=0;try{direct=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]').filter(x=>x.type==='gemini'&&x.key).length}catch{}const on=!!localStorage.getItem('devstudio-backend-url');$('#backendHealth').textContent=direct?'Gemini direct · '+direct+' ta API':'Gemini API ulanmagan';$('#aiBadge').textContent=direct?'GEMINI DIRECT · '+direct+' API':'GEMINI API KERAK';$('#connectionLabel').textContent=direct?'Gemini API · '+direct+' ta': 'AI API kalitini ulang'}
 async function testBackend(){const u=urlInput.value.trim().replace(/\/+$/,'');if(!u){feedback.textContent='Avval backend URL kiriting';return}feedback.textContent='Tekshirilmoqda…';try{const base=u.replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');const r=await fetch(base+'/health',{method:'GET',cache:'no-store'});const d=await r.json().catch(()=>({}));feedback.textContent=r.ok&&d.status==='ok'?'Server ishlayapti. AI: '+((d.providers||[]).join(', ')||'hali provayder yo‘q'):'HTTP '+r.status+' — '+(d.error||'Health tekshiruvi muvaffaqiyatsiz')}catch{feedback.textContent='Ulanmadi. URL, server va CORS ni tekshiring'}}
 $('#testBackend').onclick=testBackend;
 function addMessage(text,role){const el=document.createElement('div');el.className='chat-message '+role;el.textContent=text;$('#aiMessages').appendChild(el);$('#aiMessages').scrollTop=$('#aiMessages').scrollHeight}
@@ -329,29 +329,48 @@ async function loadKeyStatus(){
 $('#refreshKeys')?.addEventListener('click',loadKeyStatus);
 document.querySelector('[data-view-target="keys"]')?.addEventListener('click',loadKeyStatus);
 
-// Browser-side Gemini API profiles (saved on this device).
+// Browser-side API vault: test each key, assign its role, and fail over automatically.
 (()=>{
  const form=document.getElementById('profileApiForm');if(!form)return;
  const list=document.getElementById('profileApiList'),count=document.getElementById('profileApiCount'),reveal=document.getElementById('profileApiReveal');
  let entries=[];try{entries=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{}
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function save(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries));updateGeminiCount()}
- function updateGeminiCount(){const good=entries.filter(x=>x.lastStatus==='ok').length;const bad=entries.filter(x=>x.lastStatus==='error').length;count.textContent=entries.length+' ta API · '+good+' faol'+(bad?' · '+bad+' xato':'')}
- function draw(){updateGeminiCount();form.hidden=entries.length>0;reveal.hidden=entries.length===0;list.innerHTML=entries.length?entries.map((x,i)=>'<article class="profile-api-item"><div><b>'+esc(x.name)+'</b><small>'+esc(x.type==='gemini'?'Google Gemini':x.type)+' · '+esc(x.model)+'</small><p>'+esc(x.endpoint||'Google Gemini API')+'</p><small>Kalit: ••••••••'+(x.type==='gemini'?' · AI uchun tayyor':' · hozircha Gemini AI bilan ishlaydi')+'</small></div><button type="button" class="secondary profile-api-delete" data-api-delete="'+i+'">O‘chirish</button></article>').join(''):'<div class="key-empty">Hali API qo‘shilmagan.</div>'}
- form.addEventListener('submit',e=>{e.preventDefault();
- const name=document.getElementById('profileApiName').value.trim(),type=document.getElementById('profileApiType').value,endpoint=document.getElementById('profileApiEndpoint').value.trim(),model=document.getElementById('profileApiModel').value.trim(),key=document.getElementById('profileApiKey').value.trim();
- if(!name||!model||!key)return;
- if(type!=='gemini'){alert('Hozircha banksiz to‘g‘ridan-to‘g‘ri faqat Google Gemini ishlaydi.');return}
- entries.push({name,type,endpoint,model,key,lastStatus:'new'});save();form.reset();draw();document.getElementById('aiBadge').textContent='GEMINI DIRECT';document.getElementById('aiNote').textContent='Gemini kaliti ushbu qurilmada saqlandi. Backend shart emas.';
+ const role=x=>{const m=(x.model||'').toLowerCase();return /embedding/.test(m)?'Matn vektorlashtirish':/image|imagen/.test(m)?'Rasm yaratish/tahlil':/flash/.test(m)?'Tezkor chat, kod va xatolarni tuzatish':'Matn, kod va umumiy AI vazifalari'};
+ function save(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries));updateGeminiCount();if(typeof updateBackendStatus==='function')updateBackendStatus()}
+ function updateGeminiCount(){const good=entries.filter(x=>x.lastStatus==='ok').length,bad=entries.filter(x=>x.lastStatus==='error').length;count.textContent=entries.length+' API · '+good+' faol'+(bad?' · '+bad+' xato':' · '+entries.filter(x=>x.lastStatus==='new').length+' tekshirilmagan')}
+ function draw(){
+  updateGeminiCount();form.hidden=entries.length>0;reveal.hidden=entries.length===0;
+  list.innerHTML=entries.length?entries.map((x,i)=>'<article class="profile-api-item"><div><b>'+esc(x.name)+'</b><small>Google Gemini · '+esc(x.model)+'</small><p>Vazifasi: '+esc(role(x))+'</p><small>Holat: '+esc(x.lastStatus==='ok'?'✓ Ishlayapti':x.lastStatus==='error'?'✕ Xatolik':x.lastStatus==='checking'?'Tekshirilmoqda…':'Hali tekshirilmagan')+' · Oxirgi sinov: '+esc(x.lastChecked||'yo‘q')+'</small><small>Kalit: ••••••••••</small></div><div class="profile-api-actions"><button type="button" class="secondary" data-api-test="'+i+'">Tekshirish</button><button type="button" class="secondary profile-api-delete" data-api-delete="'+i+'">O‘chirish</button></div></article>').join(''):'<div class="key-empty">API ulanmagan. Google Gemini kalitini qo‘shing.</div>';
+ }
+ async function testOne(i){
+  const x=entries[i];if(!x)return;
+  x.lastStatus='checking';draw();
+  try{
+   const model=x.model||'gemini-2.5-flash';
+   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':x.key},body:JSON.stringify({contents:[{parts:[{text:'Javob: OK'}]}],generationConfig:{maxOutputTokens:8,temperature:0}}),cache:'no-store'});
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok)throw new Error(data.error?.message||'HTTP '+res.status);
+   x.lastStatus='ok';x.lastError='';x.lastChecked=new Date().toLocaleString('uz-UZ');x.lastLatency='OK';
+   localStorage.setItem('devstudio-active-gemini',String(i));
+  }catch(err){x.lastStatus='error';x.lastError=String(err.message||err).slice(0,220);x.lastChecked=new Date().toLocaleString('uz-UZ')}
+  save();draw();
+  const aiNote=document.getElementById('aiNote');if(aiNote)aiNote.textContent=x.lastStatus==='ok'?x.name+' API ishlayapti. AI vazifalar uchun tayyor.':x.name+' API xatosi: '+x.lastError;
+ }
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=document.getElementById('profileApiName').value.trim(),model=document.getElementById('profileApiModel').value.trim(),key=document.getElementById('profileApiKey').value.trim();
+  if(!name||!model||!key)return;
+  entries.push({name,type:'gemini',endpoint:'',model,key,lastStatus:'new',lastChecked:''});save();form.reset();document.getElementById('profileApiModel').value='gemini-2.5-flash';draw();testOne(entries.length-1);
  });
  reveal.addEventListener('click',()=>{form.hidden=false;reveal.hidden=true;document.getElementById('profileApiKey').focus()});
- window.updateGeminiCount=updateGeminiCount;
- list.addEventListener('click',e=>{const b=e.target.closest('[data-api-delete]');if(b){entries.splice(Number(b.dataset.apiDelete),1);save();draw()}});
- document.getElementById('profileApiClear').addEventListener('click',()=>{if(confirm('Barcha API profillar o‘chirilsinmi?')){entries=[];save();draw()}});
- document.querySelector('[data-view-target="profile"]')?.addEventListener('click',draw);draw();
+ list.addEventListener('click',e=>{
+  const test=e.target.closest('[data-api-test]');if(test){testOne(Number(test.dataset.apiTest));return}
+  const del=e.target.closest('[data-api-delete]');if(del){entries.splice(Number(del.dataset.apiDelete),1);save();draw()}
+ });
+ document.getElementById('profileApiClear')?.addEventListener('click',()=>{if(confirm('Barcha API profillar o‘chirilsinmi?')){entries=[];save();draw()}});
+ document.querySelector('[data-view-target="profile"]')?.addEventListener('click',draw);
+ window.updateGeminiCount=updateGeminiCount;window.refreshProfileApis=draw;draw();
 })();
-
-
 // Built-in local self-check, safe auto-repair, and feature creation shortcut (Gemini direct).
 (()=>{
  const $id=id=>document.getElementById(id);
