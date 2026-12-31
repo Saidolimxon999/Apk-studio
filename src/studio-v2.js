@@ -8,25 +8,23 @@
  shell.innerHTML=
  '<header class="studio-v2-header glass">'+
  '<a class="studio-v2-brand" href="#"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>ONE WORKSPACE · 30 SPECIALISTS</small></span></a>'+
- '<nav class="studio-v2-nav" aria-label="Asosiy sahifalar">'+
- '<button class="studio-v2-tab active" data-page="ai">✦ <span>AI Studio</span></button>'+
- '<button class="studio-v2-tab" data-page="emulator">▣ <span>Emulyator</span></button>'+
- '<button class="studio-v2-tab" data-page="profile">◉ <span>Profil</span></button></nav>'+
  '<span class="studio-v2-status"><i></i><span id="studioV2Status">Tayyor</span></span></header>'+
  '<section class="studio-v2-page active" data-page-view="ai">'+
- '<div class="studio-v2-chat-heading"><span class="eyebrow">DEVSTUDIO AI</span><h1>Nima yaratamiz?</h1><p>Vazifani yozing — AI mos mutaxassislarni o‘zi tanlaydi.</p></div>'+
+ '<div class="studio-v2-chat-heading"><h1>Nima yaratamiz?</h1></div>'+
  '<div id="studioV2AiMount" class="studio-v2-content"></div></section>'+
  '<section class="studio-v2-page" data-page-view="emulator"><div class="studio-v2-page-title"><span class="eyebrow">PREVIEW · TEST · EXPORT</span><h1>Emulyator</h1><p>Yaratilgan loyihani ishga tushiring, tekshiring va yuklab oling.</p></div><div id="studioV2EditorMount"></div><div id="studioV2SimulatorMount"></div><div class="studio-v2-note">Bu sahifadagi preview brauzer simulyatori; haqiqiy Android/Windows emulyatori alohida build muhiti talab qiladi.</div></section>'+
  '<section class="studio-v2-page" data-page-view="profile"><div class="studio-v2-page-title"><span class="eyebrow">PROFIL</span><h1>Sozlamalar va tarix</h1></div><div class="studio-v2-profile-grid"><article id="studioV2ProfileCard" class="studio-v2-profile-card glass"><span class="studio-v2-profile-icon">DS</span><h2>DevStudio AI</h2><p>Shaxsiy ish maydoni</p><button class="secondary" id="studioV2OpenSettings">AI sozlamalari</button><button class="secondary" id="studioV2OpenKeys">API provayderlar</button></article><article class="studio-v2-profile-card glass"><div class="studio-v2-section-head"><div><span class="eyebrow">TARIX</span><h2>Topshiriqlar</h2></div><button class="secondary" id="studioV2ClearHistory">Tozalash</button></div><div id="studioV2History" class="studio-v2-history"><p class="muted">Hozircha tarix yo‘q.</p></div></article></div><div id="studioV2KeysMount"></div></section>';
  main.prepend(shell);
  // Keep the existing three-line drawer control visible in the simplified header.
  const menuToggle=$('#menuToggle');if(menuToggle) shell.querySelector('.studio-v2-header')?.prepend(menuToggle);
+ const drawerNav=document.createElement('div');drawerNav.className='drawer-studio-nav';drawerNav.innerHTML='<button class="app-menu-item" data-page="ai">✦ <span>AI Studio</span></button><button class="app-menu-item" data-page="emulator">▣ <span>Emulyator</span></button><button class="app-menu-item" data-page="profile">◉ <span>Profil</span></button>';$('#appDrawer .drawer-nav')?.prepend(drawerNav);
  function move(selector,target){const el=$(selector);if(!el||!target)return;target.appendChild(el);el.hidden=false;el.classList.remove('view-section');el.removeAttribute('data-view');}
  const installButton=$('#installAppBtn');
  $('.welcome')?.remove();
  if(installButton)$('#studioV2ProfileCard')?.append(installButton);
 
  move('.bottom-grid .ai-panel',$('#studioV2AiMount'));
+ const aiPanel=$('#studioV2AiMount .ai-panel');aiPanel?.querySelector('.panel-head')?.remove();aiPanel?.querySelector('.ai-note')?.remove();
  $('.agents-panel')?.remove();
  move('#workspace',$('#studioV2EditorMount'));
  move('.simulator-panel',$('#studioV2SimulatorMount'));
@@ -43,12 +41,12 @@
  $('.bottom-grid')?.remove();
  function showPage(name){
   shell.querySelectorAll('[data-page-view]').forEach(el=>el.classList.toggle('active',el.dataset.pageView===name));
-  shell.querySelectorAll('.studio-v2-tab').forEach(el=>{const active=el.dataset.page===name;el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
+  document.querySelectorAll('#studioV2 [data-page],#appDrawer [data-page]').forEach(el=>{const active=el.dataset.page===name;el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
   try{sessionStorage.setItem('devstudio-v2-page',name)}catch{}
   window.scrollTo({top:0,behavior:'smooth'});
   if(name==='profile')renderHistory();
  }
- shell.querySelectorAll('.studio-v2-tab').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+ document.querySelectorAll('#studioV2 [data-page],#appDrawer [data-page]').forEach(b=>b.addEventListener('click',()=>{showPage(b.dataset.page);$('#appDrawer')?.classList.remove('open');$('#drawerScrim').hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false')}));
  shell.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{const input=$('#aiPrompt');if(input){input.value=b.dataset.prompt;showPage('ai');input.focus()}}));
  $('#studioV2OpenSettings').addEventListener('click',()=>$('#openSettings')?.click());
  $('#studioV2OpenKeys').addEventListener('click',()=>showPage('profile'));
