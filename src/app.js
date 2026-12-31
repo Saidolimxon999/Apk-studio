@@ -329,7 +329,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
  async function verifyKey({save=true}={}){
   const key=keyInput.value.trim().replace(/^["']|["']$/g,''),model=modelInput.value,signature=model+'|'+key;
   if(!key||!model){status.textContent='API Key va modelni kiriting.';return false}
-  if(verifiedSignature===signature&&entries[0]?.lastStatus==='ok'){status.textContent='✓ Bu API kaliti oldin tekshirilgan.';return true}
+  if(verifiedSignature===signature&&entries.some(x=>x.type==='gemini'&&x.key===key&&x.model===model&&x.lastStatus==='ok')){status.textContent='✓ Bu API kaliti oldin tekshirilgan.';return true}
   if(key.length<10){count.textContent='Kalit kutilmoqda';status.textContent='API Key juda qisqa. To‘liq kalitni kiriting yoki buferdan qo‘ying.';return false;}
   count.textContent='Tekshirilmoqda…';status.textContent='Kalit Google serverida tekshirilmoqda…';
   if(saveButton)saveButton.disabled=true;
@@ -350,7 +350,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
    const existing=entries.findIndex(x=>x.type==='gemini'&&x.key===key);
    const profile={name:existing>=0?(entries[existing].name||'My API'):'Gemini API '+(entries.filter(x=>x.type==='gemini').length+1),type:'gemini',endpoint:'',model,key,lastStatus:'ok',lastError:'',lastChecked:new Date().toLocaleString('uz-UZ')};
    if(existing>=0)entries[existing]=profile;else entries.push(profile);
-   verifiedSignature=signature;localStorage.setItem('devstudio-active-gemini',String(Math.max(0,entries.findIndex(x=>x.type==='gemini'&&x.key===key)));
+   verifiedSignature=signature;localStorage.setItem('devstudio-active-gemini',String(Math.max(0,entries.findIndex(x=>x.type==='gemini'&&x.key===key))));
    if(save)saveEntries();
    count.textContent='API tayyor';status.textContent='✓ API kaliti tekshirildi va saqlandi. '+model+' ishlayapti.';
    return true;
@@ -392,7 +392,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
   e.preventDefault();
   const key=keyInput.value.trim();
   if(!key){status.textContent='Avval API Key kiriting yoki buferdan joylang.';return}
-  if(verifiedSignature===modelInput.value+'|'+key&&entries[0]?.lastStatus==='ok'){status.textContent='✓ API avval tekshirildi va saqlandi.';return}
+  if(verifiedSignature===modelInput.value+'|'+key&&entries.some(x=>x.type==='gemini'&&x.key===key&&x.model===modelInput.value&&x.lastStatus==='ok')){status.textContent='✓ API avval tekshirildi va saqlandi.';return}
   await verifyKey();
  });
  document.querySelector('[data-view-target="profile"]')?.addEventListener('click',()=>{
