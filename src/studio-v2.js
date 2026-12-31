@@ -68,7 +68,7 @@
  let menuToggle=$('#menuToggle');
  if(!menuToggle){menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.className='menu-toggle';menuToggle.type='button';menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<span></span><span></span><span></span>';}
  shell.querySelector('.studio-v2-header')?.prepend(menuToggle);
- menuToggle.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();setDrawer(!drawer?.classList.contains('open'));},{capture:true});
+ // Click handler is assigned after setDrawer is defined below.
  shell.querySelector('.studio-v2-brand')?.remove();shell.querySelector('.studio-v2-status')?.remove();shell.querySelectorAll('.studio-v2-header>*:not(#menuToggle)').forEach(el=>el.remove());
  const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
  window.devstudioDissolveMessage=el=>{
@@ -93,6 +93,8 @@
   };requestAnimationFrame(frame);
  };
  const setDrawer=open=>{drawer?.classList.toggle('open',open);if(scrim)scrim.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));drawer?.setAttribute('aria-hidden',String(!open));};
+ menuToggle.onclick=e=>{e.preventDefault();e.stopPropagation();if(!drawer)return;setDrawer(!drawer.classList.contains('open'));};
+ menuToggle.style.pointerEvents='auto';menuToggle.style.position='relative';menuToggle.style.zIndex='1300';
  // The main app script owns the single hamburger click handler.
  $('#drawerClose')?.addEventListener('click',()=>setDrawer(false));
  scrim?.addEventListener('click',()=>setDrawer(false));
