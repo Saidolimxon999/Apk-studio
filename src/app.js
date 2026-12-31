@@ -359,8 +359,8 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
   if(busy){status.dataset.state='pending';status.textContent='API tekshiruvi davom etmoqda… Natijani kuting.';return false}
   busy=true;if(saveButton)saveButton.disabled=true;
   if(verifyButton)verifyButton.disabled=true;
-  count.textContent='Tekshirilmoqda…';status.dataset.state='pending';status.textContent='⏳ API kaliti Google Gemini bilan tekshirilmoqda…';
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
+  count.textContent='Tekshirilmoqda…';status.dataset.state='pending';status.textContent='⏳ Google Gemini serveridan javob kutilmoqda (60 soniyagacha)…';
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),60000);
   try{
    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
@@ -373,7 +373,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
    if(i>=0)entries[i]={...entries[i],model,lastStatus:'ok',lastError:'',lastChecked:new Date().toLocaleString('uz-UZ')};
    verifiedSignature=signature;persist();count.textContent='API tayyor';status.dataset.state='success';status.textContent='✓ Muvaffaqiyatli! Gemini API kaliti ishlayapti · '+model;return true;
   }catch(error){
-   const message=error.name==='AbortError'?'Tekshiruv vaqti tugadi. Internetni tekshiring.':(error.message||String(error));
+   const message=error.name==='AbortError'?'Google Gemini serveri 60 soniya ichida javob bermadi. Internet, VPN/DNS yoki Google AI Studio API cheklovlarini tekshiring.':(error.message||String(error));
    const i=entries.findIndex(x=>x.type==='gemini'&&x.key===key);
    if(i>=0)entries[i]={...entries[i],model,lastStatus:'error',lastError:String(message).slice(0,220),lastChecked:new Date().toLocaleString('uz-UZ')};
    verifiedSignature='';persist();count.textContent='API xatosi';status.dataset.state='error';status.textContent='✕ API kaliti ishlamayapti yoki ulanishda xato: '+message;return false;
