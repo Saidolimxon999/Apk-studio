@@ -271,3 +271,11 @@ button:active{transform:scale(.97)!important}
 .studio-v2-content .ai-input button{border-radius:15px!important}
 .modal-backdrop .settings-modal{background:linear-gradient(145deg,#191c20f5,#080a0cf5)!important;border:1px solid #ffffff18!important;border-radius:24px!important}
 @media(max-width:520px){.glass,.panel.glass,.studio-v2-profile-card{border-radius:19px!important}.studio-v2-header{border-radius:20px!important}.bottom-nav{border-radius:22px!important}}
+
+/* Modern white outline voice controls */
+.ai-input .voice-btn{width:42px;min-width:42px;height:42px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.045);color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.08);transition:background .2s,border-color .2s,transform .2s}
+.ai-input .voice-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.55);transform:translateY(-1px)}
+.ai-input .voice-btn .voice-icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.ai-input .voice-btn.voice-output-on{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35)}
+.ai-input .voice-btn.recording{color:#fff;border-color:#fff;background:rgba(255,255,255,.18);box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 18px rgba(255,255,255,.14)}
+.ai-input #aiSend{width:42px;height:42px;flex:none;border-radius:12px;background:linear-gradient(135deg,#fff,#dce4ef);color:#090b10;box-shadow:0 6px 20px #0004}
