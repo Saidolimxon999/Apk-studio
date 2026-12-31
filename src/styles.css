@@ -883,3 +883,30 @@ body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend{
 @media(max-width:760px){
  body #studioV2 .studio-v2-content .ai-panel .ai-input{transform:translateY(-24px)!important;margin-bottom:18px!important}
 }
+
+
+/* Neutral dark-gray icon styling instead of the previous blue tint. */
+body #studioV2 .studio-v2-header>#menuToggle{
+ background:linear-gradient(145deg,rgba(65,69,74,.78),rgba(30,33,37,.88))!important;
+ border-color:rgba(170,176,182,.28)!important;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.38)!important;
+}
+body #studioV2 .studio-v2-header>#menuToggle span{
+ background:#aeb4ba!important;box-shadow:0 0 5px rgba(180,186,192,.16)!important;
+}
+body #studioV2 .studio-v2-content .ai-panel .ai-input .voice-btn,
+body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend{
+ background:linear-gradient(145deg,rgba(70,74,79,.82),rgba(39,42,46,.92))!important;
+ color:#c1c6cb!important;border:1px solid rgba(180,186,192,.26)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.25)!important;
+}
+body #studioV2 .studio-v2-content .ai-panel .ai-input .voice-btn svg,
+body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend svg,
+body #studioV2 .studio-v2-content .ai-panel .ai-input .voice-btn .voice-icon,
+body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend .send-icon{
+ color:#c1c6cb!important;stroke:#c1c6cb!important;fill:none!important;
+}
+body #studioV2 .studio-v2-content .ai-panel .ai-input .voice-btn:hover,
+body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend:hover{
+ background:rgba(88,93,99,.9)!important;border-color:rgba(195,200,205,.4)!important;
+}
