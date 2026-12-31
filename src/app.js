@@ -146,7 +146,7 @@ async function sendAI(){
   for(let n=0;n<order.length;n++){
    const profile=order[n],originalIndex=profiles.indexOf(profile);
    try{
-    const model=(profile.model||'gemini-2.5-flash').trim();
+    const model=(profile.model||'gemini-3.5-flash').trim();
     const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
      body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3}})
@@ -309,7 +309,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
  const read=()=>{for(const store of [localStorage,sessionStorage]){try{const raw=store.getItem(STORAGE);if(raw){const v=JSON.parse(raw);if(Array.isArray(v))return v}}catch{}}return []};
  entries=read();
  const active=entries.find(x=>x.type==='gemini'&&x.key&&x.lastStatus==='ok')||entries.find(x=>x.type==='gemini'&&x.key);
- if(active){keyInput.value=active.key;modelInput.value=active.model||'gemini-2.5-flash';if(!modelInput.value)modelInput.value='gemini-2.5-flash';if(![...modelInput.options].some(o=>o.value===active.model)){modelInput.value='gemini-2.5-flash';active.model='gemini-2.5-flash';persist()}count.textContent='API saqlangan';status.textContent='Saqlangan kalit yuklandi · '+modelInput.value}
+ if(active){keyInput.value=active.key;modelInput.value=active.model||'gemini-3.5-flash';if(!modelInput.value)modelInput.value='gemini-3.5-flash';if(![...modelInput.options].some(o=>o.value===active.model)){modelInput.value='gemini-3.5-flash';active.model='gemini-3.5-flash';persist()}count.textContent='API saqlangan';status.textContent='Saqlangan kalit yuklandi · '+modelInput.value}
  function persist(){
   try{
    const value=JSON.stringify(entries);
