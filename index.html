@@ -126,6 +126,8 @@
         <form id="profileApiForm" class="profile-api-form">
           <label>API Key<input id="profileApiKey" type="password" required autocomplete="off" placeholder="API kalitingizni yozing"></label>
           <label>Model tanlash<select id="profileApiModel" required>
+            <option value="gemini-3.5-flash">Gemini 3.5 Flash — yangi</option>
+            <option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option>
             <option value="gemini-2.5-flash">Gemini 2.5 Flash — tezkor</option>
             <option value="gemini-2.5-pro">Gemini 2.5 Pro — kuchli</option>
             <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
@@ -205,7 +207,7 @@
       <div class="modal-head"><div><span class="eyebrow">CONFIGURATION</span><h2 id="settingsTitle">AI ulanish sozlamalari</h2></div><button class="close-modal" id="closeSettings" aria-label="Yopish">×</button></div>
       <div class="security-callout"><span>🔐</span><p><b>Gemini API kalitini kiriting.</b><br>Kalit ushbu brauzerda saqlanadi. Umumiy qurilmada saqlamang.</p></div>
       <label for="directGeminiKey">Gemini API Key</label><input class="settings-input" id="directGeminiKey" type="password" autocomplete="off" placeholder="AIza..." />
-      <label for="directGeminiModel">Model tanlash</label><select class="settings-input" id="directGeminiModel"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-pro">Gemini 2.5 Pro</option><option value="gemini-2.0-flash">Gemini 2.0 Flash</option><option value="gemini-1.5-pro">Gemini 1.5 Pro</option></select>
+      <label for="directGeminiModel">Model tanlash</label><select class="settings-input" id="directGeminiModel"><option value="gemini-3.5-flash">Gemini 3.5 Flash</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-pro">Gemini 2.5 Pro</option><option value="gemini-2.0-flash">Gemini 2.0 Flash</option><option value="gemini-1.5-pro">Gemini 1.5 Pro</option></select>
       <p class="field-help">Google AI Studio kalitini kiriting. Modelni tanlang va saqlang — backend URL kerak emas.</p>
       <div class="modal-actions"><button class="secondary" id="testBackend">API’ni tekshirish</button><button class="primary" id="saveBackend">Saqlash</button></div>
       <div class="settings-feedback" id="settingsFeedback" role="status">Hozircha backend ulanmagan.</div>
