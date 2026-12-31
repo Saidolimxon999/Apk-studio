@@ -240,8 +240,8 @@ voiceButton.onclick=()=>{
  recognition.onstart=()=>{voiceButton.classList.add('recording');voiceButton.innerHTML=stopIcon;voiceButton.title='Tinglayapti — to‘xtatish uchun bosing';$('#aiNote').textContent='Gapiring… ovozingiz matnga aylantirilmoqda.'};
  recognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=part+' ';else interim+=part}$('#aiPrompt').value=(finalText+interim).trim()};
  recognition.onerror=e=>{$('#aiNote').textContent=e.error==='not-allowed'?'Mikrofonga ruxsat bering.':'Ovoz tanishda xatolik: '+e.error;voiceAutoSend=false};
- recognition.onend=()=>{const shouldSend=voiceAutoSend;voiceAutoSend=false;recognition=null;voiceButton.classList.remove('recording');voiceButton.textContent='🎙';voiceButton.title='Ovoz bilan gapirish';if($('#aiPrompt').value.trim()){if(shouldSend)sendAI();else $('#aiNote').textContent='Matn tayyor. Yuborish tugmasini bosing.'}else $('#aiNote').textContent='Ovoz aniqlanmadi. Qayta urinib ko‘ring.'};
- voiceAutoSend=true;try{recognition.start()}catch{recognition=null;voiceAutoSend=false;voiceButton.classList.remove('recording');voiceButton.textContent='🎙';$('#aiNote').textContent='Mikrofonni ishga tushirib bo‘lmadi.'}
+ recognition.onend=()=>{const shouldSend=voiceAutoSend;voiceAutoSend=false;recognition=null;voiceButton.classList.remove('recording');voiceButton.innerHTML=micIcon;voiceButton.title='Ovoz bilan gapirish';if($('#aiPrompt').value.trim()){if(shouldSend)sendAI();else $('#aiNote').textContent='Matn tayyor. Yuborish tugmasini bosing.'}else $('#aiNote').textContent='Ovoz aniqlanmadi. Qayta urinib ko‘ring.'};
+ voiceAutoSend=true;try{recognition.start()}catch{recognition=null;voiceAutoSend=false;voiceButton.classList.remove('recording');voiceButton.innerHTML=micIcon;$('#aiNote').textContent='Mikrofonni ishga tushirib bo‘lmadi.'}
 };
 // Android APK builder: build the current editor project, not DevStudio itself.
 function makeIconSvg(label,prompt){
