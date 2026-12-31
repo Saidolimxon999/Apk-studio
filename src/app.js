@@ -8,26 +8,42 @@ function playNavTransition(done){
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){done();return}
  const layer=document.createElement('div');
  layer.className='nav-particle-transition';
- layer.innerHTML='<canvas aria-hidden="true"></canvas><div class="nav-transition-title">Bugun nima qilamiz?</div>';
+ layer.innerHTML='<canvas aria-hidden="true"></canvas>';
  document.body.appendChild(layer);
  const canvas=layer.querySelector('canvas'),ctx=canvas.getContext('2d');
  const dpr=Math.min(window.devicePixelRatio||1,2),w=window.innerWidth,h=window.innerHeight;
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
- const mask=document.createElement('canvas');mask.width=360;mask.height=110;
- const m=mask.getContext('2d');m.fillStyle='#fff';m.textAlign='center';m.textBaseline='middle';m.font='42px Manrope,Arial,sans-serif';
- ['⌂','⌘','✦','▣','◉'].forEach((glyph,n)=>m.fillText(glyph,36+n*72,55));
+ const mask=document.createElement('canvas');mask.width=520;mask.height=170;
+ const m=mask.getContext('2d');m.fillStyle='#fff';m.textAlign='center';m.textBaseline='middle';
+ m.font='38px Manrope,Arial,sans-serif';
+ ['⌂','⌘','✦','▣','◉'].forEach((glyph,n)=>m.fillText(glyph,58+n*101,43));
+ m.font='800 25px Manrope,Arial,sans-serif';
+ m.fillText('Bugun nima qilamiz?',260,125);
  const pixels=m.getImageData(0,0,mask.width,mask.height).data,targets=[];
- for(let y=8;y<102;y+=3)for(let x=5;x<355;x+=3){if(pixels[(y*mask.width+x)*4+3]>100)targets.push({x:w/2+(x-180)*Math.min(1,w/430),y:h/2-30+(y-55)*Math.min(1,w/430)})}
- const particles=targets.filter((_,n)=>n%2===0).map((target,n)=>({x:w/2+(Math.random()-.5)*34,y:h/2+(Math.random()-.5)*34,target,delay:Math.random()*.16,size:.8+Math.random()*1.4}));
- const start=performance.now(),duration=690;
- layer.querySelector('.nav-transition-title').classList.add('visible');
+ const scale=Math.min(1,w/580);
+ for(let y=8;y<162;y+=3)for(let x=5;x<515;x+=3){
+  if(pixels[(y*mask.width+x)*4+3]>100)targets.push({x:w/2+(x-260)*scale,y:h/2-78+(y-85)*scale});
+ }
+ const particles=targets.filter((_,n)=>n%2===0).map(target=>({
+  x:w/2+(Math.random()-.5)*38,
+  y:h/2+(Math.random()-.5)*38,
+  target,delay:Math.random()*.18,size:.75+Math.random()*1.25
+ }));
+ const startTime=performance.now(),duration=880;
  function draw(now){
-  const raw=Math.min(1,(now-start)/duration);ctx.clearRect(0,0,w,h);
-  ctx.fillStyle='rgba(2,3,5,.97)';ctx.fillRect(0,0,w,h);
-  for(const p of particles){const t=Math.max(0,Math.min(1,(raw-p.delay)/(1-p.delay)));const ease=1-Math.pow(1-t,3);const x=p.x+(p.target.x-p.x)*ease,y=p.y+(p.target.y-p.y)*ease;ctx.globalAlpha=Math.min(1,t*2.2)*(1-raw*.08);ctx.fillStyle='#f3f7ff';ctx.shadowColor='#dcecff';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill()}
+  const raw=Math.min(1,(now-startTime)/duration);ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='rgba(2,3,5,.985)';ctx.fillRect(0,0,w,h);
+  for(const p of particles){
+   const t=Math.max(0,Math.min(1,(raw-p.delay)/(1-p.delay)));
+   const ease=1-Math.pow(1-t,3);
+   const x=p.x+(p.target.x-p.x)*ease,y=p.y+(p.target.y-p.y)*ease;
+   ctx.globalAlpha=Math.min(1,t*2.2)*(1-raw*.05);
+   ctx.fillStyle='#f3f7ff';ctx.shadowColor='#dcecff';ctx.shadowBlur=5;
+   ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill();
+  }
   ctx.globalAlpha=1;ctx.shadowBlur=0;
   if(raw<1)requestAnimationFrame(draw);
-  else{done();layer.classList.add('leaving');setTimeout(()=>layer.remove(),260)}
+  else{done();layer.classList.add('leaving');setTimeout(()=>layer.remove(),300)}
  }
  requestAnimationFrame(draw);
 }
