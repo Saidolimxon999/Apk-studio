@@ -71,7 +71,8 @@ $('#aiSend').onclick=sendAI;$('#aiPrompt').addEventListener('keydown',e=>{if(e.k
 // Voice input/output: browser-native speech APIs; no audio is stored by this app.
 const voiceButton=$('#voiceInput'),voiceOutputButton=$('#voiceOutput');
 let voiceEnabled=localStorage.getItem('devstudio-voice-output')!=='off',recognition=null,voiceAutoSend=false;
-function updateVoiceOutput(){voiceOutputButton.textContent=voiceEnabled?'🔊':'🔇';voiceOutputButton.classList.toggle('voice-output-on',voiceEnabled);voiceOutputButton.title=voiceEnabled?'Ovozli javob yoqilgan':'Ovozli javob o‘chirilgan'}
+const speakerIcon='<svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>';const muteIcon='<svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';const micIcon='<svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>';const stopIcon='<svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>;
+function updateVoiceOutput(){voiceOutputButton.innerHTML=voiceEnabled?speakerIcon:muteIcon;voiceOutputButton.classList.toggle('voice-output-on',voiceEnabled);voiceOutputButton.title=voiceEnabled?'Ovozli javob yoqilgan':'Ovozli javob o‘chirilgan'}
 function speakReply(text){
  if(!voiceEnabled)return;
  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){$('#aiNote').textContent='Bu brauzer ovoz chiqarishni qo‘llamaydi. Chrome yoki telefonning asosiy brauzerida oching.';return}
@@ -86,14 +87,14 @@ function speakReply(text){
 }
 voiceOutputButton.onclick=()=>{voiceEnabled=!voiceEnabled;localStorage.setItem('devstudio-voice-output',voiceEnabled?'on':'off');if(!voiceEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();updateVoiceOutput();if(voiceEnabled)speakReply('Ovozli javob yoqildi.');else $('#aiNote').textContent='Ovozli javob o‘chirildi.'};
 updateVoiceOutput();
-function stopVoiceInput(){if(recognition){voiceAutoSend=false;recognition.stop()}voiceButton.classList.remove('recording');voiceButton.textContent='🎙';voiceButton.title='Ovoz bilan gapirish'}
+function stopVoiceInput(){if(recognition){voiceAutoSend=false;recognition.stop()}voiceButton.classList.remove('recording');voiceButton.innerHTML=micIcon;voiceButton.title='Ovoz bilan gapirish'}
 voiceButton.onclick=()=>{
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SpeechRecognition){addMessage('Bu brauzer ovozdan matnga funksiyasini qo‘llamaydi. Chrome brauzerida sinab ko‘ring.','assistant');return}
  if(recognition){stopVoiceInput();return}
  recognition=new SpeechRecognition();recognition.lang='uz-UZ';recognition.continuous=false;recognition.interimResults=true;
  let finalText='';
- recognition.onstart=()=>{voiceButton.classList.add('recording');voiceButton.textContent='■';voiceButton.title='Tinglayapti — to‘xtatish uchun bosing';$('#aiNote').textContent='Gapiring… ovozingiz matnga aylantirilmoqda.'};
+ recognition.onstart=()=>{voiceButton.classList.add('recording');voiceButton.innerHTML=stopIcon;voiceButton.title='Tinglayapti — to‘xtatish uchun bosing';$('#aiNote').textContent='Gapiring… ovozingiz matnga aylantirilmoqda.'};
  recognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=part+' ';else interim+=part}$('#aiPrompt').value=(finalText+interim).trim()};
  recognition.onerror=e=>{$('#aiNote').textContent=e.error==='not-allowed'?'Mikrofonga ruxsat bering.':'Ovoz tanishda xatolik: '+e.error;voiceAutoSend=false};
  recognition.onend=()=>{const shouldSend=voiceAutoSend;voiceAutoSend=false;recognition=null;voiceButton.classList.remove('recording');voiceButton.textContent='🎙';voiceButton.title='Ovoz bilan gapirish';if($('#aiPrompt').value.trim()){if(shouldSend)sendAI();else $('#aiNote').textContent='Matn tayyor. Yuborish tugmasini bosing.'}else $('#aiNote').textContent='Ovoz aniqlanmadi. Qayta urinib ko‘ring.'};
