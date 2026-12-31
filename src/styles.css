@@ -1724,3 +1724,17 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input{
 html body #studioV2 .studio-v2-content .ai-panel{
   padding-bottom:28px!important;
 }
+
+
+/* Restore only the hamburger control; remove the title row and its icon. */
+html body #studioV2 .studio-v2-header{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;
+ margin:0!important;padding:4px 10px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+html body #studioV2 .studio-v2-header .menu-toggle{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:30!important;margin:0!important;
+}
+html body #studioV2 .studio-v2-chat-heading{display:none!important;}
