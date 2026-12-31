@@ -7,6 +7,7 @@ const postcss=require('postcss');
 const read=file=>fs.readFileSync(path.join(process.cwd(),file),'utf8');
 const html=read('index.html');
 const app=read('src/app.js');
+const studio=read('src/studio-v2.js');
 const css=read('src/styles.css');
 
 test('HTML element IDs are unique',()=>{
@@ -49,4 +50,20 @@ test('stylesheet parses and responsive navigation rules exist',()=>{
  assert.doesNotThrow(()=>postcss.parse(css));
  assert.match(css, /\.app-shell>\.sidebar\{display:flex!important/);
  assert.match(css, /\.app-shell>\.sidebar\{display:none!important/);
+});
+
+test('v2 hamburger is unique and drawer actions are implemented',()=>{
+ assert.match(studio,/let menuToggle=\$\('#menuToggle'\)/);
+ assert.match(studio,/function setDrawer\(open\)/);
+ assert.match(studio,/window\.setDevStudioDrawer=setDrawer/);
+ assert.doesNotMatch(studio,/const menuToggle=document\.createElement\('button'\)/);
+});
+test('profile settings open the active v2 profile page',()=>{
+ assert.match(app,/window\.showDevStudioPage==='function'\)window\.showDevStudioPage\('profile'\)/);
+ assert.match(studio,/window\.showDevStudioPage=showPage/);
+});
+test('local diagnostics check menu, navigation and API status controls',()=>{
+ assert.match(app,/Menyu boshqaruvi/);
+ assert.match(app,/Sahifa navigatsiyasi/);
+ assert.match(app,/API tekshirish boshqaruvi/);
 });
