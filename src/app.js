@@ -126,7 +126,7 @@ const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');
 function openAppDrawer(){if(!drawer)return;drawer.classList.add('open');if(drawerScrim)drawerScrim.hidden=false;$('#menuToggle')?.setAttribute('aria-expanded','true');drawer.setAttribute('aria-hidden','false')}
 function closeAppDrawer(){if(!drawer)return;drawer.classList.remove('open');if(drawerScrim)drawerScrim.hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false');drawer.setAttribute('aria-hidden','true')}
 if($('#menuToggle'))$('#menuToggle').onclick=()=>{drawer?.classList.contains('open')?closeAppDrawer():openAppDrawer()};$('#drawerClose')?.addEventListener('click',()=>{closeAppDrawer();hideWorkspaceSidebar()});if(drawerScrim)drawerScrim.onclick=()=>{closeAppDrawer();hideWorkspaceSidebar()};$('#drawerNewProject').onclick=()=>{$('#newProject').click();closeAppDrawer()};$('#drawerImport').onclick=()=>{$('#importBtn').click();closeAppDrawer()};$('#drawerSettings').onclick=()=>{closeAppDrawer();openSettings()};
-function openSettings(){let saved=[];try{saved=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{}const active=saved.find(x=>x.type==='gemini'&&x.key);$('#directGeminiKey').value=active?.key||'';$('#directGeminiModel').value=active?.model||'gemini-2.5-flash';feedback.textContent=active?'Saqlangan Gemini API: '+active.model:'Gemini API kalitini kiriting.';modal.hidden=false}
+function openSettings(){let saved=[];try{saved=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{}const active=saved.find(x=>x.type==='gemini'&&x.key);$('#directGeminiKey').value=active?.key||'';$('#directGeminiModel').value=active?.model||'gemini-3.5-flash';feedback.textContent=active?'Saqlangan Gemini API: '+active.model:'Gemini API kalitini kiriting.';modal.hidden=false}
 function closeSettings(){modal.hidden=true}
 $('#openSettings').onclick=openSettings;$('#openApiKeys').onclick=()=>switchView('keys');$('#keysShortcut')?.addEventListener('click',()=>switchView('keys'));$('#healthSettings').onclick=openSettings;$('#settingsShortcut')?.addEventListener('click',openSettings);$('#closeSettings').onclick=closeSettings;modal.addEventListener('click',e=>{if(e.target===modal)closeSettings()});
 async function saveDirectGemini(){const key=$('#directGeminiKey').value.trim(),model=$('#directGeminiModel').value;if(!key){feedback.textContent='Gemini API Key kiriting.';return}feedback.textContent='API tekshirilmoqda…';$('#saveBackend').disabled=true;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Javob: OK'}]}],generationConfig:{maxOutputTokens:8,temperature:0}}),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error?.message||'HTTP '+r.status);localStorage.setItem('devstudio-api-profiles',JSON.stringify([{name:'My API',type:'gemini',endpoint:'',model,key,lastStatus:'ok',lastChecked:new Date().toLocaleString('uz-UZ')} ]));localStorage.setItem('devstudio-active-gemini','0');localStorage.removeItem('devstudio-backend-url');sessionStorage.removeItem('devstudio-access-code');updateBackendStatus();feedback.textContent='✓ Gemini API saqlandi va ishlayapti: '+model}catch(e){feedback.textContent='API xatosi: '+e.message}finally{$('#saveBackend').disabled=false}}$('#saveBackend').onclick=saveDirectGemini;$('#testBackend').onclick=saveDirectGemini;
@@ -406,7 +406,7 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
  let entries=[];let verifyTimer=0;let verifiedSignature='';
  try{entries=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{}
  const active=entries.find(x=>x.type==='gemini'&&x.key&&x.lastStatus==='ok')||entries.find(x=>x.type==='gemini'&&x.key)||entries[0];
- if(active){keyInput.value=active.key||'';modelInput.value=active.model||'gemini-2.5-flash';count.textContent='API saqlangan';status.textContent='Saqlangan model: '+modelInput.options[modelInput.selectedIndex]?.text+' · Kalit yashirilgan'}
+ if(active){keyInput.value=active.key||'';modelInput.value=active.model||'gemini-3.5-flash';count.textContent='API saqlangan';status.textContent='Saqlangan model: '+modelInput.options[modelInput.selectedIndex]?.text+' · Kalit yashirilgan'}
  function saveEntries(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries));window.updateGeminiCount?.();if(typeof updateBackendStatus==='function')updateBackendStatus()}
  async function loadAvailableModels(){
   const key=keyInput.value.trim();if(!key)return;
@@ -417,6 +417,7 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
    const models=(data.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>({id:(x.name||'').replace(/^models\//,''),label:x.displayName||x.name})).filter(x=>x.id);
    if(!models.length)return;
    const selected=modelInput.value;modelInput.replaceChildren();
+    if(!models.some(m=>m.id==='gemini-3.5-flash'))models.unshift({id:'gemini-3.5-flash',label:'Gemini 3.5 Flash (API’da mavjud bo‘lsa)'});
    models.sort((a,b)=>b.id.localeCompare(a.id,'en',{numeric:true}));
    models.forEach(m=>{const option=document.createElement('option');option.value=m.id;option.textContent=m.label+' · '+m.id;modelInput.append(option)});
    if(models.some(m=>m.id===selected))modelInput.value=selected;
@@ -495,7 +496,7 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
  document.querySelector('[data-view-target="profile"]')?.addEventListener('click',()=>{
   try{entries=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{entries=[]}
   const x=entries.find(p=>p.type==='gemini'&&p.key)||entries[0];
-  if(x){keyInput.value=x.key||'';modelInput.value=x.model||'gemini-2.5-flash';verifiedSignature=x.lastStatus==='ok'?modelInput.value+'|'+keyInput.value.trim():'';count.textContent=x.lastStatus==='ok'?'API tayyor':x.lastStatus==='error'?'API xatosi':'API saqlangan';status.textContent=x.lastStatus==='ok'?'Saqlangan API tekshiruvdan o‘tgan · '+x.model:x.lastError||'Saqlangan API ma’lumotlari yuklandi.'}
+  if(x){keyInput.value=x.key||'';modelInput.value=x.model||'gemini-3.5-flash';verifiedSignature=x.lastStatus==='ok'?modelInput.value+'|'+keyInput.value.trim():'';count.textContent=x.lastStatus==='ok'?'API tayyor':x.lastStatus==='error'?'API xatosi':'API saqlangan';status.textContent=x.lastStatus==='ok'?'Saqlangan API tekshiruvdan o‘tgan · '+x.model:x.lastError||'Saqlangan API ma’lumotlari yuklandi.'}
  });
  window.updateGeminiCount=()=>{count.textContent=entries.some(x=>x.type==='gemini'&&x.key)?'API saqlangan':'API ulanmagan'};
  window.refreshProfileApis=()=>{};
