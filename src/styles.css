@@ -935,3 +935,27 @@ body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend:hover{
   background:#50565c!important;
   border-color:#858c93!important;
 }
+
+
+/* Unified graphite icon palette: remove blue from every interactive icon. */
+#studioV2 button svg,#studioV2 button svg *,
+#studioV2 [class*="icon"],#studioV2 [class*="icon"] svg,
+#appDrawer button svg,#appDrawer button svg *,
+#appDrawer [class*="icon"],#appDrawer [class*="icon"] svg{
+ color:#aeb4ba!important;stroke:#aeb4ba!important;fill:none!important;
+ filter:grayscale(1)!important;
+}
+#studioV2 button svg [fill]:not([fill="none"]),
+#appDrawer button svg [fill]:not([fill="none"]){fill:#aeb4ba!important}
+#studioV2 .ai-panel .ai-input>button{
+ transform:translateY(-9px)!important;
+ position:relative!important;top:-5px!important;
+}
+#studioV2 .ai-panel .ai-input{
+ margin-bottom:34px!important;
+ transform:translateY(-28px)!important;
+}
+@media(max-width:760px){
+ #studioV2 .ai-panel .ai-input{margin-bottom:38px!important;transform:translateY(-30px)!important}
+ #studioV2 .ai-panel .ai-input>button{transform:translateY(-11px)!important;top:-6px!important}
+}
