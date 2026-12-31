@@ -16,15 +16,23 @@
  '<section class="studio-v2-page" data-page-view="profile"><div class="studio-v2-page-title"><span class="eyebrow">PROFIL</span><h1>Sozlamalar va tarix</h1></div><div class="studio-v2-profile-grid"><article id="studioV2ProfileCard" class="studio-v2-profile-card glass"><span class="studio-v2-profile-icon">DS</span><h2>DevStudio AI</h2><p>Shaxsiy ish maydoni</p><button class="secondary" id="studioV2OpenSettings">AI sozlamalari</button><button class="secondary" id="studioV2OpenKeys">API provayderlar</button></article><article class="studio-v2-profile-card glass"><div class="studio-v2-section-head"><div><span class="eyebrow">TARIX</span><h2>Topshiriqlar</h2></div><button class="secondary" id="studioV2ClearHistory">Tozalash</button></div><div id="studioV2History" class="studio-v2-history"><p class="muted">Hozircha tarix yo‘q.</p></div></article></div><div id="studioV2KeysMount"></div></section>';
  main.prepend(shell);
  // Keep the existing three-line drawer control visible in the simplified header.
- const menuToggle=$('#menuToggle');if(menuToggle) shell.querySelector('.studio-v2-header')?.prepend(menuToggle);
- const drawerNav=document.createElement('div');drawerNav.className='drawer-studio-nav';drawerNav.innerHTML='<button class="app-menu-item" data-page="ai">✦ <span>AI Studio</span></button><button class="app-menu-item" data-page="emulator">▣ <span>Emulyator</span></button><button class="app-menu-item" data-page="profile">◉ <span>Profil</span></button>';$('#appDrawer .drawer-nav')?.prepend(drawerNav);
+ let menuToggle=$('#menuToggle');
+ if(!menuToggle){menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.className='menu-toggle';menuToggle.type='button';menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<span></span><span></span><span></span>';}
+ shell.querySelector('.studio-v2-header')?.prepend(menuToggle);
+ const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
+ const setDrawer=open=>{drawer?.classList.toggle('open',open);if(scrim)scrim.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));drawer?.setAttribute('aria-hidden',String(!open));};
+ menuToggle.addEventListener('click',()=>setDrawer(!drawer?.classList.contains('open')));
+ $('#drawerClose')?.addEventListener('click',()=>setDrawer(false));
+ scrim?.addEventListener('click',()=>setDrawer(false));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawer(false)});
+ const drawerNav=document.createElement('div');drawerNav.className='drawer-studio-nav';drawerNav.innerHTML='<button class="app-menu-item" data-page="ai">✦ <span>AI Studio</span></button><button class="app-menu-item" data-page="emulator">▣ <span>Emulyator</span></button><button class="app-menu-item" data-page="profile">◉ <span>Profil va API</span></button><button class="app-menu-item" id="v2DrawerImport" type="button">⇧ <span>Fayl import qilish</span></button><button class="app-menu-item" id="v2DrawerSettings" type="button">⚙ <span>AI sozlamalari</span></button><button class="app-menu-item" id="v2DrawerKeys" type="button">⌁ <span>API kalitlari</span></button>';$('#appDrawer .drawer-nav')?.prepend(drawerNav);
  function move(selector,target){const el=$(selector);if(!el||!target)return;target.appendChild(el);el.hidden=false;el.classList.remove('view-section');el.removeAttribute('data-view');}
  const installButton=$('#installAppBtn');
  $('.welcome')?.remove();
  if(installButton)$('#studioV2ProfileCard')?.append(installButton);
 
  move('.bottom-grid .ai-panel',$('#studioV2AiMount'));
- const aiPanel=$('#studioV2AiMount .ai-panel');aiPanel?.querySelector('.panel-head')?.remove();aiPanel?.querySelector('.ai-note')?.remove();
+ const aiPanel=$('#studioV2AiMount .ai-panel');aiPanel?.querySelector('.panel-head')?.remove();aiPanel?.querySelector('.ai-note')?.remove();aiPanel?.querySelector(':scope > .muted')?.remove();
  $('.agents-panel')?.remove();
  move('#workspace',$('#studioV2EditorMount'));
  move('.simulator-panel',$('#studioV2SimulatorMount'));
@@ -46,9 +54,12 @@
   window.scrollTo({top:0,behavior:'smooth'});
   if(name==='profile')renderHistory();
  }
- document.querySelectorAll('#studioV2 [data-page],#appDrawer [data-page]').forEach(b=>b.addEventListener('click',()=>{showPage(b.dataset.page);$('#appDrawer')?.classList.remove('open');$('#drawerScrim').hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false')}));
+ document.querySelectorAll('#studioV2 [data-page],#appDrawer [data-page]').forEach(b=>b.addEventListener('click',()=>{showPage(b.dataset.page);setDrawer(false)}));
  shell.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{const input=$('#aiPrompt');if(input){input.value=b.dataset.prompt;showPage('ai');input.focus()}}));
  $('#studioV2OpenSettings').addEventListener('click',()=>$('#openSettings')?.click());
+ $('#v2DrawerSettings')?.addEventListener('click',()=>{setDrawer(false);$('#openSettings')?.click()});
+ $('#v2DrawerKeys')?.addEventListener('click',()=>{setDrawer(false);showPage('profile');$('#studioV2KeysMount')?.scrollIntoView({behavior:'smooth',block:'start'})});
+ $('#v2DrawerImport')?.addEventListener('click',()=>{setDrawer(false);$('#sidebarImportBtn')?.click()||$('#drawerImport')?.click()});
  $('#studioV2OpenKeys').addEventListener('click',()=>showPage('profile'));
 
  const historyKey='devstudio-v2-history';
