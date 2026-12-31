@@ -1487,3 +1487,37 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input * {
  #studioV2 .studio-v2-content .ai-panel{min-height:calc(100dvh - 115px)!important}
  #studioV2 .studio-v2-content .ai-panel .ai-messages{min-height:100px!important}
 }
+
+
+/* Hamburger: show only the three strokes, with no rounded button shell or spare header icon. */
+html body #studioV2 .studio-v2-header #menuToggle,
+html body .studio-v2-header #menuToggle,
+html body #menuToggle.menu-toggle{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  width:30px!important;height:34px!important;min-width:30px!important;min-height:34px!important;
+  padding:0!important;margin:0 10px 0 0!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:5px!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  outline-offset:4px!important;
+}
+html body #studioV2 .studio-v2-header #menuToggle span,
+html body .studio-v2-header #menuToggle span,
+html body #menuToggle.menu-toggle span{
+  display:block!important;width:21px!important;height:2px!important;
+  min-height:2px!important;border:0!important;border-radius:1px!important;
+  background:#d0d4d8!important;box-shadow:none!important;opacity:1!important;
+}
+html body #studioV2 .studio-v2-header .studio-v2-orb,
+html body #studioV2 .studio-v2-header .studio-v2-profile-icon,
+html body #studioV2 .studio-v2-header .avatar,
+html body #studioV2 .studio-v2-header [class*="brand-mark"],
+html body #studioV2 .studio-v2-header [class*="logo"],
+html body .topbar .top-actions,
+html body .topbar .avatar,
+html body .topbar .device-pill,
+html body .topbar [class*="icon"]:empty{
+  display:none!important;
+}
