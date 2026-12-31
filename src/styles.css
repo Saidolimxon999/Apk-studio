@@ -370,3 +370,24 @@ button:active{transform:scale(.97)!important}
 }
 .local-health-panel{margin:14px 0}
 .local-health-panel .repo-report{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+
+/* Keep the original sidebar on desktop; mobile uses the three-line drawer. */
+@media(min-width:761px){
+ .app-shell{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;gap:17px!important;margin:auto!important;padding:17px!important}
+ .app-shell>.sidebar{display:flex!important;position:sticky!important;top:17px!important;height:calc(100vh - 34px)!important}
+ .app-drawer{display:none!important}
+ .menu-toggle{display:none!important}
+}
+@media(max-width:760px){
+ .app-shell{display:block!important;margin:0!important;padding:8px 8px 108px!important}
+ .app-shell>.sidebar{display:none!important}
+ .app-drawer{display:flex!important;flex-direction:column;z-index:1002;visibility:visible}
+ .menu-toggle{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:42px;height:42px;min-width:42px;padding:8px!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:13px!important;background:rgba(255,255,255,.09)!important;color:white!important}
+ .menu-toggle span{display:block;width:20px;height:2px;background:#f4f8ff;border-radius:3px;box-shadow:0 0 7px #ffffff55}
+ .drawer-scrim{position:fixed;inset:0;z-index:1001;background:rgba(0,0,0,.58);backdrop-filter:blur(4px)}
+ .drawer-scrim[hidden]{display:none!important}
+}
+.profile-api-item{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-api-item>div:first-child{min-width:0;flex:1}
+.profile-api-actions{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:520px){.profile-api-item{align-items:flex-start;flex-direction:column}.profile-api-actions{width:100%}.profile-api-actions button{flex:1}}
