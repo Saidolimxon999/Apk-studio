@@ -10,7 +10,7 @@ const app=read('src/app.js');
 const css=read('src/styles.css');
 
 test('HTML element IDs are unique',()=>{
- const ids=[...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match=>match[1]);
+ const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match=>match[1]);
  const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
  assert.deepEqual([...new Set(duplicates)],[]);
 });
@@ -25,8 +25,8 @@ test('every navigation destination has a matching view',()=>{
 
 test('initial home view is activated without an intro transition',()=>{
  assert.match(app,/let currentView=null;/);
- assert.match(app,/switchView\\('home',true\\);/);
- assert.match(app,/nav-item\\[data-view-target\\]/);
+ assert.match(app,/switchView\('home',true\);/);
+ assert.match(app,/nav-item\[data-view-target\]/);
 });
 
 test('all local scripts referenced by the page exist',()=>{
@@ -45,6 +45,6 @@ test('application and backend JavaScript parse successfully',()=>{
 
 test('stylesheet parses and responsive navigation rules exist',()=>{
  assert.doesNotThrow(()=>postcss.parse(css));
- assert.match(css,/\.app-shell>\.sidebar\\{display:flex!important/);
- assert.match(css,/\.app-shell>\.sidebar\\{display:none!important/);
+ assert.match(css, /\.app-shell>\.sidebar\{display:flex!important/);
+ assert.match(css, /\.app-shell>\.sidebar\{display:none!important/);
 });
