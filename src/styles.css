@@ -1365,3 +1365,24 @@ body{background-image:radial-gradient(ellipse at 50% -20%,#292d31 0,transparent 
  #studioV2 .studio-v2-chat-heading h1.particles-title-pending{opacity:1}
  #studioV2 .studio-v2-chat-heading .studio-v2-title-particles{display:none}
 }
+
+
+/* Smooth, rounded icon strokes and lighter send/chat glyph */
+#studioV2 .ai-input button svg,
+#studioV2 .ai-input button svg *,
+#studioV2 .ai-input .voice-icon,
+#studioV2 .ai-input .send-icon,
+#studioV2 .ai-input .voice-icon *,
+#studioV2 .ai-input .send-icon *{
+ stroke-linecap:round!important;
+ stroke-linejoin:round!important;
+ stroke-width:1.45!important;
+ vector-effect:non-scaling-stroke;
+}
+#studioV2 .ai-input #aiSend .send-icon,
+#studioV2 .ai-input #aiSend .send-icon *{
+ stroke-width:1.25!important;
+}
+#studioV2 .ai-input button{
+ border-radius:15px!important;
+}
