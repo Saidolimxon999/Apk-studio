@@ -1,5 +1,5 @@
-const CACHE_NAME = 'apk-studio-pwa-v7';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './app-icon.svg', './src/styles.css', './src/app.js'];
+const CACHE_NAME = 'apk-studio-pwa-v8';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './app-icon.svg', './src/styles.css', './src/app.js', './src/ai-toolkit.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
