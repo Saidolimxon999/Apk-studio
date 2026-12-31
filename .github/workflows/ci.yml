@@ -14,7 +14,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Backend security tests
+      - name: Frontend tests
         run: npm test
       - name: Production frontend build
         run: npm run build
