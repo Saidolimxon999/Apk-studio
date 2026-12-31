@@ -14,6 +14,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Dependency audit details
+        run: npm audit --json || true
       - name: Frontend tests
         run: npm test
       - name: Production frontend build
