@@ -14,55 +14,45 @@
  '<section class="studio-v2-page" data-page-view="emulator"><div class="studio-v2-page-title"><span class="eyebrow">PREVIEW · TEST · EXPORT</span><h1>Emulyator</h1><p>Yaratilgan loyihani ishga tushiring, tekshiring va yuklab oling.</p></div><div id="studioV2EditorMount"></div><div id="studioV2SimulatorMount"></div><div class="studio-v2-note">Bu sahifadagi preview brauzer simulyatori; haqiqiy Android/Windows emulyatori alohida build muhiti talab qiladi.</div></section>'+
  '<section class="studio-v2-page" data-page-view="profile"><div class="studio-v2-page-title"><span class="eyebrow">PROFIL</span><h1>Sozlamalar va tarix</h1></div><div class="studio-v2-profile-grid"><article id="studioV2ProfileCard" class="studio-v2-profile-card glass"><span class="studio-v2-profile-icon">DS</span><h2>DevStudio AI</h2><p>Shaxsiy ish maydoni</p><button class="secondary" id="studioV2OpenSettings">AI sozlamalari</button><button class="secondary" id="studioV2OpenKeys">API provayderlar</button></article><article class="studio-v2-profile-card glass"><div class="studio-v2-section-head"><div><span class="eyebrow">TARIX</span><h2>Topshiriqlar</h2></div><button class="secondary" id="studioV2ClearHistory">Tozalash</button></div><div id="studioV2History" class="studio-v2-history"><p class="muted">Hozircha tarix yo‘q.</p></div></article></div><div id="studioV2KeysMount"></div></section>';
  main.prepend(shell);
- // White particles slowly converge into the final-size heading; no miniature text phase.
+ // Particle title: gather slowly, hold for two seconds, then disperse.
  const particleHeading=shell.querySelector('.studio-v2-chat-heading h1');
  if(particleHeading&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const host=particleHeading.parentElement;
-  const canvas=document.createElement('canvas');
-  canvas.className='studio-v2-title-particles';canvas.setAttribute('aria-hidden','true');
-  host.append(canvas);
+  const host=particleHeading.parentElement,canvas=document.createElement('canvas');
+  canvas.className='studio-v2-title-particles';canvas.setAttribute('aria-hidden','true');host.append(canvas);
   particleHeading.classList.add('particles-title-pending');
   const ctx=canvas.getContext('2d'),sample=document.createElement('canvas'),sctx=sample.getContext('2d');
-  let particles=[],raf=0,resizeTimer=0;
+  let particles=[],raf=0,resizeTimer=0,started=performance.now(),finished=false;
   const build=()=>{
-   const box=host.getBoundingClientRect(),w=Math.max(280,Math.round(box.width)),h=Math.max(150,Math.round(box.height));
-   const dpr=Math.min(window.devicePixelRatio||1,2);
-   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-   canvas.style.width=w+'px';canvas.style.height=h+'px';
+   const box=host.getBoundingClientRect(),w=Math.max(280,Math.round(box.width)),h=Math.max(100,Math.round(box.height)),dpr=Math.min(window.devicePixelRatio||1,2);
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';
    sample.width=w;sample.height=h;sctx.clearRect(0,0,w,h);
-   const style=getComputedStyle(particleHeading);
-   sctx.font=style.font;sctx.textAlign='center';sctx.textBaseline='middle';sctx.fillStyle='#fff';
-   sctx.fillText(particleHeading.textContent,w/2,h/2,w-24);
+   const style=getComputedStyle(particleHeading);sctx.font=style.font;sctx.textAlign='center';sctx.textBaseline='middle';sctx.fillStyle='#fff';sctx.fillText(particleHeading.textContent,w/2,h/2,w-24);
    const data=sctx.getImageData(0,0,w,h).data,targets=[];
    for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(data[(y*w+x)*4+3]>110)targets.push({x,y});
-   particles=targets.map(p=>({x:Math.random()*w,y:Math.random()*h,sx:Math.random()*w,sy:Math.random()*h,tx:p.x,ty:p.y,delay:Math.random()*.55,size:.65+Math.random()*.55,phase:Math.random()*Math.PI*2}));
-   ctx.setTransform(dpr,0,0,dpr,0,0);
+   particles=targets.map(p=>({sx:Math.random()*w,sy:Math.random()*h,tx:p.x,ty:p.y,delay:Math.random()*.28,size:.7+Math.random()*.55,phase:Math.random()*6.28}));
+   ctx.setTransform(dpr,0,0,dpr,0,0);started=performance.now();finished=false;
   };
   build();
-  const start=performance.now(),duration=4.8;
+  const gather=2.2,hold=2,disperse=1.05;
   const draw=now=>{
-   const elapsed=(now-start)/1000,w=canvas.width/(Math.min(window.devicePixelRatio||1,2)),h=canvas.height/(Math.min(window.devicePixelRatio||1,2));
+   if(finished||!canvas.isConnected)return;
+   const elapsed=(now-started)/1000,w=canvas.width/Math.min(window.devicePixelRatio||1,2),h=canvas.height/Math.min(window.devicePixelRatio||1,2);
+   const fade=elapsed<gather+hold?1:Math.max(0,1-(elapsed-gather-hold)/disperse);
    ctx.clearRect(0,0,w,h);
    for(const p of particles){
-    const t=Math.max(0,Math.min(1,(elapsed-p.delay)/duration));
-    const ease=t*t*(3-2*t);
-    const drift=Math.sin(elapsed*1.35+p.phase)*(1-t)*3.5;
-    const x=p.sx+(p.tx-p.sx)*ease+drift,y=p.sy+(p.ty-p.sy)*ease+Math.cos(elapsed+p.phase)*(1-t)*3.5;
-    const alpha=.18+.82*Math.min(1,t*1.2);
-    ctx.globalAlpha=alpha;ctx.fillStyle='#fff';ctx.shadowColor='#f4f7fb';ctx.shadowBlur=4;
+    const t=Math.max(0,Math.min(1,(elapsed-p.delay)/gather)),ease=t*t*(3-2*t);
+    const drift=elapsed<gather?Math.sin(elapsed*1.5+p.phase)*(1-t)*2:0;
+    const spread=elapsed>gather+hold?(elapsed-gather-hold)*22:0,angle=p.phase+elapsed*.45;
+    const x=p.sx+(p.tx-p.sx)*ease+drift+Math.cos(angle)*spread,y=p.sy+(p.ty-p.sy)*ease+Math.cos(elapsed+p.phase)*(1-t)*2+Math.sin(angle)*spread;
+    ctx.globalAlpha=fade*(.35+.65*t);ctx.fillStyle='#f5f7fa';ctx.shadowColor='#f5f7fa';ctx.shadowBlur=3;
     ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill();
    }
    ctx.globalAlpha=1;ctx.shadowBlur=0;
-   if(elapsed<duration+.7)raf=requestAnimationFrame(draw);
-   else{
-    particleHeading.classList.remove('particles-title-pending');
-    particleHeading.classList.add('particles-title-revealed');
-    canvas.classList.add('is-fading');
-    setTimeout(()=>canvas.remove(),1500);
-   }
+   if(elapsed<gather+hold+disperse)raf=requestAnimationFrame(draw);
+   else{finished=true;particleHeading.classList.remove('particles-title-pending','particles-title-revealed');particleHeading.remove();canvas.remove();}
   };
   raf=requestAnimationFrame(draw);
-  window.addEventListener('resize',()=>{cancelAnimationFrame(raf);clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!canvas.isConnected)return;build();raf=requestAnimationFrame(draw)},180)},{passive:true});
+  window.addEventListener('resize',()=>{cancelAnimationFrame(raf);clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!canvas.isConnected||finished)return;build();raf=requestAnimationFrame(draw)},180)},{passive:true});
  }
  // Keep the existing three-line drawer control visible in the simplified header.
  let menuToggle=$('#menuToggle');
