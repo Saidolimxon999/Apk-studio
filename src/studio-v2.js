@@ -19,6 +19,8 @@
  '<section class="studio-v2-page" data-page-view="emulator"><div class="studio-v2-page-title"><span class="eyebrow">PREVIEW · TEST · EXPORT</span><h1>Emulyator</h1><p>Yaratilgan loyihani ishga tushiring, tekshiring va yuklab oling.</p></div><div id="studioV2EditorMount"></div><div id="studioV2SimulatorMount"></div><div class="studio-v2-note">Bu sahifadagi preview brauzer simulyatori; haqiqiy Android/Windows emulyatori alohida build muhiti talab qiladi.</div></section>'+
  '<section class="studio-v2-page" data-page-view="profile"><div class="studio-v2-page-title"><span class="eyebrow">PROFIL</span><h1>Sozlamalar va tarix</h1></div><div class="studio-v2-profile-grid"><article id="studioV2ProfileCard" class="studio-v2-profile-card glass"><span class="studio-v2-profile-icon">DS</span><h2>DevStudio AI</h2><p>Shaxsiy ish maydoni</p><button class="secondary" id="studioV2OpenSettings">AI sozlamalari</button><button class="secondary" id="studioV2OpenKeys">API provayderlar</button></article><article class="studio-v2-profile-card glass"><div class="studio-v2-section-head"><div><span class="eyebrow">TARIX</span><h2>Topshiriqlar</h2></div><button class="secondary" id="studioV2ClearHistory">Tozalash</button></div><div id="studioV2History" class="studio-v2-history"><p class="muted">Hozircha tarix yo‘q.</p></div></article></div><div id="studioV2KeysMount"></div></section>';
  main.prepend(shell);
+ // Keep the existing three-line drawer control visible in the simplified header.
+ const menuToggle=$('#menuToggle');if(menuToggle) shell.querySelector('.studio-v2-header')?.prepend(menuToggle);
  function move(selector,target){const el=$(selector);if(!el||!target)return;target.appendChild(el);el.hidden=false;el.classList.remove('view-section');el.removeAttribute('data-view');}
  const installButton=$('#installAppBtn');
  $('.welcome')?.remove();
@@ -31,6 +33,8 @@
  $('.game-studio')?.remove();
  $('.stats')?.remove();
  move('.api-keys-panel',$('#studioV2KeysMount'));
+ // Show the working Gemini API key + model form directly inside Profile.
+ move('.profile-api-panel',$('#studioV2ProfileCard'));
  $('.repo-health-panel')?.remove();
  $('.health-panel')?.remove();
  $('.sidebar')?.setAttribute('hidden','');$('.topbar')?.setAttribute('hidden','');
