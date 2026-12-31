@@ -6,6 +6,8 @@
 4. Add the secret values marked as required in Render's environment screen:
    - `DEVSTUDIO_ACCESS_CODE`: generate a long random value and keep it private.
    - At least one provider key: Gemini, Groq or OpenRouter. Provider keys are optional until that provider is selected.
+   - Optional OpenAI-compatible gateway: set `GATEWAY_BASE_URL`, `GATEWAY_API_KEY`, and `GATEWAY_MODEL` (for example FreeLLMAPI `http://HOST:3001/v1`, Magpie `http://HOST:3425/v1`, or a public HTTPS gateway). Set `AI_PROVIDER_ORDER=gateway,gemini,groq,openrouter` to try it first.
+   - The gateway URL must be reachable **from the Render backend**, not just from your phone/PC. `localhost`/`127.0.0.1` only points to the backend's own machine. FreeLLMAPI/Magpie running locally needs a secure public tunnel or a backend running on the same computer; do not expose it openly without authentication.
 5. Deploy and wait until the service is healthy. Copy the HTTPS service URL.
 6. Open the public DevStudio AI site → AI settings. Enter `https://YOUR-SERVICE.onrender.com/api/chat` and the same access code. Save and use **Ulanishni tekshirish**.
 7. The health endpoint is `https://YOUR-SERVICE.onrender.com/health`. It reports provider names and whether a key is configured, never the key itself.
