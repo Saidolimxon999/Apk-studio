@@ -1,12 +1,45 @@
 const $=s=>document.querySelector(s);
+window.__devstudioAppNavigation=true;
 
-// Navigation is initialized first so unrelated page-script errors cannot disable it.
+// Animated page navigation: a black interstitial where particles gather into icons.
+let currentView=document.querySelector('.view-section[data-view]:not([hidden])')?.dataset.view||'home';
+let navTransitionBusy=false;
+function playNavTransition(done){
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){done();return}
+ const layer=document.createElement('div');
+ layer.className='nav-particle-transition';
+ layer.innerHTML='<canvas aria-hidden="true"></canvas><div class="nav-transition-title">Bugun nima qilamiz?</div>';
+ document.body.appendChild(layer);
+ const canvas=layer.querySelector('canvas'),ctx=canvas.getContext('2d');
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=window.innerWidth,h=window.innerHeight;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const mask=document.createElement('canvas');mask.width=360;mask.height=110;
+ const m=mask.getContext('2d');m.fillStyle='#fff';m.textAlign='center';m.textBaseline='middle';m.font='42px Manrope,Arial,sans-serif';
+ ['⌂','⌘','✦','▣','◉'].forEach((glyph,n)=>m.fillText(glyph,36+n*72,55));
+ const pixels=m.getImageData(0,0,mask.width,mask.height).data,targets=[];
+ for(let y=8;y<102;y+=3)for(let x=5;x<355;x+=3){if(pixels[(y*mask.width+x)*4+3]>100)targets.push({x:w/2+(x-180)*Math.min(1,w/430),y:h/2-30+(y-55)*Math.min(1,w/430)})}
+ const particles=targets.filter((_,n)=>n%2===0).map((target,n)=>({x:w/2+(Math.random()-.5)*34,y:h/2+(Math.random()-.5)*34,target,delay:Math.random()*.16,size:.8+Math.random()*1.4}));
+ const start=performance.now(),duration=690;
+ layer.querySelector('.nav-transition-title').classList.add('visible');
+ function draw(now){
+  const raw=Math.min(1,(now-start)/duration);ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='rgba(2,3,5,.97)';ctx.fillRect(0,0,w,h);
+  for(const p of particles){const t=Math.max(0,Math.min(1,(raw-p.delay)/(1-p.delay)));const ease=1-Math.pow(1-t,3);const x=p.x+(p.target.x-p.x)*ease,y=p.y+(p.target.y-p.y)*ease;ctx.globalAlpha=Math.min(1,t*2.2)*(1-raw*.08);ctx.fillStyle='#f3f7ff';ctx.shadowColor='#dcecff';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill()}
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  if(raw<1)requestAnimationFrame(draw);
+  else{done();layer.classList.add('leaving');setTimeout(()=>layer.remove(),260)}
+ }
+ requestAnimationFrame(draw);
+}
 function switchView(view){
- const sections=document.querySelectorAll('.view-section');
- if(![...sections].some(section=>section.dataset.view===view)) return;
- sections.forEach(section=>{section.hidden=section.dataset.view!==view});
- document.querySelectorAll('.bottom-nav-item,.app-menu-item[data-view-target]').forEach(button=>button.classList.toggle('active',button.dataset.viewTarget===view));
- window.scrollTo({top:0,behavior:'smooth'});
+ const sections=[...document.querySelectorAll('.view-section[data-view]')];
+ if(!sections.some(section=>section.dataset.view===view)||view===currentView||navTransitionBusy)return;
+ navTransitionBusy=true;
+ playNavTransition(()=>{
+  sections.forEach(section=>{section.hidden=section.dataset.view!==view;if(!section.hidden){section.classList.remove('nav-view-enter');void section.offsetWidth;section.classList.add('nav-view-enter')}});
+  document.querySelectorAll('.bottom-nav-item,.app-menu-item[data-view-target]').forEach(button=>{const active=button.dataset.viewTarget===view;button.classList.toggle('active',active);button.setAttribute('aria-current',active?'page':'false')});
+  currentView=view;window.scrollTo({top:0,behavior:'instant'});navTransitionBusy=false;
+ });
 }
 document.addEventListener('click',event=>{
  const button=event.target.closest('.bottom-nav-item[data-view-target],.app-menu-item[data-view-target]');
@@ -56,7 +89,7 @@ $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const 
 const modal=$('#settingsModal'),urlInput=$('#backendUrl'),feedback=$('#settingsFeedback');
 const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');
 function openAppDrawer(){if(!drawer)return;drawer.classList.add('open');if(drawerScrim)drawerScrim.hidden=false;$('#menuToggle')?.setAttribute('aria-expanded','true');drawer.setAttribute('aria-hidden','false')}
-function closeAppDrawer(){if(!drawer)return;drawer.classList.remove('open');drawerScrim.hidden=true;$('#menuToggle').setAttribute('aria-expanded','false');drawer.setAttribute('aria-hidden','true')}
+function closeAppDrawer(){if(!drawer)return;drawer.classList.remove('open');if(drawerScrim)drawerScrim.hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false');drawer.setAttribute('aria-hidden','true')}
 if($('#menuToggle'))$('#menuToggle').onclick=()=>drawer?.classList.contains('open')?closeAppDrawer():openAppDrawer();$('#drawerClose')?.addEventListener('click',closeAppDrawer);if(drawerScrim)drawerScrim.onclick=closeAppDrawer;$('#drawerNewProject').onclick=()=>{$('#newProject').click();closeAppDrawer()};$('#drawerImport').onclick=()=>{$('#importBtn').click();closeAppDrawer()};$('#drawerSettings').onclick=()=>{closeAppDrawer();openSettings()};
 function openSettings(){urlInput.value=localStorage.getItem('devstudio-backend-url')||'';$('#accessCode').value=sessionStorage.getItem('devstudio-access-code')||'';feedback.textContent='Gemini API kaliti brauzerda saqlansa, backend/Render shart emas.';modal.hidden=false}
 function closeSettings(){modal.hidden=true}
