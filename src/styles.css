@@ -1027,3 +1027,47 @@ html body #appDrawer .app-menu-item{color:#aeb4ba!important}
 html body #appDrawer .app-menu-item span{color:#d0d3d6!important}
 html body #studioV2 .studio-v2-header #menuToggle span{background:#aeb4ba!important}
 html body #studioV2 .ai-panel .ai-input button{color:#aeb4ba!important}
+
+
+/* GLOBAL GRAPHITE ICON FIX: covers legacy workspace, mobile navigation and V2. */
+html body .nav-icon,
+html body .bottom-nav-item,
+html body .bottom-nav-item *,
+html body .stat-icon,
+html body .stat-icon *,
+html body .studio-v2-orb,
+html body .studio-v2-profile-icon,
+html body .sidebar-quick-actions .quick-action .nav-icon,
+html body .sidebar-quick-actions .quick-action:hover .nav-icon,
+html body .app-menu-item>span:first-child,
+html body .drawer-studio-nav .app-menu-item>span:first-child {
+  color:#aeb4ba!important;
+  text-shadow:none!important;
+  filter:grayscale(1)!important;
+}
+html body .nav-item.active .nav-icon,
+html body .nav-item:hover .nav-icon,
+html body .bottom-nav-item.active,
+html body .bottom-nav-item.active *,
+html body .file-tab.selected,
+html body .settings-link,
+html body .preview-toolbar button,
+html body .icon-btn,
+html body .close-modal,
+html body .voice-btn,
+html body .voice-btn svg,
+html body .voice-btn svg *,
+html body #aiSend,
+html body #aiSend svg,
+html body #aiSend svg * {
+  color:#aeb4ba!important;
+  stroke:#aeb4ba!important;
+  filter:grayscale(1)!important;
+}
+html body button svg,
+html body button svg *,
+html body [role="button"] svg,
+html body [role="button"] svg * {
+  stroke:#aeb4ba!important;
+}
+html body .nav-item.active .nav-icon{color:#aeb4ba!important}
