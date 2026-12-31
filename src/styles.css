@@ -1738,3 +1738,9 @@ html body #studioV2 .studio-v2-header .menu-toggle{
  position:relative!important;z-index:30!important;margin:0!important;
 }
 html body #studioV2 .studio-v2-chat-heading{display:none!important;}
+
+/* API verification feedback must remain visible on every device. */
+#profileApiStatus{display:block!important;grid-column:1/-1;min-height:44px;padding:14px 16px;margin:14px 0 4px;border-radius:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.55;font-size:13px;background:#17191f;border:1px solid #555b66;color:#e2e5eb}
+#profileApiStatus[data-state="success"]{border-color:#278b5b;background:#10251b;color:#9cf0bd}
+#profileApiStatus[data-state="error"]{border-color:#a34b4b;background:#2a1719;color:#ffb4b4}
+#profileApiStatus[data-state="pending"]{border-color:#777;background:#202127;color:#f0f0f0}
