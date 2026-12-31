@@ -34,7 +34,7 @@
    sctx.fillText(particleHeading.textContent,w/2,h/2+1,w-8);
    const data=sctx.getImageData(0,0,w,h).data,targets=[];
    for(let y=0;y<h;y+=3)for(let x=0;x<w;x+=3)if(data[(y*w+x)*4+3]>100)targets.push({x,y});
-   particles=targets.map(p=>{const sx=Math.random()*w*2,sy=Math.random()*h*2;return{x:sx,y:sy,sx,sy,tx:p.x+w/2,ty:p.y+h/2,delay:Math.random()*.55,size:.28+Math.random()*.48}});
+   particles=targets.map(p=>{const sx=Math.random()*w*2,sy=Math.random()*h*2;return{x:sx,y:sy,sx,sy,tx:p.x+w/2,ty:p.y+h/2,delay:Math.random()*.9,size:.34+Math.random()*.42}});
    ctx.setTransform(dpr,0,0,dpr,0,0);
   };
   build();
@@ -43,16 +43,16 @@
    const elapsed=(now-start)/1000;ctx.clearRect(0,0,canvas.width,canvas.height);
    let formed=0;
    for(const p of particles){
-    const t=Math.max(0,Math.min(1,(elapsed-p.delay)/2.05));
-    const ease=1-Math.pow(1-t,3);p.x=p.sx+(p.tx-p.sx)*ease;p.y=p.sy+(p.ty-p.sy)*ease;
+    const t=Math.max(0,Math.min(1,(elapsed-p.delay)/4.6));
+    const ease=t*t*(3-2*t);p.x=p.sx+(p.tx-p.sx)*ease;p.y=p.sy+(p.ty-p.sy)*ease;
     if(t>.96)formed++;
-    const alpha=Math.min(1,t*1.8);ctx.globalAlpha=alpha;
+    const alpha=.22+Math.min(.78,t*.95);ctx.globalAlpha=alpha;
     ctx.fillStyle='#fff';ctx.shadowColor='#e8edf2';ctx.shadowBlur=5;
     ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
    }
    ctx.globalAlpha=1;ctx.shadowBlur=0;
-   if(elapsed<2.95)raf=requestAnimationFrame(draw);
-   else{particleHeading.classList.remove('particles-title-pending');canvas.classList.add('is-fading');setTimeout(()=>canvas.remove(),650)}
+   if(elapsed<5.65)raf=requestAnimationFrame(draw);
+   else{particleHeading.classList.remove('particles-title-pending');canvas.classList.add('is-fading');setTimeout(()=>canvas.remove(),1500)}
   };
   raf=requestAnimationFrame(draw);
  }
