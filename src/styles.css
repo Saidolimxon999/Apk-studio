@@ -300,3 +300,5 @@ button:active{transform:scale(.97)!important}
 .drawer-divider{height:1px;background:#ffffff18;margin:15px 2px}.drawer-foot{margin-top:20px;padding:13px 8px;border-top:1px solid #ffffff14;color:#8295b9;font-size:10px}.drawer-foot i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#72edb5;margin-right:8px;box-shadow:0 0 10px #72edb5}
 .uzcode-console{margin-top:12px;border:1px solid #6fe6ce3d;border-radius:12px;background:#061a1a;padding:12px}.uzcode-console-head{display:flex;justify-content:space-between;gap:8px;color:#8ff5d9;font:10px 'DM Mono';letter-spacing:1px}.uzcode-console-head span{color:#9bb9b1;letter-spacing:0}.uzcode-console pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;margin:10px 0 0;color:#c5f7e9;font:11px/1.7 'DM Mono',monospace}
 @media(max-width:680px){.topbar{gap:10px}.topbar>div:first-of-type{min-width:0}.topbar .eyebrow{font-size:7px}.top-actions{display:none!important}.app-drawer{padding-top:max(18px,env(safe-area-inset-top))}}
+
+.top-actions{display:none!important}
