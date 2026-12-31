@@ -863,3 +863,23 @@ body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend{
  body #studioV2 .studio-v2-content .ai-panel .ai-messages{min-height:130px!important}
  body #studioV2 .studio-v2-content .ai-panel .ai-input{margin-bottom:14px!important;transform:translateY(-14px)!important}
 }
+
+
+/* Remove only the empty decorative icon in the top header; keep hamburger. */
+body #studioV2 .studio-v2-header > :not(#menuToggle):empty,
+body #studioV2 .studio-v2-header > .header-icon:empty,
+body #studioV2 .studio-v2-header > .icon-button:empty{
+  display:none!important;visibility:hidden!important;width:0!important;height:0!important;margin:0!important;padding:0!important;
+}
+/* Lift the bottom composer controls a little further from the screen edge. */
+body #studioV2 .studio-v2-content .ai-panel .ai-input{
+  transform:translateY(-22px)!important;
+  margin-bottom:18px!important;
+}
+body #studioV2 .studio-v2-content .ai-panel .ai-input .voice-btn,
+body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend{
+  transform:translateY(-2px)!important;
+}
+@media(max-width:760px){
+ body #studioV2 .studio-v2-content .ai-panel .ai-input{transform:translateY(-24px)!important;margin-bottom:18px!important}
+}
