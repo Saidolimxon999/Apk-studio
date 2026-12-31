@@ -1,13 +1,13 @@
 // Optional OpenAI-compatible gateway adapter (FreeLLMAPI, Magpie, vLLM, etc.).
 // Gateway URL and token are server environment secrets/config, never frontend storage.
 const name='gateway';
-const base=()=>String(process.env.GATEWAY_BASE_URL||'').trim().replace(/\\/+$/,'');
+const base=()=>String(process.env.GATEWAY_BASE_URL||'').trim().replace(/\/+$/,'');
 const key=()=>String(process.env.GATEWAY_API_KEY||'').trim();
 const model=()=>String(process.env.GATEWAY_MODEL||'auto').trim()||'auto';
 module.exports={
  name,
  configured:()=>!!(base()&&key()),
- async generate(prompt,options={}){
+  const endpoint=base().replace(/\/v1$/i,'')+'/v1/chat/completions';
   if(!base()||!key())throw Error('OpenAI-compatible Gateway sozlanmagan: GATEWAY_BASE_URL va GATEWAY_API_KEY kerak');
   const icon=options.format==='svg';
   const endpoint=base().replace(/\\/v1$/i,'')+'/v1/chat/completions';
