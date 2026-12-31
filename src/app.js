@@ -359,7 +359,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
   if(busy){status.dataset.state='pending';status.textContent='API tekshiruvi davom etmoqda… Natijani kuting.';return false}
   busy=true;if(saveButton)saveButton.disabled=true;
   if(verifyButton)verifyButton.disabled=true;
-  count.textContent='Tekshirilmoqda…';status.dataset.state='pending';status.textContent='⏳ Google Gemini serveridan javob kutilmoqda (60 soniyagacha)…';
+  count.textContent='Tekshirilmoqda…';status.dataset.state='pending';status.textContent='⏳ Google Gemini API va model alohida tekshirilmoqda (jami 60 soniyagacha)…';
   let stage='Google Gemini API manzili';
   try{
    const listController=new AbortController(),listTimeout=setTimeout(()=>listController.abort(),15000);
@@ -370,7 +370,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
    }finally{clearTimeout(listTimeout)}
    if(!listRes.ok)throw Error(listData.error?.message||('API kalitini tekshirishda HTTP '+listRes.status));
    const available=(listData.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent'));
-   const modelInfo=available.find(x=>(x.name||'').replace(/^models\\//,'')===model);
+   const modelInfo=available.find(x=>(x.name||'').replace(/^models\//,'')===model);
    if(!modelInfo)throw Error('Tanlangan model ushbu API kaliti uchun mavjud emas yoki generateContent ni qo‘llamaydi. Model ro‘yxatini yangilang va mavjud modelni tanlang.');
    stage='Gemini modelidan javob olish';
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
@@ -392,7 +392,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
    const i=entries.findIndex(x=>x.type==='gemini'&&x.key===key);
    if(i>=0)entries[i]={...entries[i],model,lastStatus:'error',lastError:String(message).slice(0,220),lastChecked:new Date().toLocaleString('uz-UZ')};
    verifiedSignature='';persist();count.textContent='API xatosi';status.dataset.state='error';status.textContent='✕ API kaliti ishlamayapti yoki ulanishda xato: '+message;return false;
-  }finally{clearTimeout(timeout);busy=false;if(saveButton)saveButton.disabled=false;if(verifyButton)verifyButton.disabled=false}
+  }finally{busy=false;if(saveButton)saveButton.disabled=false;if(verifyButton)verifyButton.disabled=false}
  }
  async function pasteFromClipboard(){
   try{
