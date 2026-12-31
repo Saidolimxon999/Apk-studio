@@ -409,25 +409,36 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
  if(active){keyInput.value=active.key||'';modelInput.value=active.model||'gemini-2.5-flash';count.textContent='API saqlangan';status.textContent='Saqlangan model: '+modelInput.options[modelInput.selectedIndex]?.text+' · Kalit yashirilgan'}
  function saveEntries(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries));window.updateGeminiCount?.();if(typeof updateBackendStatus==='function')updateBackendStatus()}
  async function verifyKey({save=true}={}){
-  const key=keyInput.value.trim(),model=modelInput.value,signature=model+'|'+key;
-  if(!key||!model)return false;
-  if(verifiedSignature===signature&&entries[0]?.lastStatus==='ok')return true;
-  if(!/^AIza[\w-]{20,}$/.test(key)){status.textContent='Kalit kiritildi. To‘liq Gemini API Key kiriting — tekshiruv kutmoqda.';return false}
-  count.textContent='Tekshirilmoqda…';status.textContent='Gemini API kaliti avtomatik tekshirilmoqda…';
+  const key=keyInput.value.trim().replace(/^["']|["']$/g,''),model=modelInput.value,signature=model+'|'+key;
+  if(!key||!model){status.textContent='API Key va modelni kiriting.';return false}
+  if(verifiedSignature===signature&&entries[0]?.lastStatus==='ok'){status.textContent='✓ Bu API kaliti oldin tekshirilgan.';return true}
+  if(!/^AIza[\\w-]{20,}$/.test(key)){
+   count.textContent='Tekshiruv kutilmoqda';status.textContent='Kalit formati noto‘g‘ri yoki to‘liq emas. Google AI Studio’dan to‘liq API Key nusxalang.';
+   return false;
+  }
+  count.textContent='Tekshirilmoqda…';status.textContent='Google Gemini serveriga so‘rov yuborildi. Tekshiruv davom etmoqda…';
   if(saveButton)saveButton.disabled=true;
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
   try{
-   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Javob: OK'}]}],generationConfig:{maxOutputTokens:8,temperature:0}}),cache:'no-store'});
-   const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error?.message||'HTTP '+res.status);
+   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({contents:[{parts:[{text:'Reply with OK'}]}],generationConfig:{maxOutputTokens:8,temperature:0}}),
+    cache:'no-store',signal:controller.signal
+   });
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok)throw Error(data.error?.message||('HTTP '+res.status));
    entries=[{name:'My API',type:'gemini',endpoint:'',model,key,lastStatus:'ok',lastError:'',lastChecked:new Date().toLocaleString('uz-UZ')}];
-   verifiedSignature=signature;localStorage.setItem('devstudio-active-gemini','0');if(save)saveEntries();
+   verifiedSignature=signature;localStorage.setItem('devstudio-active-gemini','0');
+   if(save)saveEntries();
    count.textContent='API tayyor';status.textContent='✓ API kaliti tekshirildi va saqlandi. '+model+' ishlayapti.';
    return true;
   }catch(err){
-   entries=[{name:'My API',type:'gemini',endpoint:'',model,key,lastStatus:'error',lastError:String(err.message||err).slice(0,220),lastChecked:new Date().toLocaleString('uz-UZ')}];
+   const message=err.name==='AbortError'?'Tekshiruv vaqti tugadi. Internetni tekshirib qayta urinib ko‘ring.':(err.message||String(err));
+   entries=[{name:'My API',type:'gemini',endpoint:'',model,key,lastStatus:'error',lastError:String(message).slice(0,220),lastChecked:new Date().toLocaleString('uz-UZ')}];
    verifiedSignature='';if(save)saveEntries();
-   count.textContent='API xatosi';status.textContent='Kalit kiritildi, lekin tekshiruvdan o‘tmadi: '+entries[0].lastError;
+   count.textContent='API xatosi';status.textContent='✕ Gemini tekshiruvi muvaffaqiyatsiz: '+message;
    return false;
-  }finally{if(saveButton)saveButton.disabled=false}
+  }finally{clearTimeout(timeout);if(saveButton)saveButton.disabled=false}
  }
  async function pasteFromClipboard(){
   try{
