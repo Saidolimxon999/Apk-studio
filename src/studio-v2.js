@@ -49,7 +49,7 @@
    }
    ctx.globalAlpha=1;ctx.shadowBlur=0;
    if(elapsed<gather+hold+disperse)raf=requestAnimationFrame(draw);
-   else{finished=true;particleHeading.classList.remove('particles-title-pending','particles-title-revealed');particleHeading.remove();canvas.remove();}
+   else{finished=true;particleHeading.classList.remove('particles-title-pending','particles-title-revealed');canvas.remove();}
   };
   raf=requestAnimationFrame(draw);
   window.addEventListener('resize',()=>{cancelAnimationFrame(raf);clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!canvas.isConnected||finished)return;build();raf=requestAnimationFrame(draw)},180)},{passive:true});
