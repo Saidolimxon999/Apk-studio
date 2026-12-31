@@ -1,0 +1,39 @@
+name: Copy full upstream projects into Apk-studio
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Apk-studio
+        uses: actions/checkout@v4
+      - name: Clone complete upstream sources
+        run: |
+          set -e
+          mkdir -p vendor
+          rm -rf vendor/FreeLLMAPI vendor/Magpie
+          git clone --depth 1 https://github.com/tashfeenahmed/freellmapi.git /tmp/freellmapi
+          git clone --depth 1 https://github.com/yetone/magpie.git /tmp/magpie
+          mkdir -p vendor/FreeLLMAPI vendor/Magpie
+          rsync -a --exclude='.git' /tmp/freellmapi/ vendor/FreeLLMAPI/
+          rsync -a --exclude='.git' /tmp/magpie/ vendor/Magpie/
+          cat > vendor/UPSTREAM-SOURCES.md <<'EOF'
+          # Mirrored full upstream source trees
+          - FreeLLMAPI: https://github.com/tashfeenahmed/freellmapi (MIT)
+          - Magpie: https://github.com/yetone/magpie (check upstream license before redistribution)
+          These are complete source snapshots in subfolders; they are not automatically
+          wired into the static GitHub Pages frontend. FreeLLMAPI requires a running backend
+          and provider credentials. Magpie is a separate desktop/agent project.
+          EOF
+      - name: Commit and push source copies
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/FreeLLMAPI vendor/Magpie vendor/UPSTREAM-SOURCES.md
+          git commit -m "Mirror full FreeLLMAPI and Magpie source projects" || echo "No changes to commit"
+          git push
