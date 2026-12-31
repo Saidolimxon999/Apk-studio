@@ -110,7 +110,7 @@
 
       <section class="panel glass simulator-panel view-section" data-view="lab"><div class="panel-head"><div><span class="eyebrow">DEVICE LAB</span><h3>Telefon va kompyuter simulyatori</h3></div><div class="sim-controls"><button class="secondary selected" data-simulator="desktop">▣ Kompyuter</button><button class="secondary" data-simulator="phone">▯ Telefon</button></div></div><div class="sim-stage"><div class="sim-caption" id="simulatorLabel">Kompyuter simulyatori · Desktop</div><p>Preview oynasini telefon yoki kompyuter o‘lchamida tekshiring. Bu UI/responsive simulyator; haqiqiy Android yoki Windows emulyatori emas.</p><iframe id="simulatorPreview" title="Telefon va kompyuter simulyatori" sandbox="allow-scripts"></iframe></div></section>
       <section class="panel glass profile-api-panel view-section" data-view="profile">
-        <div class="panel-head"><div><span class="eyebrow">PROFILE / API VAULT</span><h3>Profil — API boshqaruvi</h3></div><span class="soon" id="profileApiCount">0 / 50 API</span></div>
+        <div class="panel-head"><div><span class="eyebrow">PROFILE / API VAULT</span><h3>Profil — API boshqaruvi</h3></div><span class="soon" id="profileApiCount">0 API</span></div>
         <p class="muted">Gemini API kalitini qo‘shing — AI backend/Render talab qilinmaydi. Kalit ushbu qurilmada saqlanadi.</p>
         <form id="profileApiForm" class="profile-api-form">
           <label>API nomi<input id="profileApiName" required maxlength="50" placeholder="Masalan: Gemini asosiy"></label>
@@ -120,9 +120,10 @@
           <label>API kaliti<input id="profileApiKey" type="password" required autocomplete="off" placeholder="API key"></label>
           <button class="primary" type="submit" id="profileApiAdd">＋ API qo‘shish</button>
         </form>
+        <button class="secondary" id="profileApiReveal" type="button" hidden>＋ Yangi API qo‘shish / kalitni almashtirish</button>
         <div class="profile-api-toolbar"><span>Qo‘shilgan API profillari</span><button class="secondary" id="profileApiClear" type="button">Hammasini o‘chirish</button></div>
         <div class="profile-api-list" id="profileApiList"><div class="key-empty">Hali API qo‘shilmagan.</div></div>
-        <p class="game-note">Xavfsizlik: kalitlar faqat sahifa ochiq turgan sessiyada saqlanadi va refresh yoki sahifani yopishda o‘chadi. Bu profil ro‘yxati hozircha AI backend provayderlariga avtomatik ulanmaydi. Maxfiy API kalitlarini ommaviy yoki ishonchsiz qurilmada kiritmang.</p>
+        <p class="game-note">Kalit kiritilgach forma yashiriladi. Kalitlar faqat shu brauzer qurilmasida saqlanadi; boshqa tashrif buyuruvchilar o‘z qurilmalaridan ularni ko‘ra olmaydi. Shu qurilmaga kirish huquqi bor odam brauzer ma’lumotlaridan kalitni topishi mumkin.</p>
       </section>
       <section class="panel glass api-keys-panel view-section" data-view="keys">
         <div class="panel-head"><div><span class="eyebrow">SECURE PROVIDER MONITOR</span><h3>API Key boshqaruvi</h3></div><button class="secondary" id="refreshKeys" type="button">↻ Yangilash</button></div>
@@ -332,7 +333,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=gemini-direct"></script>
+  <script src="src/app.js?v=gemini-private"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js"></script>
   <script src="src/ai-toolkit.js"></script>
