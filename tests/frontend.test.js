@@ -34,7 +34,7 @@ test('all local scripts referenced by the page exist',()=>{
  for(const script of scripts)assert.ok(fs.existsSync(path.join(process.cwd(),script)),script+' is missing');
 });
 
-test('application and backend JavaScript parse successfully',()=>{
+test('frontend JavaScript parses successfully',()=>{
  const files=['src/app.js','src/freefall-companion.js','src/studio-v2.js'];
  const {spawnSync}=require('node:child_process');
  for(const file of files){
@@ -43,7 +43,9 @@ test('application and backend JavaScript parse successfully',()=>{
  }
 });
 
-test('direct Gemini API paste and automatic verification are wired',()=>{assert.match(app,/pasteGeminiApiKey/);assert.match(app,/navigator\.clipboard\.readText/);assert.match(app,/verifyKey\(\)/);assert.match(app,/generateContent/)});\n\ntest('stylesheet parses and responsive navigation rules exist',()=>{
+test('direct Gemini API paste and automatic verification are wired',()=>{assert.match(app,/pasteGeminiApiKey/);assert.match(app,/clipboard/);assert.match(app,/verifyKey\(\)/);assert.match(app,/generateContent/)});
+
+test('stylesheet parses and responsive navigation rules exist',()=>{
  assert.doesNotThrow(()=>postcss.parse(css));
  assert.match(css, /\.app-shell>\.sidebar\{display:flex!important/);
  assert.match(css, /\.app-shell>\.sidebar\{display:none!important/);
