@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles.css?v=self-repair-1">
+  <link rel="stylesheet" href="src/styles.css?v=api-manager-2">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -118,11 +118,11 @@
       <section class="panel glass simulator-panel view-section" data-view="lab"><div class="panel-head"><div><span class="eyebrow">DEVICE LAB</span><h3>Telefon va kompyuter simulyatori</h3></div><div class="sim-controls"><button class="secondary selected" data-simulator="desktop">▣ Kompyuter</button><button class="secondary" data-simulator="phone">▯ Telefon</button></div></div><div class="sim-stage"><div class="sim-caption" id="simulatorLabel">Kompyuter simulyatori · Desktop</div><p>Preview oynasini telefon yoki kompyuter o‘lchamida tekshiring. Bu UI/responsive simulyator; haqiqiy Android yoki Windows emulyatori emas.</p><iframe id="simulatorPreview" title="Telefon va kompyuter simulyatori" sandbox="allow-scripts"></iframe></div></section>
       <section class="panel glass profile-api-panel view-section" data-view="profile">
         <div class="panel-head"><div><span class="eyebrow">PROFILE / API VAULT</span><h3>Profil — API boshqaruvi</h3></div><span class="soon" id="profileApiCount">0 API</span></div>
-        <p class="muted">Gemini API kalitini qo‘shing — AI backend/Render talab qilinmaydi. Kalit ushbu qurilmada saqlanadi.</p>
+        <p class="muted">Gemini API kalitlarini ulang. AI vazifalarni o‘zi bajaradi va ishlaydigan kalitni tanlaydi. Kalitlar shu qurilmada saqlanadi.</p>
         <form id="profileApiForm" class="profile-api-form">
           <label>API nomi<input id="profileApiName" required maxlength="50" placeholder="Masalan: Gemini asosiy"></label>
-          <label>API turi<select id="profileApiType"><option value="gemini">Google Gemini (banksiz)</option><option value="openai-compatible">OpenAI-compatible (backend talab qiladi)</option><option value="custom">Boshqa / Custom</option></select></label>
-          <label>Endpoint URL<input id="profileApiEndpoint" type="url" placeholder="https://api.example.com/v1"></label>
+          <label>API turi<select id="profileApiType"><option value="gemini">Google Gemini</option></select></label>
+          
           <label>Model nomi<input id="profileApiModel" required maxlength="120" value="gemini-2.5-flash" placeholder="gemini-2.5-flash"></label>
           <label>API kaliti<input id="profileApiKey" type="password" required autocomplete="off" placeholder="API key"></label>
           <button class="primary" type="submit" id="profileApiAdd">＋ API qo‘shish</button>
@@ -140,8 +140,8 @@
         <div class="key-provider-grid" id="keyProviderGrid"><div class="key-empty">Backend bilan ulanib, holat olinmoqda…</div></div>
         <div class="key-section-title"><h4>Oxirgi AI faoliyati</h4><span>Server kuzatuvi</span></div>
         <div class="key-activity-list" id="keyActivityList"><div class="key-empty">Hozircha faoliyat qaydi yo‘q.</div></div>
-        <p class="game-note">API kalit qo‘shish yoki almashtirish Render → DEVSTUDIO_ACCESS_CODE → Environment orqali amalga oshiriladi. Har bir provayderda API_KEY va API_KEY_2 nomlari ishlatiladi. Bir provayder hisobidagi kalitlar umumiy kvotani oshirmasligi mumkin.</p>
-        <div class="repo-status" id="keysStatus">Backend holati tekshirilmagan.</div>
+        <p class="game-note">Har bir API kaliti alohida tekshiriladi. AI ishlaydigan kalitni avtomatik tanlaydi; xato yoki kvota tugasa keyingisiga o‘tadi. Kalitlar faqat ushbu brauzer qurilmasida saqlanadi.</p>
+        <div class="repo-status" id="keysStatus">Server provayderlari monitoringi ixtiyoriy. Profil ichidagi Gemini API lar bevosita tekshiriladi.</div>
       </section>
       <section class="panel glass repo-health-panel view-section" data-view="github">
         <div class="panel-head"><div><span class="eyebrow">GITHUB REPOSITORY GUARDIAN</span><h3>Auto-Diagnostika va Auto-Fix</h3></div><span class="soon">PRIVATE BACKEND</span></div>
@@ -161,7 +161,7 @@
       </section>
       <section class="panel glass agents-panel view-section" data-view="agents"><div class="panel-head"><div><span class="eyebrow">05 / MULTI-AGENT ORCHESTRATOR</span><h3>20 ta AI mutaxassis agent</h3></div><span class="soon">BIR ORKESTRATOR · 20 ROL</span></div><p class="muted">Agent rollari bitta AI so‘rovida muvofiqlashtiriladi, shuning uchun har bir topshiriqda 20 ta alohida API chaqiruvi ketmaydi.</p><div class="agent-grid" id="agentGrid"></div></section>
       <section class="bottom-grid view-section" data-view="ai">
-        <article class="panel glass ai-panel"><div class="panel-head"><div><span class="eyebrow">03 / AI DEVELOPER</span><h3>AI yordamchi <span class="sparkle">✦</span></h3></div><span class="soon" id="aiBadge">BACKEND KERAK</span></div>
+        <article class="panel glass ai-panel"><div class="panel-head"><div><span class="eyebrow">03 / AI DEVELOPER</span><h3>AI yordamchi <span class="sparkle">✦</span></h3></div><span class="soon" id="aiBadge">GEMINI API KERAK</span></div>
           <p class="muted">Gemini API kalitini qo‘shing va backend o‘rnatmasdan AI bilan ishlang.</p>
           <div class="ai-messages" id="aiMessages"><div class="ai-welcome"><span class="ai-avatar">✦</span><span>Salom! Backend ulangach, kodni tahlil qilish va takliflar berishga tayyorman.</span></div></div>
           <div class="ai-input"><input id="aiPrompt" placeholder="Yozing yoki mikrofon orqali gapiring..." autocomplete="off"><button id="voiceInput" class="voice-btn" type="button" aria-label="Ovoz bilan gapirish" title="Ovoz bilan gapirish"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button><button id="voiceOutput" class="voice-btn voice-output-on" type="button" aria-label="Ovozli javobni yoqish yoki o‘chirish" title="Ovozli javob yoqilgan"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg></button><button id="aiSend" aria-label="Yuborish" title="Yuborish"><svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5.5 16-3.2-6.8L4 12Z"/><path d="m11.3 13.2 4.4-4.4"/></svg></button></div><div class="ai-note" id="aiNote">Mikrofon va ovozli javob brauzer imkoniyatlariga bog‘liq. API kalitini bu sahifaga yozmang.</div><button class="secondary" id="apiSwitchRetry" type="button" hidden>↻ Boshqa API bilan qayta urinish</button>
@@ -341,7 +341,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=self-repair-1"></script>
+  <script src="src/app.js?v=api-manager-2"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js"></script>
 </body>
