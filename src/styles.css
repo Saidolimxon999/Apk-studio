@@ -1705,3 +1705,22 @@ html body #studioV2 .studio-v2-page[data-page-view="ai"]{padding-top:0!important
 html body #studioV2 .studio-v2-page[data-page-view="ai"] > .studio-v2-chat-heading{margin-top:0!important;padding-top:6px!important;}
 html body #studioV2 .studio-v2-content .ai-panel .ai-input{transform:translateY(20px)!important;margin-bottom:0!important;}
 html body #studioV2 .studio-v2-content .ai-panel{padding-bottom:0!important;}
+
+
+/* 2026-12-31: close the heading-to-chat gap and move composer visibly lower. */
+html body #studioV2 .studio-v2-page[data-page-view="ai"] > .studio-v2-chat-heading{
+  margin:0!important;padding:0 8px 2px!important;min-height:0!important;
+}
+html body #studioV2 .studio-v2-page[data-page-view="ai"] > .studio-v2-content{
+  margin-top:0!important;padding-top:0!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel{
+  margin-top:0!important;padding-top:0!important;overflow:visible!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+  position:relative!important;top:24px!important;transform:none!important;
+  margin-top:0!important;margin-bottom:0!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel{
+  padding-bottom:28px!important;
+}
