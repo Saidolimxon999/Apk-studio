@@ -126,8 +126,18 @@ function closeAppDrawer(){drawer?.classList.remove('open');if(drawerScrim)drawer
 function openSettings(){if(typeof window.showDevStudioPage==='function')window.showDevStudioPage('profile');else switchView('profile');document.getElementById('profileApiKey')?.focus()}
 function closeSettings(){}
 $('#openSettings')?.addEventListener('click',openSettings);$('#openApiKeys')?.addEventListener('click',()=>switchView('profile'));$('#keysShortcut')?.addEventListener('click',()=>switchView('profile'));$('#healthSettings')?.addEventListener('click',openSettings);$('#settingsShortcut')?.addEventListener('click',openSettings);
-function readApiProfiles(){for(const store of [localStorage,sessionStorage]){try{const v=JSON.parse(store.getItem('devstudio-api-profiles')||'[]');if(Array.isArray(v)&&v.length)return v}catch{}}return []}
-function writeApiProfiles(value){const raw=JSON.stringify(value);let saved=false;for(const store of [localStorage,sessionStorage]){try{store.setItem('devstudio-api-profiles',raw);if(store.getItem('devstudio-api-profiles')===raw)saved=true}catch{}}return saved}
+function dedupeGeminiProfiles(list){
+ const unique=new Map();
+ for(const item of Array.isArray(list)?list:[]){
+  if(!item||item.type!=='gemini'||typeof item.key!=='string')continue;
+  const key=item.key.trim().replace(/^["']|["']$/g,'');if(!key)continue;
+  const old=unique.get(key);
+  if(!old||(item.lastStatus==='ok'&&old.lastStatus!=='ok'))unique.set(key,{...old,...item,key});
+ }
+ return [...unique.values()];
+}
+function readApiProfiles(){for(const store of [localStorage,sessionStorage]){try{const v=JSON.parse(store.getItem('devstudio-api-profiles')||'[]');if(Array.isArray(v)&&v.length){const clean=dedupeGeminiProfiles(v);if(clean.length!==v.length)writeApiProfiles(clean);return clean}}catch{}}return []}
+function writeApiProfiles(value){const raw=JSON.stringify(dedupeGeminiProfiles(value));let saved=false;for(const store of [localStorage,sessionStorage]){try{store.setItem('devstudio-api-profiles',raw);if(store.getItem('devstudio-api-profiles')===raw)saved=true}catch{}}return saved}
 function updateBackendStatus(){let n=readApiProfiles().filter(x=>x.type==='gemini'&&x.key).length;const el=$('#backendHealth');if(el)el.textContent=n?'Gemini API · '+n+' ta':'Gemini API ulanmagan';$('#aiBadge').textContent=n?'GEMINI DIRECT · '+n+' API':'GEMINI API KERAK';$('#connectionLabel').textContent=n?'Gemini API · '+n+' ta':'Gemini API kalitini ulang'}
 
 function addMessage(text,role){const el=document.createElement('div');el.className='chat-message '+role;el.textContent=text;$('#aiMessages').appendChild(el);$('#aiMessages').scrollTop=0;return el}
@@ -150,22 +160,31 @@ async function sendAI(){
    const profile=order[n],originalIndex=profiles.indexOf(profile);
    try{
     const model=(profile.model||'gemini-3.5-flash').trim();
-    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
-     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
-     body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3}})
-    });
+    const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),90000);
+    let response;
+    try{
+     response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
+      body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3,maxOutputTokens:8192}}),
+      cache:'no-store',signal:controller.signal
+     });
+    }finally{clearTimeout(requestTimeout)}
     const data=await response.json();if(!response.ok)throw Error(data.error?.message||'HTTP '+response.status);
     const raw=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!raw)throw Error('Gemini bo‘sh javob qaytardi');
-    try{result=JSON.parse(raw)}catch{result=JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
-    used=profile;localStorage.setItem('devstudio-active-gemini',String(originalIndex));profile.lastStatus='ok';profile.lastChecked=Date.now();writeApiProfiles(readApiProfiles().map(x=>x.name===profile.name&&x.key===profile.key?profile:x));
+    try{result=JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
+    catch{result={reply:raw,changes:[]}}
+    if(!result||typeof result!=='object')result={reply:String(raw),changes:[]};
+    if(!Array.isArray(result.changes))result.changes=[];
+    if(!result.reply)result.reply=raw||'Gemini javobi bo‘sh qaytdi.';
+    used=profile;localStorage.setItem('devstudio-active-gemini',String(originalIndex));profile.lastStatus='ok';profile.lastError='';profile.lastChecked=Date.now();writeApiProfiles(readApiProfiles().map(x=>x.key===profile.key?{...x,...profile}:x));
     break;
-   }catch(e){lastError=e;profile.lastStatus='error';profile.lastError=e.message;profile.lastChecked=Date.now()}
+   }catch(e){lastError=e.name==='AbortError'?Error('Gemini javobi 90 soniyada kelmadi.'):e;profile.lastStatus='error';profile.lastError=lastError.message;profile.lastChecked=Date.now()}
   }
   const saved=readApiProfiles();
   writeApiProfiles(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x}));
   window.updateGeminiCount?.();
   if(!used){
-   addMessage('Ulangan API kalitlar ishlamadi: '+(lastError?.message||'Noma’lum xato'),'assistant');
+   addMessage('Gemini javob qaytara olmadi: '+(lastError?.message||'Noma’lum xato')+'. Profil → API kalitlarim bo‘limida model va kalit holatini tekshiring.','assistant');
    $('#aiNote').textContent='API ishlamadi. Boshqa kalitga o‘tib qayta urinib ko‘ring.';
    const switchBtn=$('#apiSwitchRetry');if(switchBtn)switchBtn.hidden=profiles.length<2;
    renderAgents([]);$('#aiSend').disabled=false;return;
@@ -309,8 +328,19 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
  const saveButton=document.getElementById('profileApiAdd'),verifyButton=document.getElementById('profileApiVerify'),pasteButton=document.getElementById('pasteGeminiApiKey');
  const STORAGE='devstudio-api-profiles',MAX_KEYS=20;
  let entries=[],saveTimer=0,verifyTimer=0,verifiedSignature='',busy=false;
- const read=()=>{for(const store of [localStorage,sessionStorage]){try{const raw=store.getItem(STORAGE);if(raw){const v=JSON.parse(raw);if(Array.isArray(v))return v}}catch{}}return []};
+ const cleanEntries=list=>{
+  const unique=new Map();
+  for(const item of Array.isArray(list)?list:[]){
+   if(!item||item.type!=='gemini'||typeof item.key!=='string')continue;
+   const key=item.key.trim().replace(/^["']|["']$/g,'');if(!key)continue;
+   const old=unique.get(key);
+   if(!old||(item.lastStatus==='ok'&&old.lastStatus!=='ok'))unique.set(key,{...old,...item,key});
+  }
+  return [...unique.values()];
+ };
+ const read=()=>{for(const store of [localStorage,sessionStorage]){try{const raw=store.getItem(STORAGE);if(raw){const v=JSON.parse(raw);if(Array.isArray(v))return cleanEntries(v)}}catch{}}return []};
  entries=read();
+ if(entries.length){const raw=JSON.stringify(entries);try{localStorage.setItem(STORAGE,raw);sessionStorage.setItem(STORAGE,raw)}catch{}}
  const active=entries.find(x=>x.type==='gemini'&&x.key&&x.lastStatus==='ok')||entries.find(x=>x.type==='gemini'&&x.key);
  if(active){keyInput.value=active.key;modelInput.value=active.model||'gemini-3.5-flash';if(!modelInput.value)modelInput.value='gemini-3.5-flash';if(![...modelInput.options].some(o=>o.value===active.model)){modelInput.value='gemini-3.5-flash';active.model='gemini-3.5-flash';persist()}count.textContent='API saqlangan';status.textContent='Saqlangan kalit yuklandi · '+modelInput.value}
  function persist(){
@@ -327,6 +357,8 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
  }
  function upsertDraft(key,model){
   if(!key)return false;
+  key=key.trim().replace(/^["']|["']$/g,'');
+  entries=cleanEntries(entries);
   let i=entries.findIndex(x=>x.type==='gemini'&&x.key===key);
   if(i<0&&entries.filter(x=>x.type==='gemini'&&x.key).length>=MAX_KEYS){status.textContent='Ko‘pi bilan '+MAX_KEYS+' ta Gemini API kaliti saqlash mumkin.';return false}
   const previous=i>=0?entries[i]:{};
