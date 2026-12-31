@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles.css?v=navigation-motion-4">
+  <link rel="stylesheet" href="src/styles.css?v=menu-animation-fix-5">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -74,7 +74,7 @@
       <div class="nav-label nav-label-settings">PREFERENCES</div>
       <button class="nav-item" id="openSettings"><span class="nav-icon">⚙</span>AI sozlamalari</button>
       <button class="nav-item" id="openApiKeys"><span class="nav-icon">⌁</span>API Keys boshqaruvi</button>
-      <div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionLabel">Frontend tayyor</span><small>AI backend ulanishi kutilmoqda</small></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionLabel">Frontend tayyor</span><small>Gemini API orqali AI</small></div>
     </aside>
 
     <main class="main">
@@ -148,7 +148,7 @@
         <div class="repo-status" id="keysStatus">Server provayderlari monitoringi ixtiyoriy. Profil ichidagi Gemini API lar bevosita tekshiriladi.</div>
       </section>
       <section class="panel glass repo-health-panel view-section" data-view="github">
-        <div class="panel-head"><div><span class="eyebrow">GITHUB REPOSITORY GUARDIAN</span><h3>Auto-Diagnostika va Auto-Fix</h3></div><span class="soon">PRIVATE BACKEND</span></div>
+        <div class="panel-head"><div><span class="eyebrow">GITHUB REPOSITORY GUARDIAN</span><h3>Auto-Diagnostika va Auto-Fix</h3></div><span class="soon">AUTO DIAGNOSTIKA</span></div>
         <p class="muted">GitHub’dagi kodni tekshiradi, AI xatolarni tahlil qiladi va xavfsiz tuzatishlarni alohida branch orqali Pull Request qilib yuboradi. Asosiy main branch bevosita o‘zgartirilmaydi.</p>
         <div class="repo-actions"><button class="primary" id="repoDiagnose">⌕ Loyihani diagnostika qilish</button><button class="secondary" id="repoAutoFix">✦ Xatolarni AI bilan tuzatish</button></div>
         <div class="repo-status" id="repoStatus" role="status">GitHub tekshiruvi boshlanmagan.</div>
@@ -167,7 +167,7 @@
       <section class="bottom-grid view-section" data-view="ai">
         <article class="panel glass ai-panel"><div class="panel-head"><div><span class="eyebrow">03 / AI DEVELOPER</span><h3>AI yordamchi <span class="sparkle">✦</span></h3></div><span class="soon" id="aiBadge">GEMINI API KERAK</span></div>
           <p class="muted">Gemini API kalitini qo‘shing va backend o‘rnatmasdan AI bilan ishlang.</p>
-          <div class="ai-messages" id="aiMessages"><div class="ai-welcome"><span class="ai-avatar">✦</span><span>Salom! Backend ulangach, kodni tahlil qilish va takliflar berishga tayyorman.</span></div></div>
+          <div class="ai-messages" id="aiMessages"><div class="ai-welcome"><span class="ai-avatar">✦</span><span>Salom! Gemini API kalitini ulang — kodni tahlil qilish, yozish va xatolarni tuzatishga tayyorman. Backend majburiy emas.</span></div></div>
           <div class="ai-input"><input id="aiPrompt" placeholder="Yozing yoki mikrofon orqali gapiring..." autocomplete="off"><button id="voiceInput" class="voice-btn" type="button" aria-label="Ovoz bilan gapirish" title="Ovoz bilan gapirish"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button><button id="voiceOutput" class="voice-btn voice-output-on" type="button" aria-label="Ovozli javobni yoqish yoki o‘chirish" title="Ovozli javob yoqilgan"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg></button><button id="aiSend" aria-label="Yuborish" title="Yuborish"><svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5.5 16-3.2-6.8L4 12Z"/><path d="m11.3 13.2 4.4-4.4"/></svg></button></div><div class="ai-note" id="aiNote">Mikrofon va ovozli javob brauzer imkoniyatlariga bog‘liq. API kalitini bu sahifaga yozmang.</div><button class="secondary" id="apiSwitchRetry" type="button" hidden>↻ Boshqa API bilan qayta urinish</button>
           <section class="freefall-bridge" id="freefallBridge" aria-label="Freefall kompyuter yordamchisi">
             <div class="freefall-bridge-head"><div><span class="eyebrow">FREEFALL · LOCAL COMPANION</span><h4>Kompyuter yordamchisi</h4></div><span class="freefall-status" id="freefallStatus">Ulanmagan</span></div>
@@ -347,7 +347,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=navigation-motion-4"></script>
+  <script src="src/app.js?v=menu-animation-fix-5"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js"></script>
 </body>
