@@ -54,16 +54,17 @@
   raf=requestAnimationFrame(draw);
   window.addEventListener('resize',()=>{cancelAnimationFrame(raf);clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!canvas.isConnected||finished)return;build();raf=requestAnimationFrame(draw)},180)},{passive:true});
  }
- // Remove the unwanted top header icon; keep the title as the only header content.
- const menuToggle=null;$('#menuToggle')?.remove();
+ // Keep the three-line menu control; remove only the empty decorative header panel.
+ const header=shell.querySelector('.studio-v2-header');
+ const menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.type='button';menuToggle.className='menu-toggle';menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<span></span><span></span><span></span>';
  const chatHeading=shell.querySelector('.studio-v2-chat-heading');
- if(chatHeading)shell.querySelector('.studio-v2-header')?.append(chatHeading);
- shell.querySelectorAll('.studio-v2-header>*:not(.studio-v2-chat-heading)').forEach(el=>el.remove());
+ if(header&&chatHeading)header.append(menuToggle,chatHeading);
  const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
+ menuToggle.addEventListener('click',()=>{const open=!drawer?.classList.contains('open');drawer?.classList.toggle('open',open);if(scrim){scrim.hidden=!open;scrim.classList.toggle('visible',open);}menuToggle.setAttribute('aria-expanded',String(open));});
  // The main app script owns the single hamburger click handler.
- $('#drawerClose')?.addEventListener('click',()=>setDrawer(false));
- scrim?.addEventListener('click',()=>setDrawer(false));
- document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawer(false)});
+ $('#drawerClose')?.addEventListener('click',()=>{drawer?.classList.remove('open');if(scrim)scrim.hidden=true;menuToggle.setAttribute('aria-expanded','false')});
+ scrim?.addEventListener('click',()=>{drawer?.classList.remove('open');scrim.hidden=true;menuToggle.setAttribute('aria-expanded','false')});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer?.classList.remove('open');if(scrim)scrim.hidden=true;menuToggle.setAttribute('aria-expanded','false')}});
  const drawerNav=document.createElement('div');drawerNav.className='drawer-studio-nav';drawerNav.innerHTML='<button class="app-menu-item" data-page="ai"><span class="drawer-icon" aria-hidden="true">✦</span><span>AI Studio</span></button><button class="app-menu-item" data-page="emulator"><span class="drawer-icon" aria-hidden="true">▣</span><span>Emulyator</span></button><button class="app-menu-item" data-page="profile"><span class="drawer-icon" aria-hidden="true">◉</span><span>Profil va API</span></button><button class="app-menu-item" id="v2DrawerImport" type="button"><span class="drawer-icon" aria-hidden="true">⇧</span><span>Fayl import qilish</span></button><button class="app-menu-item" id="v2DrawerSettings" type="button"><span class="drawer-icon" aria-hidden="true">⚙</span><span>AI sozlamalari</span></button><button class="app-menu-item" id="v2DrawerKeys" type="button"><span class="drawer-icon" aria-hidden="true">⌁</span><span>API kalitlari</span></button>';$('#appDrawer .drawer-nav')?.prepend(drawerNav);
  function move(selector,target){const el=$(selector);if(!el||!target)return;target.appendChild(el);el.hidden=false;el.classList.remove('view-section');el.removeAttribute('data-view');}
  const installButton=$('#installAppBtn');
