@@ -125,7 +125,9 @@ const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');\nfunction closeAppDr
 function openSettings(){switchView('profile');document.getElementById('profileApiKey')?.focus()}
 function closeSettings(){}
 $('#openSettings')?.addEventListener('click',openSettings);$('#openApiKeys')?.addEventListener('click',()=>switchView('profile'));$('#keysShortcut')?.addEventListener('click',()=>switchView('profile'));$('#healthSettings')?.addEventListener('click',openSettings);$('#settingsShortcut')?.addEventListener('click',openSettings);
-function updateBackendStatus(){let n=0;try{n=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]').filter(x=>x.type==='gemini'&&x.key).length}catch{}const el=$('#backendHealth');if(el)el.textContent=n?'Gemini API · '+n+' ta':'Gemini API ulanmagan';$('#aiBadge').textContent=n?'GEMINI DIRECT · '+n+' API':'GEMINI API KERAK';$('#connectionLabel').textContent=n?'Gemini API · '+n+' ta':'Gemini API kalitini ulang'}
+function readApiProfiles(){for(const store of [localStorage,sessionStorage]){try{const v=JSON.parse(store.getItem('devstudio-api-profiles')||'[]');if(Array.isArray(v)&&v.length)return v}catch{}}return []}
+function writeApiProfiles(value){const raw=JSON.stringify(value);let saved=false;for(const store of [localStorage,sessionStorage]){try{store.setItem('devstudio-api-profiles',raw);if(store.getItem('devstudio-api-profiles')===raw)saved=true}catch{}}return saved}
+function updateBackendStatus(){let n=readApiProfiles().filter(x=>x.type==='gemini'&&x.key).length;const el=$('#backendHealth');if(el)el.textContent=n?'Gemini API · '+n+' ta':'Gemini API ulanmagan';$('#aiBadge').textContent=n?'GEMINI DIRECT · '+n+' API':'GEMINI API KERAK';$('#connectionLabel').textContent=n?'Gemini API · '+n+' ta':'Gemini API kalitini ulang'}
 
 function addMessage(text,role){const el=document.createElement('div');el.className='chat-message '+role;el.textContent=text;$('#aiMessages').appendChild(el);$('#aiMessages').scrollTop=0;return el}
 function offerChanges(changes){const valid=changes.filter(c=>c&&['html','css','js','uz'].includes(c.file)&&typeof c.content==='string'&&c.content.trim());if(!valid.length)return;valid.forEach(c=>files[c.file]=c.content);active=valid[0].file;if(active==='uz'){$('#language').value='UZCODE';$('#uzcodeConsole').hidden=false;$('#runPreview').textContent='▶ UZCODE ishga tushirish'}setEditor();if(active==='uz')editor.value=files.uz;else preview();addMessage('AI '+valid.length+' ta faylni yangiladi va avtomatik saqladi.','assistant')}
@@ -135,7 +137,7 @@ document.querySelectorAll('[data-simulator]').forEach(b=>b.onclick=()=>setSimula
 async function sendAI(){
  const prompt=$('#aiPrompt').value.trim();if(!prompt)return;window.__lastAiPrompt=prompt;
  const sentMessage=addMessage(prompt,'user');document.querySelector('#studioV2 .studio-v2-chat-heading')?.classList.add('is-dismissed');if(typeof window.devstudioDissolveMessage==='function')window.devstudioDissolveMessage(sentMessage);$('#aiPrompt').value='';$('#aiSend').disabled=true;
- let profiles=[];try{profiles=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]').filter(x=>x.type==='gemini'&&x.key)}catch{}
+ let profiles=readApiProfiles().filter(x=>x.type==='gemini'&&x.key);
  if(profiles.length){
   let active=Math.max(0,Math.min(profiles.length-1,Number(localStorage.getItem('devstudio-active-gemini')||profiles.length-1)));
   const order=[...profiles.slice(active),...profiles.slice(0,active)];
@@ -154,12 +156,12 @@ async function sendAI(){
     const data=await response.json();if(!response.ok)throw Error(data.error?.message||'HTTP '+response.status);
     const raw=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!raw)throw Error('Gemini bo‘sh javob qaytardi');
     try{result=JSON.parse(raw)}catch{result=JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
-    used=profile;localStorage.setItem('devstudio-active-gemini',String(originalIndex));profile.lastStatus='ok';profile.lastChecked=Date.now();localStorage.setItem('devstudio-api-profiles',JSON.stringify(JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]').map(x=>x.name===profile.name&&x.key===profile.key?profile:x)));
+    used=profile;localStorage.setItem('devstudio-active-gemini',String(originalIndex));profile.lastStatus='ok';profile.lastChecked=Date.now();writeApiProfiles(readApiProfiles().map(x=>x.name===profile.name&&x.key===profile.key?profile:x));
     break;
    }catch(e){lastError=e;profile.lastStatus='error';profile.lastError=e.message;profile.lastChecked=Date.now()}
   }
-  const saved=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]');
-  localStorage.setItem('devstudio-api-profiles',JSON.stringify(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x})));
+  const saved=readApiProfiles();
+  writeApiProfiles(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x}));
   window.updateGeminiCount?.();
   if(!used){
    addMessage('Ulangan API kalitlar ishlamadi: '+(lastError?.message||'Noma’lum xato'),'assistant');
