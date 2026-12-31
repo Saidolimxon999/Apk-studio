@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apk-studio-pwa-v23';
+const CACHE_NAME = 'apk-studio-pwa-v24';
 const APP_SHELL = [
   './',
   './index.html',
@@ -41,13 +41,17 @@ self.addEventListener('fetch', event => {
     );
     return;
   }
-  event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-      }
+  const parsedUrl = new URL(request.url);
+  const isAppAsset = /\.(css|js)$/i.test(parsedUrl.pathname);
+  if (isAppAsset) {
+    event.respondWith(fetch(request, {cache:'no-store'}).then(response => {
+      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
       return response;
-    }))
-  );
+    }).catch(() => caches.match(request)));
+    return;
+  }
+  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+    if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+    return response;
+  })));
 });
