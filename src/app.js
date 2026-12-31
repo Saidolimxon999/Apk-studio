@@ -352,12 +352,13 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
  async function verifyKey(){
   const key=keyInput.value.trim().replace(/^["']|["']$/g,''),model=modelInput.value,signature=model+'|'+key;
   if(!key||!model)return false;
-  upsertDraft(key,model);
-  if(verifiedSignature===signature&&entries.some(x=>x.type==='gemini'&&x.key===key&&x.model===model&&x.lastStatus==='ok'))return true;
-  if(key.length<10){status.textContent='Kalit saqlandi. Tekshirish uchun to‘liq API kalitini kiriting.';return false}
-  if(busy)return false;
+  if(!upsertDraft(key,model)){status.dataset.state='error';status.textContent='API kalitini saqlab bo‘lmadi. Brauzer xotirasi ruxsatlarini tekshiring.';return false}
+  if(verifiedSignature===signature&&entries.some(x=>x.type==='gemini'&&x.key===key&&x.model===model&&x.lastStatus==='ok')){count.textContent='API tayyor';status.dataset.state='success';status.textContent='✓ API kaliti ishlayapti. Ulanish avval muvaffaqiyatli tekshirilgan.';return true}
+  if(key.length<10){status.dataset.state='error';status.textContent='Kalit saqlandi, ammo u juda qisqa. To‘liq Gemini API kalitini kiriting.';return false}
+  if(busy){status.dataset.state='pending';status.textContent='API tekshiruvi davom etmoqda… Natijani kuting.';return false}
   busy=true;if(saveButton)saveButton.disabled=true;
-  count.textContent='Tekshirilmoqda…';status.textContent='Kalit saqlangan. Google bilan ulanish tekshirilmoqda…';
+  if(verifyButton)verifyButton.disabled=true;
+  count.textContent='Tekshirilmoqda…';status.dataset.state='pending';status.textContent='⏳ API kaliti Google Gemini bilan tekshirilmoqda…';
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
   try{
    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
@@ -369,13 +370,13 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
    if(!res.ok)throw Error(data.error?.message||('HTTP '+res.status));
    const i=entries.findIndex(x=>x.type==='gemini'&&x.key===key);
    if(i>=0)entries[i]={...entries[i],model,lastStatus:'ok',lastError:'',lastChecked:new Date().toLocaleString('uz-UZ')};
-   verifiedSignature=signature;persist();count.textContent='API tayyor';status.textContent='✓ API saqlandi va tekshiruvdan o‘tdi · '+model;return true;
+   verifiedSignature=signature;persist();count.textContent='API tayyor';status.dataset.state='success';status.textContent='✓ Muvaffaqiyatli! Gemini API kaliti ishlayapti · '+model;return true;
   }catch(error){
    const message=error.name==='AbortError'?'Tekshiruv vaqti tugadi. Internetni tekshiring.':(error.message||String(error));
    const i=entries.findIndex(x=>x.type==='gemini'&&x.key===key);
    if(i>=0)entries[i]={...entries[i],model,lastStatus:'error',lastError:String(message).slice(0,220),lastChecked:new Date().toLocaleString('uz-UZ')};
-   verifiedSignature='';persist();count.textContent='API saqlandi · tekshiruv xatosi';status.textContent='Kalit saqlandi, ammo ulanish tekshiruvi muvaffaqiyatsiz: '+message;return false;
-  }finally{clearTimeout(timeout);busy=false;if(saveButton)saveButton.disabled=false}
+   verifiedSignature='';persist();count.textContent='API xatosi';status.dataset.state='error';status.textContent='✕ API kaliti ishlamayapti yoki ulanishda xato: '+message;return false;
+  }finally{clearTimeout(timeout);busy=false;if(saveButton)saveButton.disabled=false;if(verifyButton)verifyButton.disabled=false}
  }
  async function pasteFromClipboard(){
   try{
@@ -387,7 +388,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
   }catch(error){status.textContent='Buferdan olish imkoni bo‘lmadi. Kalitni maydonga qo‘lda joylang. '+error.message}
  }
  pasteButton?.addEventListener('click',pasteFromClipboard);
- verifyButton?.addEventListener('click',async event=>{event.preventDefault();clearTimeout(saveTimer);clearTimeout(verifyTimer);const key=keyInput.value.trim().replace(/^[\"']|[\"']$/g,'');if(!key){status.textContent='Tekshirishdan oldin API kalitini kiriting.';keyInput.focus();return}keyInput.value=key;if(!upsertDraft(key,modelInput.value))return;verifyButton.disabled=true;verifyButton.textContent='Tekshirilmoqda…';try{await verifyKey()}finally{verifyButton.disabled=false;verifyButton.textContent='Qayta tekshirish'}});
+ verifyButton?.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();clearTimeout(saveTimer);clearTimeout(verifyTimer);const key=keyInput.value.trim().replace(/^[\\"']|[\\"']$/g,'');if(!key){status.dataset.state='error';status.textContent='Avval API kalitini kiriting.';keyInput.focus();return}keyInput.value=key;verifyButton.disabled=true;verifyButton.textContent='Tekshirilmoqda…';try{await verifyKey()}catch(error){status.dataset.state='error';status.textContent='Tekshirishda kutilmagan xato: '+(error.message||String(error));count.textContent='API tekshirilmadi'}finally{verifyButton.disabled=false;verifyButton.textContent='Qayta tekshirish'}});
  keyInput.addEventListener('input',()=>{
   verifiedSignature='';clearTimeout(saveTimer);clearTimeout(verifyTimer);
   const key=keyInput.value.trim();if(!key)return;
