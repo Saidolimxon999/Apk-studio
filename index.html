@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles.css?v=desktop-sidebar-glass-2">
+  <link rel="stylesheet" href="src/styles.css?v=self-repair-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -87,6 +87,13 @@
         <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-cube"><span>&lt;/&gt;</span></div><div class="float-chip chip-a">AI ✦</div><div class="float-chip chip-b">01 / CODE</div></div>
       </section>
 
+      <section class="panel glass view-section local-health-panel" data-view="home" id="localHealthPanel">
+        <div class="panel-head"><div><span class="eyebrow">SELF CHECK · AUTO REPAIR</span><h3>O‘zini o‘zi tekshirish va tuzatish</h3></div><span class="soon" id="localHealthBadge">TEKSHIRILMAGAN</span></div>
+        <p class="muted">Ilova, menyu, internet, API kalitlari va AI ulanishini tekshiradi. Xavfsiz tuzatishlar backend talab qilmaydi.</p>
+        <div class="repo-actions"><button class="primary" id="localDiagnose" type="button">⌕ Hozir tekshirish</button><button class="secondary" id="localAutoFix" type="button">✦ O‘zini tuzatish</button><button class="secondary" id="addFeatureShortcut" type="button">＋ Yangi imkoniyat qo‘shish</button></div>
+        <div class="repo-status" id="localHealthStatus" role="status">Tekshiruv hali bajarilmadi.</div>
+        <pre class="repo-report" id="localHealthReport">Natijalar shu yerda chiqadi. Yangi imkoniyat qo‘shish uchun Gemini API kalitini ulang, so‘ng AI yordamchiga vazifani yozing.</pre>
+      </section>
       <section class="stats view-section" data-view="home">
         <article class="stat glass"><div class="stat-icon violet">▣</div><div><span>LOYIHALAR</span><strong id="projectCount">01</strong><small>Ushbu qurilmada</small></div></article>
         <article class="stat glass"><div class="stat-icon cyan">⌘</div><div><span>DASTURLASH TILLARI</span><strong>11</strong><small>HTML dan C# gacha</small></div></article>
@@ -334,7 +341,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=desktop-sidebar-glass-2"></script>
+  <script src="src/app.js?v=self-repair-1"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js"></script>
 </body>
