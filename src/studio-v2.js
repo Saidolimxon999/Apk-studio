@@ -7,8 +7,7 @@
  shell.id='studioV2';shell.className='studio-v2';
  shell.innerHTML=
  '<header class="studio-v2-header glass">'+
- '<a class="studio-v2-brand" href="#"><span>DevStudio <b>AI</b></span></a>'+
- '<span class="studio-v2-status"><i></i><span id="studioV2Status">Tayyor</span></span></header>'+
+ '</header>'+
  '<section class="studio-v2-page active" data-page-view="ai">'+
  '<div class="studio-v2-chat-heading"><h1>Nima yaratamiz?</h1></div>'+
  '<div id="studioV2AiMount" class="studio-v2-content"></div></section>'+
@@ -19,6 +18,7 @@
  let menuToggle=$('#menuToggle');
  if(!menuToggle){menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.className='menu-toggle';menuToggle.type='button';menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<span></span><span></span><span></span>';}
  shell.querySelector('.studio-v2-header')?.prepend(menuToggle);
+ shell.querySelector('.studio-v2-brand')?.remove();shell.querySelector('.studio-v2-status')?.remove();shell.querySelectorAll('.studio-v2-header>*:not(#menuToggle)').forEach(el=>el.remove());
  const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
  const setDrawer=open=>{drawer?.classList.toggle('open',open);if(scrim)scrim.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));drawer?.setAttribute('aria-hidden',String(!open));};
  menuToggle.addEventListener('click',()=>setDrawer(!drawer?.classList.contains('open')));
