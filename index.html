@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles.css?v=api-manager-2">
+  <link rel="stylesheet" href="src/styles.css?v=navigation-motion-3">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -263,6 +263,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     nav.addEventListener('click', event => {
+      if (window.__devstudioAppNavigation) return;
       const button = event.target.closest('button[data-view-target]');
       if (!button || !nav.contains(button)) return;
       event.preventDefault();
@@ -270,6 +271,7 @@
     }, true);
     nav.querySelectorAll('button[data-view-target]').forEach(button => {
       button.addEventListener('keydown', event => {
+        if (window.__devstudioAppNavigation) return;
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           show(button.dataset.viewTarget);
@@ -341,7 +343,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=api-manager-2"></script>
+  <script src="src/app.js?v=navigation-motion-3"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js"></script>
 </body>
