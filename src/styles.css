@@ -1556,3 +1556,7 @@ html body #studioV2 .studio-v2-content .ai-input .studio-v2-attach{
 html body #studioV2 .studio-v2-content .ai-input #aiSend{
  transform:translateY(-2px)!important;
 }
+
+/* Chat history begins at the top; new messages continue downward. */
+.studio-v2-content .ai-panel .ai-messages{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;scroll-behavior:auto;}
+.studio-v2-content #aiSend .send-icon{display:none!important}
