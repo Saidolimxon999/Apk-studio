@@ -757,3 +757,18 @@ body #studioV2 .studio-v2-header .studio-v2-brand{justify-content:flex-start!imp
  body #studioV2 .studio-v2-header>#menuToggle,
  body #studioV2 .studio-v2-header .menu-toggle{display:flex!important}
 }
+
+/* Definitive v2 minimal composer and reliable drawer on desktop + mobile. */
+body #studioV2 .studio-v2-header .studio-v2-brand,body #studioV2 .studio-v2-header .studio-v2-status{display:none!important}
+body #studioV2 .studio-v2-header{justify-content:flex-start!important;min-height:58px!important;padding:6px 10px!important}
+body #studioV2 .studio-v2-header>#menuToggle{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1305!important;flex:0 0 46px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:8px!important;border:1px solid #a9c9ee55!important;border-radius:12px!important;background:#18243acc!important;cursor:pointer!important}
+body #studioV2 .studio-v2-header>#menuToggle span{display:block!important;width:22px!important;height:2px!important;min-height:2px!important;background:#fff!important;border-radius:3px!important;opacity:1!important}
+body #studioV2 .studio-v2-chat-heading{padding:clamp(20px,5vh,58px) 8px 12px!important}
+body #studioV2 .studio-v2-content .ai-panel .ai-note,body #studioV2 .studio-v2-content .ai-panel>.muted{display:none!important}
+body #studioV2 .studio-v2-content .ai-panel .ai-welcome{display:none!important}
+body #studioV2 .studio-v2-content .ai-panel .ai-messages{flex:1 1 auto!important;min-height:180px!important}
+body #studioV2 .studio-v2-content .ai-panel .ai-input{margin-top:auto!important}
+body #appDrawer{z-index:1304!important}
+body #drawerScrim{z-index:1303!important}
+#appDrawer .drawer-studio-nav{display:grid!important;grid-template-columns:1fr!important;gap:7px!important}
+#appDrawer .drawer-studio-nav .app-menu-item{display:flex!important;width:100%!important;min-height:46px!important;align-items:center!important;text-align:left!important}
