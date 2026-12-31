@@ -360,7 +360,7 @@ function renderKeyStatus(data){
  keysStatus.textContent='Server bilan aloqa faol. Kalit qiymatlari maxfiy saqlanmoqda.';
 }
 async function loadKeyStatus(){
- const endpoint=(localStorage.getItem('devstudio-backend-url')||'https://devstudio-ai-backend.onrender.com').trim().replace(/\\/+$/,'').replace(/\\/api\\/chat$/i,'').replace(/\\/health$/i,'');
+  const endpoint=(localStorage.getItem('devstudio-backend-url')||'https://devstudio-ai-backend.onrender.com').trim().replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');
  const code=sessionStorage.getItem('devstudio-access-code')||'';
  if(!code){keysStatus.textContent='Shaxsiy ulanish kodini AI sozlamalarida kiriting.';return}
  const button=$('#refreshKeys');if(button)button.disabled=true;
