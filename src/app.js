@@ -67,38 +67,53 @@ function renderAgents(statuses=[]){const host=$('#agentGrid');if(!host)return;co
 function setSimulator(mode){['#preview','#simulatorPreview'].forEach(selector=>{const frame=$(selector);if(frame){frame.classList.toggle('phone-sim',mode==='phone');frame.classList.toggle('desktop-sim',mode==='desktop')}});document.querySelectorAll('[data-simulator]').forEach(b=>b.classList.toggle('selected',b.dataset.simulator===mode));$('#simulatorLabel').textContent=mode==='phone'?'Telefon simulyatori · 390px':'Kompyuter simulyatori · Desktop'}
 document.querySelectorAll('[data-simulator]').forEach(b=>b.onclick=()=>setSimulator(b.dataset.simulator));
 async function sendAI(){
- const prompt=$('#aiPrompt').value.trim();if(!prompt)return;
+ const prompt=$('#aiPrompt').value.trim();if(!prompt)return;window.__lastAiPrompt=prompt;
  addMessage(prompt,'user');$('#aiPrompt').value='';$('#aiSend').disabled=true;
- const profiles=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]');
- const gemini=[...profiles].reverse().find(x=>x.type==='gemini'&&x.key);
- if(gemini){
-  $('#aiNote').textContent='Gemini AI javob tayyorlamoqda…';$('#aiBadge').textContent='GEMINI DIRECT';
-  renderAgents(agentRoster.map(a=>a[0]));
-  try{
-   const model=(gemini.model||'gemini-2.5-flash').trim();
-   const projectText='\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js;
-   const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida javob ber. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+projectText+'\n\nVazifa: '+prompt;
-   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
-    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gemini.key},
-    body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3}})
-   });
-   const data=await response.json();if(!response.ok)throw Error(data.error?.message||'Gemini HTTP '+response.status);
-   const raw=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
-   if(!raw)throw Error('Gemini bo‘sh javob qaytardi');
-   let result;try{result=JSON.parse(raw)}catch{const clean=raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');result=JSON.parse(clean)}
-   const reply=result.reply||'Gemini javob berdi.';addMessage(reply,'assistant');speakReply(reply);
-   if(Array.isArray(result.changes)&&result.changes.length){offerChanges(result.changes);$('#aiNote').textContent='Gemini · '+model+' — kod yangilandi.'}else $('#aiNote').textContent='Gemini · '+model+' — tayyor.';
-   renderAgents([]);
-  }catch(e){addMessage('Gemini xatosi: '+e.message,'assistant');$('#aiNote').textContent='API kalit, model yoki internetni tekshiring.';renderAgents([])}
-  finally{$('#aiSend').disabled=false}
-  return;
+ let profiles=[];try{profiles=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]').filter(x=>x.type==='gemini'&&x.key)}catch{}
+ if(profiles.length){
+  let active=Math.max(0,Math.min(profiles.length-1,Number(localStorage.getItem('devstudio-active-gemini')||profiles.length-1)));
+  const order=[...profiles.slice(active),...profiles.slice(0,active)];
+  const projectText='\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js;
+  const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida javob ber. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+projectText+'\n\nVazifa: '+prompt;
+  $('#aiNote').textContent='Gemini API tekshirilmoqda…';renderAgents(agentRoster.map(a=>a[0]));
+  let lastError=null,used=null,result=null;
+  for(let n=0;n<order.length;n++){
+   const profile=order[n],originalIndex=profiles.indexOf(profile);
+   try{
+    const model=(profile.model||'gemini-2.5-flash').trim();
+    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
+     body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3}})
+    });
+    const data=await response.json();if(!response.ok)throw Error(data.error?.message||'HTTP '+response.status);
+    const raw=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!raw)throw Error('Gemini bo‘sh javob qaytardi');
+    try{result=JSON.parse(raw)}catch{result=JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
+    used=profile;localStorage.setItem('devstudio-active-gemini',String(originalIndex));profile.lastStatus='ok';profile.lastChecked=Date.now();localStorage.setItem('devstudio-api-profiles',JSON.stringify(JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]').map(x=>x.name===profile.name&&x.key===profile.key?profile:x)));
+    break;
+   }catch(e){lastError=e;profile.lastStatus='error';profile.lastError=e.message;profile.lastChecked=Date.now()}
+  }
+  const saved=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]');
+  localStorage.setItem('devstudio-api-profiles',JSON.stringify(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x})));
+  updateGeminiCount();
+  if(!used){
+   addMessage('Ulangan API kalitlar ishlamadi: '+(lastError?.message||'Noma’lum xato'),'assistant');
+   $('#aiNote').textContent='API ishlamadi. Boshqa kalitga o‘tib qayta urinib ko‘ring.';
+   const switchBtn=$('#apiSwitchRetry');if(switchBtn)switchBtn.hidden=profiles.length<2;
+   renderAgents([]);$('#aiSend').disabled=false;return;
+  }
+  $('#aiNote').textContent='Ishlayapti: '+used.name+' · '+used.model;
+  const switchBtn=$('#apiSwitchRetry');if(switchBtn)switchBtn.hidden=profiles.length<2;
+  const reply=result.reply||'Gemini javob berdi.';addMessage(reply,'assistant');speakReply(reply);
+  if(Array.isArray(result.changes)&&result.changes.length){offerChanges(result.changes);$('#aiNote').textContent='API: '+used.name+' — kod yangilandi.'}
+  renderAgents([]);$('#aiSend').disabled=false;return;
  }
  const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim();
- if(!endpoint){addMessage('Avval Profil → API boshqaruvi bo‘limida Gemini API kalitini qo‘shing.','assistant');$('#aiNote').textContent='Gemini kaliti kiritilmagan.';$('#aiSend').disabled=false;return}
+ if(!endpoint){addMessage('Avval Profil → API boshqaruvi bo‘limida Gemini API kalitini qo‘shing.','assistant');$('#aiNote').textContent='Gemini API kaliti kiritilmagan.';$('#aiSend').disabled=false;return}
  $('#aiNote').textContent='AI backend so‘rovini bajarmoqda…';renderAgents(agentRoster.map(a=>a[0]));
  try{const apiUrl=endpoint.replace(/\/+$/,'').replace(/\/health$/i,'').replace(/\/api\/chat$/i,'')+'/api/chat';const r=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')},body:JSON.stringify({message:prompt,language:$('#language').value,project:{html:files.html,css:files.css,js:files.js}})}),data=await r.json();if(!r.ok)throw Error(data.error||'HTTP '+r.status);addMessage(data.reply||'AI javobi bo‘sh','assistant');speakReply(data.reply||'');if(data.changes?.length){offerChanges(data.changes);$('#aiNote').textContent='Provayder: '+(data.provider||'AI')+'. Kod yangilandi.'}else $('#aiNote').textContent='Provayder: '+(data.provider||'AI')+'. Tayyor.';renderAgents(data.agents||[])}catch(e){addMessage('Xatolik: '+e.message,'assistant');$('#aiNote').textContent='Backend yoki provayderni tekshiring';renderAgents([])}finally{$('#aiSend').disabled=false}
 }
-$('#aiSend').onclick=sendAI;const promptBox=$('#aiPrompt');function resizePrompt(){promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,180)+'px'}promptBox.addEventListener('input',resizePrompt);promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI()}});
+$('#aiSend').onclick=sendAI;
+$('#apiSwitchRetry')?.addEventListener('click',()=>{const all=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]');const good=all.filter(x=>x.type==='gemini'&&x.key);if(good.length<2)return;const current=Number(localStorage.getItem('devstudio-active-gemini')||good.length-1);localStorage.setItem('devstudio-active-gemini',String((current+1)%good.length));$('#apiSwitchRetry').hidden=true;$('#aiPrompt').value=window.__lastAiPrompt||'';if($('#aiPrompt').value)sendAI();else $('#aiNote').textContent='Keyingi API tanlandi. Yangi so‘rov yuboring.'});const promptBox=$('#aiPrompt');function resizePrompt(){promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,180)+'px'}promptBox.addEventListener('input',resizePrompt);promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI()}});
 // Voice input/output: browser-native speech APIs; no audio is stored by this app.
 const voiceButton=$('#voiceInput'),voiceOutputButton=$('#voiceOutput');
 let voiceEnabled=localStorage.getItem('devstudio-voice-output')!=='off',recognition=null,voiceAutoSend=false;
@@ -282,15 +297,17 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
  const list=document.getElementById('profileApiList'),count=document.getElementById('profileApiCount'),reveal=document.getElementById('profileApiReveal');
  let entries=[];try{entries=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{}
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function save(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries))}
- function draw(){count.textContent=entries.length+' ta API';form.hidden=entries.length>0;reveal.hidden=entries.length===0;list.innerHTML=entries.length?entries.map((x,i)=>'<article class="profile-api-item"><div><b>'+esc(x.name)+'</b><small>'+esc(x.type==='gemini'?'Google Gemini':x.type)+' · '+esc(x.model)+'</small><p>'+esc(x.endpoint||'Google Gemini API')+'</p><small>Kalit: ••••••••'+(x.type==='gemini'?' · AI uchun tayyor':' · hozircha Gemini AI bilan ishlaydi')+'</small></div><button type="button" class="secondary profile-api-delete" data-api-delete="'+i+'">O‘chirish</button></article>').join(''):'<div class="key-empty">Hali API qo‘shilmagan.</div>'}
+ function save(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries));updateGeminiCount()}
+ function updateGeminiCount(){const good=entries.filter(x=>x.lastStatus==='ok').length;const bad=entries.filter(x=>x.lastStatus==='error').length;count.textContent=entries.length+' ta API · '+good+' faol'+(bad?' · '+bad+' xato':'')}
+ function draw(){updateGeminiCount();form.hidden=entries.length>0;reveal.hidden=entries.length===0;list.innerHTML=entries.length?entries.map((x,i)=>'<article class="profile-api-item"><div><b>'+esc(x.name)+'</b><small>'+esc(x.type==='gemini'?'Google Gemini':x.type)+' · '+esc(x.model)+'</small><p>'+esc(x.endpoint||'Google Gemini API')+'</p><small>Kalit: ••••••••'+(x.type==='gemini'?' · AI uchun tayyor':' · hozircha Gemini AI bilan ishlaydi')+'</small></div><button type="button" class="secondary profile-api-delete" data-api-delete="'+i+'">O‘chirish</button></article>').join(''):'<div class="key-empty">Hali API qo‘shilmagan.</div>'}
  form.addEventListener('submit',e=>{e.preventDefault();
  const name=document.getElementById('profileApiName').value.trim(),type=document.getElementById('profileApiType').value,endpoint=document.getElementById('profileApiEndpoint').value.trim(),model=document.getElementById('profileApiModel').value.trim(),key=document.getElementById('profileApiKey').value.trim();
  if(!name||!model||!key)return;
  if(type!=='gemini'){alert('Hozircha banksiz to‘g‘ridan-to‘g‘ri faqat Google Gemini ishlaydi.');return}
- entries.push({name,type,endpoint,model,key});save();form.reset();draw();document.getElementById('aiBadge').textContent='GEMINI DIRECT';document.getElementById('aiNote').textContent='Gemini kaliti ushbu qurilmada saqlandi. Backend shart emas.';
+ entries.push({name,type,endpoint,model,key,lastStatus:'new'});save();form.reset();draw();document.getElementById('aiBadge').textContent='GEMINI DIRECT';document.getElementById('aiNote').textContent='Gemini kaliti ushbu qurilmada saqlandi. Backend shart emas.';
  });
  reveal.addEventListener('click',()=>{form.hidden=false;reveal.hidden=true;document.getElementById('profileApiKey').focus()});
+ window.updateGeminiCount=updateGeminiCount;
  list.addEventListener('click',e=>{const b=e.target.closest('[data-api-delete]');if(b){entries.splice(Number(b.dataset.apiDelete),1);save();draw()}});
  document.getElementById('profileApiClear').addEventListener('click',()=>{if(confirm('Barcha API profillar o‘chirilsinmi?')){entries=[];save();draw()}});
  document.querySelector('[data-view-target="profile"]')?.addEventListener('click',draw);draw();
