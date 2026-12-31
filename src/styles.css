@@ -959,3 +959,19 @@ body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend:hover{
  #studioV2 .ai-panel .ai-input{margin-bottom:38px!important;transform:translateY(-30px)!important}
  #studioV2 .ai-panel .ai-input>button{transform:translateY(-11px)!important;top:-6px!important}
 }
+
+
+/* Remove unused blank header decoration; keep the three-line menu only. */
+body #studioV2 .studio-v2-header::before,
+body #studioV2 .studio-v2-header::after,
+body #studioV2 .studio-v2-header .header-icon,
+body #studioV2 .studio-v2-header .icon-button,
+body #studioV2 .studio-v2-header .studio-v2-icon,
+body #studioV2 .studio-v2-header button:not(#menuToggle),
+body .topbar[hidden] .top-actions,
+body .topbar[hidden] .device-pill,
+body .topbar[hidden] .avatar{
+ display:none!important;content:none!important;width:0!important;height:0!important;
+ min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
+}
+body #studioV2 .studio-v2-header{background-image:none!important}
