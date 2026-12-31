@@ -527,3 +527,22 @@ button:active{transform:scale(.97)!important}
  body .drawer-scrim{display:block!important;position:fixed!important;inset:0!important;z-index:1199!important;background:#0009!important;backdrop-filter:blur(4px)!important}
  body .drawer-scrim[hidden]{display:none!important}
 }
+
+
+/* Profile API setup and hamburger navigation in the v2 header. */
+#studioV2 .studio-v2-header>.menu-toggle{order:-1;flex:0 0 43px;margin-right:2px}
+#studioV2 .studio-v2-header{justify-content:flex-start}
+#studioV2 .studio-v2-brand{flex:1}
+#studioV2 .studio-v2-profile-grid{grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr)}
+#studioV2ProfileCard .profile-api-panel{display:block!important;width:100%;margin-top:18px;padding:0;border:0;background:transparent;box-shadow:none}
+#studioV2ProfileCard .profile-api-panel .panel-head{margin-bottom:8px}
+#studioV2ProfileCard .profile-api-form{grid-template-columns:minmax(0,1fr);margin:14px 0}
+#studioV2ProfileCard .profile-api-form button{grid-column:auto}
+#studioV2ProfileCard .profile-api-panel .game-note{line-height:1.5}
+@media(max-width:760px){
+ #studioV2 .studio-v2-header{gap:8px;padding:10px}
+ #studioV2 .studio-v2-header>.menu-toggle{width:39px;height:39px;flex-basis:39px}
+ #studioV2 .studio-v2-brand small{display:none}
+ #studioV2 .studio-v2-status{display:none}
+ #studioV2 .studio-v2-profile-grid{grid-template-columns:minmax(0,1fr)}
+}
