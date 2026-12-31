@@ -5,20 +5,22 @@ const {spawn}=require('node:child_process');
 const port=18000+(process.pid%10000);
 const base='http://127.0.0.1:'+port;
 const origin='https://saidolimxon999.github.io';
-let child;
+let child,childOutput='';
 
 before(async()=>{
  child=spawn(process.execPath,['server/server.js'],{
   cwd:process.cwd(),
   env:{...process.env,PORT:String(port),DEVSTUDIO_ACCESS_CODE:'test-access-code',ALLOWED_ORIGINS:origin,AI_PROVIDER_ORDER:'gemini,groq,openrouter'},
-  stdio:'ignore'
+  stdio:['ignore','pipe','pipe']
  });
+ child.stdout.on('data',chunk=>{childOutput+=chunk.toString().slice(0,4000)});
+ child.stderr.on('data',chunk=>{childOutput+=chunk.toString().slice(0,4000)});
  let ready=false;
  for(let i=0;i<80;i++){
   try{const r=await fetch(base+'/health');if(r.ok){ready=true;break}}catch{}
   await new Promise(resolve=>setTimeout(resolve,150));
  }
- assert.equal(ready,true,'backend server did not start');
+ assert.equal(ready,true,'backend server did not start: '+childOutput);
 });
 
 after(()=>{if(child&&!child.killed)child.kill('SIGTERM')});
