@@ -405,9 +405,24 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
  const pasteButton=document.getElementById('pasteGeminiApiKey');
  let entries=[];let verifyTimer=0;let verifiedSignature='';
  try{entries=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{}
- const active=entries.find(x=>x.type==='gemini'&&x.key)||entries[0];
+ const active=entries.find(x=>x.type==='gemini'&&x.key&&x.lastStatus==='ok')||entries.find(x=>x.type==='gemini'&&x.key)||entries[0];
  if(active){keyInput.value=active.key||'';modelInput.value=active.model||'gemini-2.5-flash';count.textContent='API saqlangan';status.textContent='Saqlangan model: '+modelInput.options[modelInput.selectedIndex]?.text+' · Kalit yashirilgan'}
  function saveEntries(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries));window.updateGeminiCount?.();if(typeof updateBackendStatus==='function')updateBackendStatus()}
+ async function loadAvailableModels(){
+  const key=keyInput.value.trim();if(!key)return;
+  try{
+   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':key},cache:'no-store'});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(data.error?.message||'Model ro‘yxati olinmadi');
+   const models=(data.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>({id:(x.name||'').replace(/^models\//,''),label:x.displayName||x.name})).filter(x=>x.id);
+   if(!models.length)return;
+   const selected=modelInput.value;modelInput.replaceChildren();
+   models.sort((a,b)=>b.id.localeCompare(a.id,'en',{numeric:true}));
+   models.forEach(m=>{const option=document.createElement('option');option.value=m.id;option.textContent=m.label+' · '+m.id;modelInput.append(option)});
+   if(models.some(m=>m.id===selected))modelInput.value=selected;
+   status.textContent='✓ '+models.length+' ta mavjud Gemini modeli topildi. Ro‘yxat API kalitingizga mos.';
+  }catch(error){status.textContent='Model ro‘yxati olinmadi: '+error.message}
+ }
  async function verifyKey({save=true}={}){
   const key=keyInput.value.trim().replace(/^["']|["']$/g,''),model=modelInput.value,signature=model+'|'+key;
   if(!key||!model){status.textContent='API Key va modelni kiriting.';return false}
@@ -420,7 +435,7 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
    const modelListResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':key},cache:'no-store',signal:controller.signal});
    const modelList=await modelListResponse.json().catch(()=>({}));
    if(!modelListResponse.ok)throw Error(modelList.error?.message||('Model ro‘yxati HTTP '+modelListResponse.status));
-   const supported=(modelList.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>(x.name||'').replace(/^models\\//,''));
+   const supported=(modelList.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>(x.name||'').replace(/^models\//,''));
    if(supported.length&&!supported.includes(model))throw Error('Tanlangan '+model+' modeli bu API kalitida mavjud emas. Ro‘yxatdan mavjud modelni tanlang.');
    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
@@ -467,7 +482,7 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
   const key=keyInput.value.trim();
   if(!key)return;
   status.textContent='Kalit kiritildi. Avtomatik tekshiruv tayyorlanmoqda…';
-  verifyTimer=setTimeout(()=>verifyKey(),900);
+  verifyTimer=setTimeout(async()=>{await loadAvailableModels();await verifyKey()},650);
  });
  modelInput.addEventListener('change',()=>{verifiedSignature='';if(keyInput.value.trim())verifyKey()});
  form.addEventListener('submit',async e=>{
