@@ -118,30 +118,7 @@ $('#importBtn')?.addEventListener('click',()=>$('#fileInput').click());
 $('#sidebarImportBtn')?.addEventListener('click',()=>$('#fileInput').click());
 $('#sidebarSettingsBtn')?.addEventListener('click',openSettings);
 $('#sidebarKeysBtn')?.addEventListener('click',()=>switchView('keys'));
-/* Mobile sidebar drawer: use the actual workspace sidebar, not the duplicate app drawer. */
-const workspaceSidebar=$('.app-shell > .sidebar');
-const workspaceScrim=$('#drawerScrim');
-function showWorkspaceSidebar(){
- if(!workspaceSidebar)return;
- workspaceSidebar.classList.add('mobile-open');
- if(workspaceScrim)workspaceScrim.hidden=false;
- $('#menuToggle')?.setAttribute('aria-expanded','true');
-}
-function hideWorkspaceSidebar(){
- if(!workspaceSidebar)return;
- workspaceSidebar.classList.remove('mobile-open');
- if(workspaceScrim)workspaceScrim.hidden=true;
- $('#menuToggle')?.setAttribute('aria-expanded','false');
-}
-$('#menuToggle')?.addEventListener('click',()=>{
- if(window.matchMedia('(max-width:760px)').matches){
-  workspaceSidebar?.classList.contains('mobile-open')?hideWorkspaceSidebar():showWorkspaceSidebar();
- }
-});
-workspaceScrim?.addEventListener('click',hideWorkspaceSidebar);
-workspaceSidebar?.querySelectorAll('[data-view-target]').forEach(btn=>btn.addEventListener('click',()=>{
- if(window.matchMedia('(max-width:760px)').matches)hideWorkspaceSidebar();
-}));
+/* Mobile navigation is handled by the single app drawer below. Avoid a second hamburger handler. */
 
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
 const modal=$('#settingsModal'),urlInput=$('#backendUrl'),feedback=$('#settingsFeedback');
