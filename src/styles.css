@@ -1624,3 +1624,12 @@ html body #studioV2 .studio-v2-header .studio-v2-chat-heading h1{margin:0!import
 html body #studioV2 .studio-v2-header .studio-v2-chat-heading .studio-v2-title-particles{inset:0!important;max-width:100%!important;}
 html body #studioV2 .studio-v2-content .ai-input #voiceInput{order:2!important;}
 html body #studioV2 .studio-v2-content .ai-input #aiSend{order:3!important;}
+
+
+/* 2026-12-31: remove the top icon completely and raise the composer. */
+html body #studioV2 .studio-v2-header #menuToggle,
+html body #studioV2 .studio-v2-header .menu-toggle{display:none!important;width:0!important;height:0!important;padding:0!important;margin:0!important;border:0!important;}
+html body #studioV2 .studio-v2-header{min-height:54px!important;padding:7px 14px!important;gap:0!important;}
+html body #studioV2 .studio-v2-header .studio-v2-chat-heading{width:100%!important;min-height:42px!important;}
+html body #studioV2 .studio-v2-content .ai-input{position:relative!important;transform:translateY(-18px)!important;margin-bottom:0!important;}
+html body #studioV2 .studio-v2-content .ai-panel{padding-bottom:2px!important;}
