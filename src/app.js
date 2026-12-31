@@ -115,6 +115,31 @@ editor.disabled=false;editor.readOnly=false;editor.addEventListener('input',()=>
 $('#runPreview').onclick=()=>$('#language').value==='UZCODE'?runUzcode():preview();$('#refreshPreview').onclick=preview;$('#openEditor').onclick=()=>{switchView('editor');setTimeout(()=>editor.focus(),180)};$('#sampleProject').onclick=()=>{files.html='<!doctype html>\\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yangi loyiha</title></head><body><main><h1>Yangi loyiha</h1><p>AI yordamida ilova yaratishni boshlang.</p></main></body></html>';files.css='body{font-family:Arial,sans-serif;margin:0;padding:32px;background:#f4f6fb;color:#172033}main{max-width:760px;margin:8vh auto;padding:32px;background:white;border-radius:24px}';files.js='console.log("Yangi loyiha tayyor");';active='html';setEditor();preview()};
 $('#newProject').onclick=()=>{if(confirm('Yangi loyiha ochilsinmi?')){files.html='<!doctype html>\n<html><head><meta charset="utf-8"></head><body><h1>Yangi loyiha</h1></body></html>';files.css='';files.js='';active='html';setEditor();preview()}};
 $('#importBtn')?.addEventListener('click',()=>$('#fileInput').click());\n$('#sidebarImportBtn')?.addEventListener('click',()=>$('#fileInput').click());\n$('#sidebarSettingsBtn')?.addEventListener('click',openSettings);\n$('#sidebarKeysBtn')?.addEventListener('click',()=>switchView('keys'));
+/* Mobile sidebar drawer: use the actual workspace sidebar, not the duplicate app drawer. */
+const workspaceSidebar=$('.app-shell > .sidebar');
+const workspaceScrim=$('#drawerScrim');
+function showWorkspaceSidebar(){
+ if(!workspaceSidebar)return;
+ workspaceSidebar.classList.add('mobile-open');
+ if(workspaceScrim)workspaceScrim.hidden=false;
+ $('#menuToggle')?.setAttribute('aria-expanded','true');
+}
+function hideWorkspaceSidebar(){
+ if(!workspaceSidebar)return;
+ workspaceSidebar.classList.remove('mobile-open');
+ if(workspaceScrim)workspaceScrim.hidden=true;
+ $('#menuToggle')?.setAttribute('aria-expanded','false');
+}
+$('#menuToggle')?.addEventListener('click',()=>{
+ if(window.matchMedia('(max-width:760px)').matches){
+  workspaceSidebar?.classList.contains('mobile-open')?hideWorkspaceSidebar():showWorkspaceSidebar();
+ }
+});
+workspaceScrim?.addEventListener('click',hideWorkspaceSidebar);
+workspaceSidebar?.querySelectorAll('[data-view-target]').forEach(btn=>btn.addEventListener('click',()=>{
+ if(window.matchMedia('(max-width:760px)').matches)hideWorkspaceSidebar();
+}));
+
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
 const modal=$('#settingsModal'),urlInput=$('#backendUrl'),feedback=$('#settingsFeedback');
 const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');
