@@ -469,3 +469,13 @@ button:active{transform:scale(.97)!important}
 /* Keep the API entry form available even after keys have been saved. */
 .profile-api-form{display:grid!important}
 .profile-api-form[hidden]{display:none!important}
+
+/* Restore original always-visible desktop workspace sidebar; keep mobile slide-out. */
+@media(min-width:761px){
+ .app-shell{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;gap:18px!important;max-width:1800px!important;margin:0 auto!important;padding:18px 24px 115px!important}
+ .app-shell>.sidebar{display:flex!important;position:sticky!important;top:18px!important;height:calc(100vh - 36px)!important;min-height:520px!important;overflow-y:auto!important;flex-direction:column!important;z-index:20!important}
+ .app-shell>.main{width:auto!important;min-width:0!important;max-width:1510px!important;margin:0 auto!important}
+ .app-drawer,.drawer-scrim{display:none!important}
+ .menu-toggle{display:none!important}
+}
+@media(max-width:760px){.app-shell{display:block!important;margin:0!important;padding:8px 8px calc(108px + env(safe-area-inset-bottom))!important}.app-shell>.sidebar{display:none!important}}
