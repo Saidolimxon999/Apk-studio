@@ -975,3 +975,17 @@ body .topbar[hidden] .avatar{
  min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
 }
 body #studioV2 .studio-v2-header{background-image:none!important}
+
+
+/* Final verified icon palette and header cleanup. */
+#studioV2 .studio-v2-header{display:flex!important;align-items:center!important;justify-content:flex-start!important;min-height:58px!important}
+#studioV2 .studio-v2-header>*:not(#menuToggle){display:none!important}
+#studioV2 .studio-v2-header #menuToggle{display:grid!important;place-items:center!important;flex:0 0 48px!important}
+#studioV2 .studio-v2-header #menuToggle span{display:block!important;width:21px!important;height:2px!important;border-radius:3px!important;background:#aeb4ba!important}
+#studioV2 svg,#studioV2 svg * ,#appDrawer svg,#appDrawer svg *{stroke:#aeb4ba!important;color:#aeb4ba!important}
+#studioV2 .ai-input button,#studioV2 .ai-input button svg,#studioV2 .ai-input button svg *{color:#c4c8cc!important;stroke:#c4c8cc!important}
+#appDrawer .app-menu-item{color:#d0d3d6!important}
+#appDrawer .app-menu-item>span:first-child{color:#aeb4ba!important}
+#studioV2 .ai-panel .ai-input{position:relative!important;top:-18px!important;transform:none!important;margin-bottom:20px!important}
+#studioV2 .ai-panel .ai-input>button{position:relative!important;top:-5px!important;transform:none!important}
+@media(max-width:760px){#studioV2 .ai-panel .ai-input{top:-22px!important;margin-bottom:22px!important}}
