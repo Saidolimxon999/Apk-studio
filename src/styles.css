@@ -1521,3 +1521,38 @@ html body .topbar .device-pill,
 html body .topbar [class*="icon"]:empty{
   display:none!important;
 }
+
+/* Final graphite palette and true hamburger strokes. */
+html body #studioV2 .studio-v2-header #menuToggle,
+html body #studioV2 .studio-v2-header #menuToggle:hover{
+ background:transparent!important;background-image:none!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;filter:none!important;
+}
+html body #studioV2 .studio-v2-header #menuToggle span{
+ width:21px!important;height:2px!important;min-height:2px!important;
+ border-radius:1px!important;background:#aeb4ba!important;box-shadow:none!important;
+}
+html body #studioV2 .studio-v2-chat-heading .studio-v2-title-particles{
+ z-index:3!important;pointer-events:none!important;
+}
+html body #studioV2 .studio-v2-chat-heading h1.particles-title-pending{
+ opacity:0!important;visibility:hidden!important;
+}
+html body #studioV2 .studio-v2-chat-heading h1.particles-title-revealed{
+ opacity:1!important;visibility:visible!important;
+}
+html body #studioV2 .studio-v2-content .ai-input .voice-btn,
+html body #studioV2 .studio-v2-content .ai-input #aiSend{
+ color:#c4c9ce!important;border-color:#41464b!important;
+ background:#292d31!important;box-shadow:inset 0 1px #ffffff0b!important;
+}
+html body #studioV2 .studio-v2-content .ai-input .voice-btn:hover,
+html body #studioV2 .studio-v2-content .ai-input #aiSend:hover{
+ background:#363b40!important;border-color:#626970!important;
+}
+html body #studioV2 .studio-v2-content .ai-input .studio-v2-attach{
+ order:-1!important;
+}
+html body #studioV2 .studio-v2-content .ai-input #aiSend{
+ transform:translateY(-2px)!important;
+}
