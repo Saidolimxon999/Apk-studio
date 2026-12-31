@@ -1,6 +1,6 @@
 const http=require('node:http');
 const {timingSafeEqual,randomBytes}=require('node:crypto');
-const providers=[require('./providers/gemini'),require('./providers/groq'),require('./providers/openrouter'),...require('./providers/compatible'),require('./providers/anthropic')];
+const providers=[require('./providers/gateway'),require('./providers/gemini'),require('./providers/groq'),require('./providers/openrouter'),...require('./providers/compatible'),require('./providers/anthropic')];
 const agents=require('./agents');
 const AdmZip=require('adm-zip');
 
@@ -9,7 +9,7 @@ const ACCESS=process.env.DEVSTUDIO_ACCESS_CODE||'';
 const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||process.env.ALLOWED_ORIGIN||'https://saidolimxon999.github.io').split(',').map(x=>x.trim()).filter(Boolean));
 allowedOrigins.add('https://localhost');
 allowedOrigins.add('capacitor://localhost');
-const ORDER=(process.env.AI_PROVIDER_ORDER||'gemini,groq,openrouter,openai,anthropic,deepseek,mistral,xai,together,fireworks,cerebras,sambanova,perplexity,huggingface,siliconflow').split(',').map(x=>x.trim().toLowerCase());
+const ORDER=(process.env.AI_PROVIDER_ORDER||'gateway,gemini,groq,openrouter,openai,anthropic,deepseek,mistral,xai,together,fireworks,cerebras,sambanova,perplexity,huggingface,siliconflow').split(',').map(x=>x.trim().toLowerCase());
 const WINDOW_MS=10*60*1000, MAX_REQUESTS=12, MAX_BODY=90000, MAX_IPS=5000;
 const hits=new Map();
 
@@ -37,7 +37,7 @@ function ready(){return ORDER.map(n=>providers.find(p=>p.name===n)).filter(p=>p&
 
 const providerActivity=new Map();
 const activityFeed=[];
-const providerLabels={gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow'};
+const providerLabels={gateway:'OpenAI-compatible Gateway',gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow'};
 function providerKeyCount(name){if(name==='gemini'){const values=[];for(let i=1;i<=20;i++){const v=process.env['GEMINI_API_KEY_'+i];if(v&&v.trim()&&!values.includes(v.trim()))values.push(v.trim())}for(const v of [process.env.GEMINI_API_KEY,process.env.GEMINI_API_KEY_2])if(v&&v.trim()&&!values.includes(v.trim()))values.push(v.trim());return Math.min(20,values.length)}const prefix=name.toUpperCase()+'_API_KEY';return [process.env[prefix],process.env[prefix+'_2']].filter(Boolean).length}
 function taskLabel(prompt,options){
  const s=String(prompt||'').toLowerCase();
