@@ -35,11 +35,11 @@
    sctx.fillText(particleHeading.textContent,w/2,h/2,w-24);
    const data=sctx.getImageData(0,0,w,h).data,targets=[];
    for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(data[(y*w+x)*4+3]>110)targets.push({x,y});
-   particles=targets.map(p=>({x:Math.random()*w,y:Math.random()*h,sx:Math.random()*w,sy:Math.random()*h,tx:p.x,ty:p.y,delay:Math.random()*1.15,size:.65+Math.random()*.55,phase:Math.random()*Math.PI*2}));
+   particles=targets.map(p=>({x:Math.random()*w,y:Math.random()*h,sx:Math.random()*w,sy:Math.random()*h,tx:p.x,ty:p.y,delay:Math.random()*.55,size:.65+Math.random()*.55,phase:Math.random()*Math.PI*2}));
    ctx.setTransform(dpr,0,0,dpr,0,0);
   };
   build();
-  const start=performance.now(),duration=6.2;
+  const start=performance.now(),duration=4.8;
   const draw=now=>{
    const elapsed=(now-start)/1000,w=canvas.width/(Math.min(window.devicePixelRatio||1,2)),h=canvas.height/(Math.min(window.devicePixelRatio||1,2));
    ctx.clearRect(0,0,w,h);
@@ -53,7 +53,7 @@
     ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill();
    }
    ctx.globalAlpha=1;ctx.shadowBlur=0;
-   if(elapsed<duration+1.0)raf=requestAnimationFrame(draw);
+   if(elapsed<duration+.7)raf=requestAnimationFrame(draw);
    else{
     particleHeading.classList.remove('particles-title-pending');
     particleHeading.classList.add('particles-title-revealed');
