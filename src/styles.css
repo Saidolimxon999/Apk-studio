@@ -408,3 +408,31 @@ button:active{transform:scale(.97)!important}
 .view-section.nav-view-enter{animation:navViewEnter .42s cubic-bezier(.2,.75,.25,1) both}
 @keyframes navViewEnter{from{opacity:0;transform:translateY(17px) scale(.992);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.nav-particle-transition,.nav-transition-title,.app-drawer,.view-section.nav-view-enter{transition:none!important;animation:none!important}}
+
+
+/* Final responsive layout: persistent desktop sidebar, mobile dot-menu drawer. */
+@media(min-width:761px){
+ .app-shell{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;gap:18px!important;max-width:none!important;margin:0!important;padding:18px 22px 36px!important}
+ .app-shell>.sidebar{display:flex!important;position:sticky!important;top:18px!important;height:calc(100vh - 36px)!important;min-height:520px!important;overflow-y:auto!important}
+ .app-shell>.main{min-width:0!important;max-width:1510px!important;margin:0 auto!important}
+ .app-drawer,.drawer-scrim{display:none!important}
+ .menu-toggle{display:none!important}
+ .top-actions{display:flex!important;align-items:center!important}
+ .sidebar nav{gap:5px!important}
+ .sidebar .nav-item{padding:10px 9px!important;font-size:11px!important}
+}
+@media(max-width:760px){
+ .app-shell{display:block!important;margin:0!important;padding:8px 8px calc(108px + env(safe-area-inset-bottom))!important}
+ .app-shell>.sidebar{display:none!important}
+ .app-shell>.main{width:100%!important;max-width:none!important}
+ .app-drawer{display:flex!important;flex-direction:column!important;z-index:1002!important;visibility:visible!important;opacity:0;filter:blur(7px);transition:transform .34s cubic-bezier(.2,.85,.2,1),opacity .25s ease,filter .3s ease!important}
+ .app-drawer.open{opacity:1!important;filter:blur(0)!important}
+ .menu-toggle{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:4px!important;width:42px!important;height:42px!important;min-width:42px!important;padding:8px!important}
+ .menu-toggle span{width:4px!important;height:4px!important;border-radius:50%!important;background:#f5f8ff!important;box-shadow:0 0 8px #fff8!important}
+ .top-actions{display:none!important}
+ .drawer-scrim{display:block;position:fixed;inset:0;z-index:1001;background:rgba(0,0,0,.58);backdrop-filter:blur(4px)}
+ .drawer-scrim[hidden]{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .nav-particle-transition,.nav-transition-title,.app-drawer,.view-section.nav-view-enter{transition:none!important;animation:none!important}
+}
