@@ -305,7 +305,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
  const form=document.getElementById('profileApiForm');if(!form)return;
  const count=document.getElementById('profileApiCount'),status=document.getElementById('profileApiStatus');
  const keyInput=document.getElementById('profileApiKey'),modelInput=document.getElementById('profileApiModel');
- const saveButton=document.getElementById('profileApiAdd'),pasteButton=document.getElementById('pasteGeminiApiKey');
+ const saveButton=document.getElementById('profileApiAdd'),verifyButton=document.getElementById('profileApiVerify'),pasteButton=document.getElementById('pasteGeminiApiKey');
  const STORAGE='devstudio-api-profiles',MAX_KEYS=20;
  let entries=[],saveTimer=0,verifyTimer=0,verifiedSignature='',busy=false;
  const read=()=>{for(const store of [localStorage,sessionStorage]){try{const raw=store.getItem(STORAGE);if(raw){const v=JSON.parse(raw);if(Array.isArray(v))return v}}catch{}}return []};
@@ -387,6 +387,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
   }catch(error){status.textContent='Buferdan olish imkoni bo‘lmadi. Kalitni maydonga qo‘lda joylang. '+error.message}
  }
  pasteButton?.addEventListener('click',pasteFromClipboard);
+ verifyButton?.addEventListener('click',async event=>{event.preventDefault();clearTimeout(saveTimer);clearTimeout(verifyTimer);const key=keyInput.value.trim().replace(/^[\"']|[\"']$/g,'');if(!key){status.textContent='Tekshirishdan oldin API kalitini kiriting.';keyInput.focus();return}keyInput.value=key;if(!upsertDraft(key,modelInput.value))return;verifyButton.disabled=true;verifyButton.textContent='Tekshirilmoqda…';try{await verifyKey()}finally{verifyButton.disabled=false;verifyButton.textContent='Qayta tekshirish'}});
  keyInput.addEventListener('input',()=>{
   verifiedSignature='';clearTimeout(saveTimer);clearTimeout(verifyTimer);
   const key=keyInput.value.trim();if(!key)return;
