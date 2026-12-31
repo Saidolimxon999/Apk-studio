@@ -391,47 +391,34 @@ async function loadKeyStatus(){
 $('#refreshKeys')?.addEventListener('click',loadKeyStatus);
 document.querySelector('[data-view-target="keys"]')?.addEventListener('click',loadKeyStatus);
 
-// Browser-side API vault: test each key, assign its role, and fail over automatically.
+// Simple Profile API: one key + selected Gemini model, saved locally.
 (()=>{
  const form=document.getElementById('profileApiForm');if(!form)return;
- const list=document.getElementById('profileApiList'),count=document.getElementById('profileApiCount'),reveal=document.getElementById('profileApiReveal');
+ const count=document.getElementById('profileApiCount'),status=document.getElementById('profileApiStatus');
+ const keyInput=document.getElementById('profileApiKey'),modelInput=document.getElementById('profileApiModel');
  let entries=[];try{entries=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{}
- const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const role=x=>{const m=(x.model||'').toLowerCase();return /embedding/.test(m)?'Matn vektorlashtirish':/image|imagen/.test(m)?'Rasm yaratish/tahlil':/flash/.test(m)?'Tezkor chat, kod va xatolarni tuzatish':'Matn, kod va umumiy AI vazifalari'};
- function save(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries));updateGeminiCount();if(typeof updateBackendStatus==='function')updateBackendStatus()}
- function updateGeminiCount(){const good=entries.filter(x=>x.lastStatus==='ok').length,bad=entries.filter(x=>x.lastStatus==='error').length;count.textContent=entries.length+' API · '+good+' faol'+(bad?' · '+bad+' xato':' · '+entries.filter(x=>x.lastStatus==='new').length+' tekshirilmagan')}
- function draw(){
-  updateGeminiCount();form.hidden=false;reveal.hidden=true;
-  list.innerHTML=entries.length?entries.map((x,i)=>'<article class="profile-api-item"><div><b>'+esc(x.name)+'</b><small>Google Gemini · '+esc(x.model)+'</small><p>Vazifasi: '+esc(role(x))+'</p><small>Holat: '+esc(x.lastStatus==='ok'?'✓ Ishlayapti':x.lastStatus==='error'?'✕ Xatolik':x.lastStatus==='checking'?'Tekshirilmoqda…':'Hali tekshirilmagan')+' · Oxirgi sinov: '+esc(x.lastChecked||'yo‘q')+'</small><small>Kalit: ••••••••••</small></div><div class="profile-api-actions"><button type="button" class="secondary" data-api-test="'+i+'">Tekshirish</button><button type="button" class="secondary profile-api-delete" data-api-delete="'+i+'">O‘chirish</button></div></article>').join(''):'<div class="key-empty">API ulanmagan. Google Gemini kalitini qo‘shing.</div>';
- }
- async function testOne(i){
-  const x=entries[i];if(!x)return;
-  x.lastStatus='checking';draw();
+ const active=entries.find(x=>x.type==='gemini'&&x.key)||entries[0];
+ if(active){keyInput.value=active.key||'';modelInput.value=active.model||'gemini-2.5-flash';count.textContent='API saqlangan';status.textContent='Saqlangan model: '+modelInput.options[modelInput.selectedIndex]?.text+' · Kalit yashirilgan'}
+ function saveEntries(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries));window.updateGeminiCount?.();if(typeof updateBackendStatus==='function')updateBackendStatus()}
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const key=keyInput.value.trim(),model=modelInput.value;
+  if(!key||!model){status.textContent='API Key va modelni kiriting.';return}
+  entries=[{name:'My API',type:'gemini',endpoint:'',model,key,lastStatus:'checking',lastChecked:''}];
+  saveEntries();count.textContent='Tekshirilmoqda…';status.textContent='API tekshirilmoqda…';document.getElementById('profileApiAdd').disabled=true;
   try{
-   const model=x.model||'gemini-2.5-flash';
-   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':x.key},body:JSON.stringify({contents:[{parts:[{text:'Javob: OK'}]}],generationConfig:{maxOutputTokens:8,temperature:0}}),cache:'no-store'});
-   const data=await res.json().catch(()=>({}));
-   if(!res.ok)throw new Error(data.error?.message||'HTTP '+res.status);
-   x.lastStatus='ok';x.lastError='';x.lastChecked=new Date().toLocaleString('uz-UZ');x.lastLatency='OK';
-   localStorage.setItem('devstudio-active-gemini',String(i));
-  }catch(err){x.lastStatus='error';x.lastError=String(err.message||err).slice(0,220);x.lastChecked=new Date().toLocaleString('uz-UZ')}
-  save();draw();
-  const aiNote=document.getElementById('aiNote');if(aiNote)aiNote.textContent=x.lastStatus==='ok'?x.name+' API ishlayapti. AI vazifalar uchun tayyor.':x.name+' API xatosi: '+x.lastError;
- }
- form.addEventListener('submit',e=>{
-  e.preventDefault();
-  const name=document.getElementById('profileApiName').value.trim(),model=document.getElementById('profileApiModel').value.trim(),key=document.getElementById('profileApiKey').value.trim();
-  if(!name||!model||!key)return;
-  entries.push({name,type:'gemini',endpoint:'',model,key,lastStatus:'new',lastChecked:''});save();form.reset();document.getElementById('profileApiModel').value='gemini-2.5-flash';draw();testOne(entries.length-1);
+   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:'Javob: OK'}]}],generationConfig:{maxOutputTokens:8,temperature:0}}),cache:'no-store'});
+   const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error?.message||'HTTP '+res.status);
+   entries[0].lastStatus='ok';entries[0].lastError='';entries[0].lastChecked=new Date().toLocaleString('uz-UZ');localStorage.setItem('devstudio-active-gemini','0');saveEntries();count.textContent='API tayyor';status.textContent='✓ API Key saqlandi. '+model+' ishlayapti — AI bilan ishlashingiz mumkin.';
+  }catch(err){entries[0].lastStatus='error';entries[0].lastError=String(err.message||err).slice(0,220);entries[0].lastChecked=new Date().toLocaleString('uz-UZ');saveEntries();count.textContent='API xatosi';status.textContent='Kalit saqlandi, lekin tekshiruv xato berdi: '+entries[0].lastError}
+  finally{document.getElementById('profileApiAdd').disabled=false}
  });
- reveal.addEventListener('click',()=>{form.hidden=false;reveal.hidden=true;document.getElementById('profileApiKey').focus()});
- list.addEventListener('click',e=>{
-  const test=e.target.closest('[data-api-test]');if(test){testOne(Number(test.dataset.apiTest));return}
-  const del=e.target.closest('[data-api-delete]');if(del){entries.splice(Number(del.dataset.apiDelete),1);save();draw()}
+ document.querySelector('[data-view-target="profile"]')?.addEventListener('click',()=>{
+  try{entries=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{entries=[]}
+  const x=entries.find(p=>p.type==='gemini'&&p.key)||entries[0];
+  if(x){keyInput.value=x.key||'';modelInput.value=x.model||'gemini-2.5-flash';count.textContent=x.lastStatus==='ok'?'API tayyor':x.lastStatus==='error'?'API xatosi':'API saqlangan';status.textContent=x.lastStatus==='ok'?'Saqlangan API ishlayapti · '+x.model:x.lastError||'Saqlangan API ma’lumotlari yuklandi.'}
  });
- document.getElementById('profileApiClear')?.addEventListener('click',()=>{if(confirm('Barcha API profillar o‘chirilsinmi?')){entries=[];save();draw()}});
- document.querySelector('[data-view-target="profile"]')?.addEventListener('click',draw);
- window.updateGeminiCount=updateGeminiCount;window.refreshProfileApis=draw;draw();
+ window.updateGeminiCount=()=>{count.textContent=entries.some(x=>x.type==='gemini'&&x.key)?'API saqlangan':'API ulanmagan'};
+ window.refreshProfileApis=()=>{};
 })();
 // Built-in local self-check, safe auto-repair, and feature creation shortcut (Gemini direct).
 (()=>{
