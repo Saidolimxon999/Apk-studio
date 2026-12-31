@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apk-studio-pwa-v22';
+const CACHE_NAME = 'apk-studio-pwa-v23';
 const APP_SHELL = [
   './',
   './index.html',
