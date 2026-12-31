@@ -1182,3 +1182,75 @@ html body .brand-mark{
 }
 html body .nav-item.active{color:#d0d3d6!important}
 html body .nav-item.active .nav-icon{color:#aeb4ba!important}
+
+
+/* ACTUAL LEGACY APP GRAPHITE THEME — final override for the visible UI */
+:root,body,.app-shell,.main{
+ --cyan:#aeb4ba!important;--blue:#aeb4ba!important;--primary:#aeb4ba!important;
+ --accent:#aeb4ba!important;--purple:#aeb4ba!important;--violet:#aeb4ba!important;
+}
+html body .topbar .avatar,
+html body .topbar .top-actions .avatar{
+ display:none!important;visibility:hidden!important;width:0!important;height:0!important;
+ min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
+}
+html body .topbar{display:flex!important;align-items:center!important;gap:14px!important}
+html body .topbar .menu-toggle{
+ display:flex!important;flex:0 0 44px!important;width:44px!important;height:44px!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:5px!important;background:linear-gradient(145deg,#454a4f,#25292d)!important;
+ border:1px solid #626970!important;box-shadow:inset 0 1px #ffffff18,0 6px 18px #0007!important;
+}
+html body .topbar .menu-toggle span{
+ display:block!important;width:20px!important;min-width:20px!important;height:2px!important;min-height:2px!important;
+ border-radius:3px!important;background:#c4c8cc!important;box-shadow:none!important;
+}
+html body .topbar .menu-toggle[aria-expanded="true"] span{background:#e0e3e6!important}
+html body .brand b,html body .welcome-copy h2 span,
+html body .eyebrow-dot,html body .hero-kicker i,
+html body .nav-icon,html body .stat-icon,html body .stat-icon *,
+html body .float-chip,html body .file-tab.selected,
+html body .app-menu-item,html body .app-menu-item *,
+html body .settings-link,html body .preview-toolbar button,
+html body .icon-btn,html body .close-modal,
+html body .profile-api-toolbar,html body .profile-api-item small{
+ color:#aeb4ba!important;text-shadow:none!important;filter:grayscale(1)!important;
+}
+html body button svg,html body button svg *,
+html body [role="button"] svg,html body [role="button"] svg *{
+ color:#aeb4ba!important;stroke:#aeb4ba!important;filter:grayscale(1)!important;
+}
+html body .nav-item.active,html body .nav-item:hover,
+html body .app-menu-item.active,html body .app-menu-item:hover,
+html body .file-tab.selected,html body .float-chip,
+html body .stat-icon.cyan,html body .stat-icon.violet{
+ background:#303438!important;background-image:linear-gradient(145deg,#41464b,#292d31)!important;
+ border-color:#626970!important;box-shadow:inset 0 1px #ffffff12,0 5px 16px #0006!important;
+}
+html body .primary,html body .new-project,html body .btn-primary,
+html body .run-btn,html body .drawer-action{
+ background:#34393e!important;background-image:linear-gradient(145deg,#4a5056,#292e33)!important;
+ color:#d0d3d6!important;border:1px solid #626970!important;
+ box-shadow:inset 0 1px #ffffff18,0 7px 20px #0007!important;
+}
+html body .primary *,html body .new-project *,html body .btn-primary *,
+html body .run-btn *,html body .drawer-action *{color:#d0d3d6!important;stroke:#d0d3d6!important}
+html body .menu-toggle,html body .drawer-close,
+html body .secondary,html body .icon-btn,
+html body .profile-api-actions button,html body .preview-toolbar button{
+ border-color:#555c63!important;
+}
+html body .app-drawer{
+ background:linear-gradient(155deg,#252a2f,#111417)!important;
+ border-color:#454b51!important;
+}
+html body .app-menu-item.active,html body .app-menu-item:hover{
+ background:linear-gradient(100deg,#41464b,#292d31)!important;
+ border-color:#626970!important;box-shadow:inset 3px 0 #aeb4ba!important;
+ color:#e0e3e6!important;
+}
+html body input:focus,html body textarea:focus,html body select:focus,
+html body button:focus-visible{outline-color:#858c93!important;border-color:#858c93!important}
+html body .sidebar-quick-actions .quick-action:hover{
+ border-color:#626970!important;background:#303438!important;box-shadow:0 7px 22px #0008!important;
+}
