@@ -146,17 +146,6 @@
         <div class="repo-status" id="profileApiStatus" role="status">API Key va model tanlang.</div>
         <p class="game-note">Kalit brauzer xotirasida saqlanadi. Shu qurilmaga kirish huquqi bor odam kalitni topishi mumkin.</p>
       </section>
-      <section class="panel glass api-keys-panel view-section" data-view="keys">
-        <div class="panel-head"><div><span class="eyebrow">SECURE PROVIDER MONITOR</span><h3>API Key boshqaruvi</h3></div><button class="secondary" id="refreshKeys" type="button">↻ Yangilash</button></div>
-        <p class="muted">Sayt va DevStudio backend orqali ulangan ilovalar foydalanadigan AI provayderlarining serverdagi holati. Maxfiy kalitlar hech qachon bu sahifaga yuborilmaydi.</p>
-        <div class="key-summary-grid"><article class="key-summary"><span>SOZLANGAN PROVAYDERLAR</span><b id="keyProviderCount">—</b></article><article class="key-summary"><span>JAMI API KALITLAR</span><b id="keyTotalCount">—</b></article><article class="key-summary"><span>HOZIR ISHLAYOTGAN</span><b id="keyActiveCount">—</b></article></div>
-        <div class="key-section-title"><h4>Provayderlar</h4><span id="keysUpdatedAt">Hali tekshirilmagan</span></div>
-        <div class="key-provider-grid" id="keyProviderGrid"><div class="key-empty">Backend bilan ulanib, holat olinmoqda…</div></div>
-        <div class="key-section-title"><h4>Oxirgi AI faoliyati</h4><span>Server kuzatuvi</span></div>
-        <div class="key-activity-list" id="keyActivityList"><div class="key-empty">Hozircha faoliyat qaydi yo‘q.</div></div>
-        <p class="game-note">Har bir API kaliti alohida tekshiriladi. AI ishlaydigan kalitni avtomatik tanlaydi; xato yoki kvota tugasa keyingisiga o‘tadi. Kalitlar faqat ushbu brauzer qurilmasida saqlanadi.</p>
-        <div class="repo-status" id="keysStatus">Server provayderlari monitoringi ixtiyoriy. Profil ichidagi Gemini API lar bevosita tekshiriladi.</div>
-      </section>
       <section class="panel glass repo-health-panel view-section" data-view="github">
         <div class="panel-head"><div><span class="eyebrow">GITHUB REPOSITORY GUARDIAN</span><h3>Auto-Diagnostika va Auto-Fix</h3></div><span class="soon">AUTO DIAGNOSTIKA</span></div>
         <p class="muted">GitHub’dagi kodni tekshiradi, AI xatolarni tahlil qiladi va xavfsiz tuzatishlarni alohida branch orqali Pull Request qilib yuboradi. Asosiy main branch bevosita o‘zgartirilmaydi.</p>
@@ -176,9 +165,9 @@
       <section class="panel glass agents-panel view-section" data-view="agents"><div class="panel-head"><div><span class="eyebrow">05 / MULTI-AGENT ORCHESTRATOR</span><h3>20 ta AI mutaxassis agent</h3></div><span class="soon">BIR ORKESTRATOR · 20 ROL</span></div><p class="muted">Agent rollari bitta AI so‘rovida muvofiqlashtiriladi, shuning uchun har bir topshiriqda 20 ta alohida API chaqiruvi ketmaydi.</p><div class="agent-grid" id="agentGrid"></div></section>
       <section class="bottom-grid view-section" data-view="ai">
         <article class="panel glass ai-panel"><div class="panel-head"><div><span class="eyebrow">03 / AI DEVELOPER</span><h3>AI yordamchi <span class="sparkle">✦</span></h3></div><span class="soon" id="aiBadge">GEMINI API KERAK</span></div>
-          <p class="muted">Gemini API kalitini qo‘shing va backend o‘rnatmasdan AI bilan ishlang.</p>
-          <div class="ai-messages" id="aiMessages"><div class="ai-welcome"><span class="ai-avatar">✦</span><span>Salom! Gemini API kalitini ulang — kodni tahlil qilish, yozish va xatolarni tuzatishga tayyorman. Backend majburiy emas.</span></div></div>
-          <div class="ai-input"><textarea id="aiPrompt" rows="1" placeholder="APK Studio" autocomplete="off"></textarea><button id="voiceInput" class="voice-btn" type="button" aria-label="Ovoz bilan gapirish" title="Ovoz bilan gapirish"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button><button id="voiceOutput" class="voice-btn voice-output-on" type="button" aria-label="Ovozli javobni yoqish yoki o‘chirish" title="Ovozli javob yoqilgan"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg></button><button id="aiSend" aria-label="Yuborish" title="Yuborish"><svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5.5 16-3.2-6.8L4 12Z"/><path d="m11.3 13.2 4.4-4.4"/></svg></button></div><div class="ai-note" id="aiNote">Mikrofon va ovozli javob brauzer imkoniyatlariga bog‘liq. API kalitini bu sahifaga yozmang.</div><button class="secondary" id="apiSwitchRetry" type="button" hidden>↻ Boshqa API bilan qayta urinish</button>
+          <p class="muted">Gemini API kaliti orqali bevosita ishlaydi. Alohida server kerak emas.</p>
+          <div class="ai-messages" id="aiMessages"><div class="ai-welcome"><span class="ai-avatar">✦</span><span>Salom! Gemini API kalitini ulang — kodni tahlil qilish, yozish va xatolarni tuzatishga tayyorman. Gemini API bevosita ulanadi.</span></div></div>
+          <div class="ai-input"><textarea id="aiPrompt" rows="1" placeholder="APK Studio" autocomplete="off"></textarea><button id="voiceInput" class="voice-btn" type="button" aria-label="Ovoz bilan gapirish" title="Ovoz bilan gapirish"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button><button id="voiceOutput" class="voice-btn voice-output-on" type="button" aria-label="Ovozli javobni yoqish yoki o‘chirish" title="Ovozli javob yoqilgan"><svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg></button><button id="aiSend" aria-label="Yuborish" title="Yuborish"><svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5.5 16-3.2-6.8L4 12Z"/><path d="m11.3 13.2 4.4-4.4"/></svg></button></div><div class="ai-note" id="aiNote">Mikrofon va ovozli javob brauzer imkoniyatlariga bog‘liq. API kalitini Profil bo‘limida saqlang.</div><button class="secondary" id="apiSwitchRetry" type="button" hidden>↻ Boshqa API bilan qayta urinish</button>
           <section class="freefall-bridge" id="freefallBridge" aria-label="Freefall kompyuter yordamchisi">
             <div class="freefall-bridge-head"><div><span class="eyebrow">FREEFALL · LOCAL COMPANION</span><h4>Kompyuter yordamchisi</h4></div><span class="freefall-status" id="freefallStatus">Ulanmagan</span></div>
             <div class="freefall-bridge-connect"><input id="freefallUrl" type="url" spellcheck="false" value="ws://127.0.0.1:8765/v1/session" aria-label="Freefall WebSocket manzili"><button class="secondary" id="freefallConnect" type="button">Ulash</button><button class="secondary" id="freefallDisconnect" type="button" disabled>Uzish</button></div>
@@ -190,14 +179,14 @@
           </section>
         </article>
         <article class="panel glass health-panel"><div class="panel-head"><div><span class="eyebrow">04 / PROJECT HEALTH</span><h3>Loyiha holati</h3></div><span class="health">● LOKAL</span></div>
-          <div class="health-row"><span>HTML live preview</span><b>Faol</b></div><div class="health-row"><span>Fayllarni saqlash</span><b>Faol</b></div><div class="health-row"><span>AI backend</span><b class="pending" id="backendHealth">Ulanmagan</b></div><div class="health-row"><span>AI fayl tahriri</span><b class="pending">Faol</b></div><div class="health-row"><span>APK build</span><b class="pending">GitHub Actions</b></div>
-          <button class="settings-link" id="healthSettings">AI ulanishini sozlash <span>→</span></button>
+          <div class="health-row"><span>HTML live preview</span><b>Faol</b></div><div class="health-row"><span>Fayllarni saqlash</span><b>Faol</b></div><div class="health-row"><span>Gemini API</span><b class="pending" id="backendHealth">Ulanmagan</b></div><div class="health-row"><span>AI fayl tahriri</span><b class="pending">Faol</b></div><div class="health-row"><span>APK build</span><b class="pending">GitHub Actions</b></div>
+          <button class="settings-link" id="healthSettings">Gemini API kalitlarini boshqarish <span>→</span></button>
         </article>
       </section>
       <footer>DEVSTUDIO AI <span>·</span> V1.0 <span>·</span> DESIGNED TO BUILD</footer>
     </main>
   </div>
-<div class="drawer-scrim" id="drawerScrim" hidden></div><aside class="app-drawer glass" id="appDrawer" aria-label="Asosiy menyu" aria-hidden="true"><div class="drawer-head"><div class="brand"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>HAMMA BO‘LIMLAR</small></span></div><button id="drawerClose" class="drawer-close" type="button" aria-label="Yopish">×</button></div><button class="drawer-action primary" id="drawerNewProject" type="button">＋ Yangi loyiha</button><nav class="drawer-nav"><button class="app-menu-item active" data-view-target="home">⌂ <span>Asosiy sahifa</span></button><button class="app-menu-item" data-view-target="editor">⌘ <span>Kod muharriri</span></button><button class="app-menu-item" data-view-target="agents">✦ <span>AI agentlar</span></button><button class="app-menu-item" data-view-target="lab">▣ <span>Telefon / PC sinov</span></button><button class="app-menu-item" data-view-target="ai">◉ <span>AI yordamchi</span></button><button class="app-menu-item" data-view-target="game">🎮 <span>Game Studio</span></button><button class="app-menu-item" data-view-target="github">⌘ <span>GitHub diagnostika</span></button><button class="app-menu-item" data-view-target="profile">♙ <span>API kalitlarim</span></button><button class="app-menu-item" data-view-target="keys">⌁ <span>Server API holati</span></button></nav><div class="drawer-divider"></div><button class="app-menu-item" id="drawerImport">⇧ <span>Fayl import qilish</span></button><button class="app-menu-item" id="drawerSettings">⚙ <span>AI / Backend sozlamalari</span></button><div class="drawer-foot"><i></i> API kalitlari va vazifalar bir joyda</div></aside>
+<div class="drawer-scrim" id="drawerScrim" hidden></div><aside class="app-drawer glass" id="appDrawer" aria-label="Asosiy menyu" aria-hidden="true"><div class="drawer-head"><div class="brand"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>HAMMA BO‘LIMLAR</small></span></div><button id="drawerClose" class="drawer-close" type="button" aria-label="Yopish">×</button></div><button class="drawer-action primary" id="drawerNewProject" type="button">＋ Yangi loyiha</button><nav class="drawer-nav"><button class="app-menu-item active" data-view-target="home">⌂ <span>Asosiy sahifa</span></button><button class="app-menu-item" data-view-target="editor">⌘ <span>Kod muharriri</span></button><button class="app-menu-item" data-view-target="agents">✦ <span>AI agentlar</span></button><button class="app-menu-item" data-view-target="lab">▣ <span>Telefon / PC sinov</span></button><button class="app-menu-item" data-view-target="ai">◉ <span>AI yordamchi</span></button><button class="app-menu-item" data-view-target="game">🎮 <span>Game Studio</span></button><button class="app-menu-item" data-view-target="github">⌘ <span>GitHub diagnostika</span></button><button class="app-menu-item" data-view-target="profile">♙ <span>API kalitlarim</span></button></nav><div class="drawer-divider"></div><button class="app-menu-item" id="drawerImport">⇧ <span>Fayl import qilish</span></button><button class="app-menu-item" id="drawerSettings">⚙ <span>Gemini API kalitlari</span></button><div class="drawer-foot"><i></i> API kalitlari va vazifalar bir joyda</div></aside>
   <nav class="bottom-nav glass" aria-label="Asosiy navigatsiya">
     <button class="bottom-nav-item active" data-view-target="home"><span>⌂</span><small>Asosiy</small></button>
     <button class="bottom-nav-item" data-view-target="editor"><span>⌘</span><small>Muharrir</small></button>
@@ -207,21 +196,9 @@
     <button class="bottom-nav-item" data-view-target="game"><span>🎮</span><small>Game Studio</small></button>
     <button class="bottom-nav-item" data-view-target="github"><span>⌘</span><small>GitHub AI</small></button>
     <button class="bottom-nav-item" data-view-target="profile"><span>♙</span><small>Profil API</small></button>
-    <button class="bottom-nav-item" data-view-target="keys"><span>⌁</span><small>API Keys</small></button>
+    
   </nav>
 
-  <div class="modal-backdrop" id="settingsModal" hidden>
-    <section class="settings-modal glass" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <div class="modal-head"><div><span class="eyebrow">CONFIGURATION</span><h2 id="settingsTitle">AI ulanish sozlamalari</h2></div><button class="close-modal" id="closeSettings" aria-label="Yopish">×</button></div>
-      <div class="security-callout"><span>🔐</span><p><b>Gemini API kalitini kiriting.</b><br>Kalit ushbu brauzerda saqlanadi. Umumiy qurilmada saqlamang.</p></div>
-      <label for="directGeminiKey">Gemini API Key</label><input class="settings-input" id="directGeminiKey" type="password" autocomplete="off" placeholder="AIza..." />
-      <label for="directGeminiModel">Model tanlash</label><select class="settings-input" id="directGeminiModel"><option value="gemini-3.5-flash">Gemini 3.5 Flash</option><option value="gemini-3.0-pro">Gemini 3 Pro (agar mavjud bo‘lsa)</option><option value="gemini-3.0-flash">Gemini 3 Flash (agar mavjud bo‘lsa)</option><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-pro">Gemini 2.5 Pro</option><option value="gemini-2.0-flash">Gemini 2.0 Flash</option><option value="gemini-1.5-pro">Gemini 1.5 Pro (agar mavjud bo‘lsa)</option><option value="gemini-1.5-flash">Gemini 1.5 Flash (agar mavjud bo‘lsa)</option></select>
-      <p class="field-help">Google AI Studio kalitini kiriting. Modelni tanlang va saqlang — backend URL kerak emas.</p>
-      <div class="modal-actions"><button class="secondary" id="testBackend">API’ni tekshirish</button><button class="primary" id="saveBackend">Saqlash</button></div>
-      <div class="settings-feedback" id="settingsFeedback" role="status">Hozircha backend ulanmagan.</div>
-      <div class="modal-foot">API kalitini himoyalash bo‘yicha: <a href="https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety" target="_blank" rel="noopener">OpenAI xavfsizlik tavsiyalari ↗</a></div>
-    </section>
-  </div>
   <div class="modal-backdrop" id="apkModal" hidden>
     <section class="settings-modal glass apk-modal" role="dialog" aria-modal="true" aria-labelledby="apkTitle">
       <div class="modal-head"><div><span class="eyebrow">ANDROID BUILD STUDIO</span><h2 id="apkTitle">Loyihani APK qilish</h2></div><button class="close-modal" id="closeApk" aria-label="Yopish">×</button></div>
@@ -232,70 +209,10 @@
       <div class="apk-size" id="apkSize">Taxminiy APK hajmi hisoblanmoqda…</div>
       <div class="settings-feedback" id="apkFeedback" role="status">Tayyor.</div>
       <div class="modal-actions"><button class="primary" id="startApkBuild">⬇ Android APK yig‘ish va yuklash</button></div>
-      <div class="modal-foot">Build uchun backendda GitHub Actions ruxsati sozlangan bo‘lishi kerak. Yakuniy APK Android qurilmaga mos debug imzosida yig‘iladi.</div>
+      <div class="modal-foot">Cloud APK build serveri ushbu versiyada mavjud emas. Yakuniy APK Android qurilmaga mos debug imzosida yig‘iladi.</div>
     </section>
   </div>
   <input type="file" id="fileInput" hidden accept=".html,.htm,.txt,.css,.js,.json">
-  <script>
-  // Standalone navigation + settings fallback. Works even if src/app.js fails to load.
-  (() => {
-    const nav = document.querySelector('.bottom-nav');
-    const modal = document.getElementById('settingsModal');
-    const openSettings = () => {
-      if (!modal) return;
-      const url = document.getElementById('backendUrl');
-      const code = document.getElementById('accessCode');
-      const feedback = document.getElementById('settingsFeedback');
-      if (url && !url.value) url.value = localStorage.getItem('devstudio-backend-url') || 'https://devstudio-access-code.onrender.com';
-      if (code) code.value = sessionStorage.getItem('devstudio-access-code') || '';
-      if (feedback) feedback.textContent = 'Backend manzili va shaxsiy ulanish kodini tekshiring.';
-      modal.hidden = false;
-      document.body.style.overflow = 'hidden';
-    };
-    const closeSettings = () => {
-      if (modal) modal.hidden = true;
-      document.body.style.overflow = '';
-    };
-    document.addEventListener('click', event => {
-      const target = event.target.closest('#openSettings, #settingsShortcut, #healthSettings');
-      if (target) { event.preventDefault(); openSettings(); return; }
-      if (event.target.closest('#closeSettings')) { event.preventDefault(); closeSettings(); return; }
-      if (modal && event.target === modal) closeSettings();
-    }, true);
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && modal && !modal.hidden) closeSettings();
-    });
-    if (!nav) return;
-    const show = (view) => {
-      const sections = document.querySelectorAll('.view-section[data-view]');
-      if (![...sections].some(section => section.dataset.view === view)) return;
-      sections.forEach(section => { section.hidden = section.dataset.view !== view; });
-      nav.querySelectorAll('[data-view-target]').forEach(button => {
-        const active = button.dataset.viewTarget === view;
-        button.classList.toggle('active', active);
-        button.setAttribute('aria-current', active ? 'page' : 'false');
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-    nav.addEventListener('click', event => {
-      if (window.__devstudioAppNavigation) return;
-      const button = event.target.closest('button[data-view-target]');
-      if (!button || !nav.contains(button)) return;
-      event.preventDefault();
-      show(button.dataset.viewTarget);
-    }, true);
-    nav.querySelectorAll('button[data-view-target]').forEach(button => {
-      button.addEventListener('keydown', event => {
-        if (window.__devstudioAppNavigation) return;
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          show(button.dataset.viewTarget);
-        }
-      });
-    });
-    show('home');
-  })();
-  </script>
 
   <script id="devstudioIntroScript">
   (()=>{
