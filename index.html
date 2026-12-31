@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles.css?v=chat-expand-6">
+  <link rel="stylesheet" href="src/styles.css?v=profile-api-50">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -109,6 +109,21 @@
       </section>
 
       <section class="panel glass simulator-panel view-section" data-view="lab"><div class="panel-head"><div><span class="eyebrow">DEVICE LAB</span><h3>Telefon va kompyuter simulyatori</h3></div><div class="sim-controls"><button class="secondary selected" data-simulator="desktop">▣ Kompyuter</button><button class="secondary" data-simulator="phone">▯ Telefon</button></div></div><div class="sim-stage"><div class="sim-caption" id="simulatorLabel">Kompyuter simulyatori · Desktop</div><p>Preview oynasini telefon yoki kompyuter o‘lchamida tekshiring. Bu UI/responsive simulyator; haqiqiy Android yoki Windows emulyatori emas.</p><iframe id="simulatorPreview" title="Telefon va kompyuter simulyatori" sandbox="allow-scripts"></iframe></div></section>
+      <section class="panel glass profile-api-panel view-section" data-view="profile">
+        <div class="panel-head"><div><span class="eyebrow">PROFILE / API VAULT</span><h3>Profil — API boshqaruvi</h3></div><span class="soon" id="profileApiCount">0 / 50 API</span></div>
+        <p class="muted">50 tagacha API profilini nomi, endpointi, modeli va kaliti bilan qo‘shish mumkin. API kalitlari ushbu brauzer sessiyasida saqlanadi, serverga yuborilmaydi.</p>
+        <form id="profileApiForm" class="profile-api-form">
+          <label>API nomi<input id="profileApiName" required maxlength="50" placeholder="Masalan: Gemini asosiy"></label>
+          <label>API turi<select id="profileApiType"><option value="openai-compatible">OpenAI-compatible</option><option value="gemini">Google Gemini</option><option value="custom">Boshqa / Custom</option></select></label>
+          <label>Endpoint URL<input id="profileApiEndpoint" type="url" placeholder="https://api.example.com/v1"></label>
+          <label>Model nomi<input id="profileApiModel" required maxlength="120" placeholder="gpt-4o-mini"></label>
+          <label>API kaliti<input id="profileApiKey" type="password" required autocomplete="off" placeholder="API key"></label>
+          <button class="primary" type="submit" id="profileApiAdd">＋ API qo‘shish</button>
+        </form>
+        <div class="profile-api-toolbar"><span>Qo‘shilgan API profillari</span><button class="secondary" id="profileApiClear" type="button">Hammasini o‘chirish</button></div>
+        <div class="profile-api-list" id="profileApiList"><div class="key-empty">Hali API qo‘shilmagan.</div></div>
+        <p class="game-note">Xavfsizlik: kalitlar faqat sahifa ochiq turgan sessiyada saqlanadi va refresh yoki sahifani yopishda o‘chadi. Bu profil ro‘yxati hozircha AI backend provayderlariga avtomatik ulanmaydi. Maxfiy API kalitlarini ommaviy yoki ishonchsiz qurilmada kiritmang.</p>
+      </section>
       <section class="panel glass api-keys-panel view-section" data-view="keys">
         <div class="panel-head"><div><span class="eyebrow">SECURE PROVIDER MONITOR</span><h3>API Key boshqaruvi</h3></div><button class="secondary" id="refreshKeys" type="button">↻ Yangilash</button></div>
         <p class="muted">Sayt va DevStudio backend orqali ulangan ilovalar foydalanadigan AI provayderlarining serverdagi holati. Maxfiy kalitlar hech qachon bu sahifaga yuborilmaydi.</p>
@@ -168,6 +183,7 @@
     <button class="bottom-nav-item" data-view-target="ai"><span>◉</span><small>AI yordamchi</small></button>
     <button class="bottom-nav-item" data-view-target="game"><span>🎮</span><small>Game Studio</small></button>
     <button class="bottom-nav-item" data-view-target="github"><span>⌘</span><small>GitHub AI</small></button>
+    <button class="bottom-nav-item" data-view-target="profile"><span>♙</span><small>Profil API</small></button>
     <button class="bottom-nav-item" data-view-target="keys"><span>⌁</span><small>API Keys</small></button>
   </nav>
 
@@ -316,7 +332,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=chat-expand-6"></script>
+  <script src="src/app.js?v=profile-api-50"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js"></script>
   <script src="src/ai-toolkit.js"></script>
