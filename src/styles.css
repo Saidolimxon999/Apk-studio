@@ -1653,3 +1653,7 @@ html body #studioV2 .studio-v2-header #menuToggle{display:flex!important;visibil
 html body #studioV2 .studio-v2-header #menuToggle span{display:block!important;width:22px!important;height:2px!important;min-height:2px!important;border-radius:2px!important;background:#aeb4ba!important;}
 html body #studioV2 .studio-v2-header .studio-v2-chat-heading{display:flex!important;visibility:visible!important;opacity:1!important;flex:1!important;width:auto!important;min-height:40px!important;margin:0!important;padding:0!important;}
 html body #studioV2 .studio-v2-content .ai-input{transform:translateY(-7px)!important;margin-bottom:0!important;}
+
+
+/* Final composer position: move the entire bottom input panel lower. */
+html body #studioV2 .studio-v2-content .ai-panel .ai-input{transform:translateY(8px)!important;margin-bottom:0!important;}
