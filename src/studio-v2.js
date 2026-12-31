@@ -14,7 +14,7 @@
  '<section class="studio-v2-page" data-page-view="emulator"><div class="studio-v2-page-title"><span class="eyebrow">PREVIEW · TEST · EXPORT</span><h1>Emulyator</h1><p>Yaratilgan loyihani ishga tushiring, tekshiring va yuklab oling.</p></div><div id="studioV2EditorMount"></div><div id="studioV2SimulatorMount"></div><div class="studio-v2-note">Bu sahifadagi preview brauzer simulyatori; haqiqiy Android/Windows emulyatori alohida build muhiti talab qiladi.</div></section>'+
  '<section class="studio-v2-page" data-page-view="profile"><div class="studio-v2-page-title"><span class="eyebrow">PROFIL</span><h1>Sozlamalar va tarix</h1></div><div class="studio-v2-profile-grid"><article id="studioV2ProfileCard" class="studio-v2-profile-card glass"><span class="studio-v2-profile-icon">DS</span><h2>DevStudio AI</h2><p>Shaxsiy ish maydoni</p><button class="secondary" id="studioV2OpenSettings">AI sozlamalari</button><button class="secondary" id="studioV2OpenKeys">API provayderlar</button></article><article class="studio-v2-profile-card glass"><div class="studio-v2-section-head"><div><span class="eyebrow">TARIX</span><h2>Topshiriqlar</h2></div><button class="secondary" id="studioV2ClearHistory">Tozalash</button></div><div id="studioV2History" class="studio-v2-history"><p class="muted">Hozircha tarix yo‘q.</p></div></article></div><div id="studioV2KeysMount"></div></section>';
  main.prepend(shell);
- // White particles gather and form the “Nima yaratamiz?” heading on entry.
+ // White particles slowly converge into the final-size heading; no miniature text phase.
  const particleHeading=shell.querySelector('.studio-v2-chat-heading h1');
  if(particleHeading&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
   const host=particleHeading.parentElement;
@@ -23,40 +23,47 @@
   host.append(canvas);
   particleHeading.classList.add('particles-title-pending');
   const ctx=canvas.getContext('2d'),sample=document.createElement('canvas'),sctx=sample.getContext('2d');
-  let frame=0,particles=[],raf=0;
+  let particles=[],raf=0,resizeTimer=0;
   const build=()=>{
-   const rect=particleHeading.getBoundingClientRect(),w=Math.max(260,Math.ceil(rect.width)),h=Math.max(58,Math.ceil(rect.height));
+   const box=host.getBoundingClientRect(),w=Math.max(280,Math.round(box.width)),h=Math.max(150,Math.round(box.height));
    const dpr=Math.min(window.devicePixelRatio||1,2);
-   canvas.width=Math.round(w*2*dpr);canvas.height=Math.round(h*2*dpr);canvas.style.width=(w*2)+'px';canvas.style.height=(h*2)+'px';
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+   canvas.style.width=w+'px';canvas.style.height=h+'px';
    sample.width=w;sample.height=h;sctx.clearRect(0,0,w,h);
    const style=getComputedStyle(particleHeading);
    sctx.font=style.font;sctx.textAlign='center';sctx.textBaseline='middle';sctx.fillStyle='#fff';
-   sctx.fillText(particleHeading.textContent,w/2,h/2+1,w-8);
+   sctx.fillText(particleHeading.textContent,w/2,h/2,w-24);
    const data=sctx.getImageData(0,0,w,h).data,targets=[];
-   for(let y=0;y<h;y+=3)for(let x=0;x<w;x+=3)if(data[(y*w+x)*4+3]>100)targets.push({x,y});
-   particles=targets.map(p=>{const sx=Math.random()*w*2,sy=Math.random()*h*2;return{x:sx,y:sy,sx,sy,tx:p.x+w/2,ty:p.y+h/2,delay:Math.random()*.9,size:.34+Math.random()*.42}});
+   for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(data[(y*w+x)*4+3]>110)targets.push({x,y});
+   particles=targets.map(p=>({x:Math.random()*w,y:Math.random()*h,sx:Math.random()*w,sy:Math.random()*h,tx:p.x,ty:p.y,delay:Math.random()*1.15,size:.65+Math.random()*.55,phase:Math.random()*Math.PI*2}));
    ctx.setTransform(dpr,0,0,dpr,0,0);
   };
   build();
-  const start=performance.now();
+  const start=performance.now(),duration=6.2;
   const draw=now=>{
-   const elapsed=(now-start)/1000;ctx.clearRect(0,0,canvas.width,canvas.height);
-   let formed=0;
+   const elapsed=(now-start)/1000,w=canvas.width/(Math.min(window.devicePixelRatio||1,2)),h=canvas.height/(Math.min(window.devicePixelRatio||1,2));
+   ctx.clearRect(0,0,w,h);
    for(const p of particles){
-    const t=Math.max(0,Math.min(1,(elapsed-p.delay)/4.6));
-    const ease=t*t*(3-2*t);p.x=p.sx+(p.tx-p.sx)*ease;p.y=p.sy+(p.ty-p.sy)*ease;
-    if(t>.96)formed++;
-    const alpha=.22+Math.min(.78,t*.95);ctx.globalAlpha=alpha;
-    ctx.fillStyle='#fff';ctx.shadowColor='#e8edf2';ctx.shadowBlur=5;
-    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+    const t=Math.max(0,Math.min(1,(elapsed-p.delay)/duration));
+    const ease=t*t*(3-2*t);
+    const drift=Math.sin(elapsed*1.35+p.phase)*(1-t)*3.5;
+    const x=p.sx+(p.tx-p.sx)*ease+drift,y=p.sy+(p.ty-p.sy)*ease+Math.cos(elapsed+p.phase)*(1-t)*3.5;
+    const alpha=.18+.82*Math.min(1,t*1.2);
+    ctx.globalAlpha=alpha;ctx.fillStyle='#fff';ctx.shadowColor='#f4f7fb';ctx.shadowBlur=4;
+    ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill();
    }
    ctx.globalAlpha=1;ctx.shadowBlur=0;
-   if(elapsed<5.65)raf=requestAnimationFrame(draw);
-   else{particleHeading.classList.remove('particles-title-pending');canvas.classList.add('is-fading');setTimeout(()=>canvas.remove(),1500)}
+   if(elapsed<duration+1.0)raf=requestAnimationFrame(draw);
+   else{
+    particleHeading.classList.remove('particles-title-pending');
+    particleHeading.classList.add('particles-title-revealed');
+    canvas.classList.add('is-fading');
+    setTimeout(()=>canvas.remove(),1500);
+   }
   };
   raf=requestAnimationFrame(draw);
+  window.addEventListener('resize',()=>{cancelAnimationFrame(raf);clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!canvas.isConnected)return;build();raf=requestAnimationFrame(draw)},180)},{passive:true});
  }
-
  // Keep the existing three-line drawer control visible in the simplified header.
  let menuToggle=$('#menuToggle');
  if(!menuToggle){menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.className='menu-toggle';menuToggle.type='button';menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<span></span><span></span><span></span>';}
