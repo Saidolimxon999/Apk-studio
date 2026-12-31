@@ -55,17 +55,18 @@
   window.addEventListener('resize',()=>{cancelAnimationFrame(raf);clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!canvas.isConnected||finished)return;build();raf=requestAnimationFrame(draw)},180)},{passive:true});
  }
  // Keep the three-line menu control; remove only the empty decorative header panel.
- const header=shell.querySelector('.studio-v2-header');
- const menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.type='button';menuToggle.className='menu-toggle';menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<span></span><span></span><span></span>';
- const chatHeading=shell.querySelector('.studio-v2-chat-heading');
- chatHeading?.remove();
- header?.appendChild(menuToggle);
- const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
- menuToggle.addEventListener('click',()=>{const open=!drawer?.classList.contains('open');drawer?.classList.toggle('open',open);if(scrim){scrim.hidden=!open;scrim.classList.toggle('visible',open);}menuToggle.setAttribute('aria-expanded',String(open));});
- // The main app script owns the single hamburger click handler.
- $('#drawerClose')?.addEventListener('click',()=>{drawer?.classList.remove('open');if(scrim)scrim.hidden=true;menuToggle.setAttribute('aria-expanded','false')});
- scrim?.addEventListener('click',()=>{drawer?.classList.remove('open');scrim.hidden=true;menuToggle.setAttribute('aria-expanded','false')});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer?.classList.remove('open');if(scrim)scrim.hidden=true;menuToggle.setAttribute('aria-expanded','false')}});
+  const header=shell.querySelector('.studio-v2-header');
+  const chatHeading=shell.querySelector('.studio-v2-chat-heading');chatHeading?.remove();
+  // Reuse the original hamburger; never create a duplicate DOM id.
+  let menuToggle=$('#menuToggle');
+  if(!menuToggle){menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.type='button';menuToggle.className='menu-toggle';menuToggle.innerHTML='<span></span><span></span><span></span>';}
+  menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');header?.appendChild(menuToggle);
+  const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
+  function setDrawer(open){const isOpen=Boolean(open);drawer?.classList.toggle('open',isOpen);if(drawer)drawer.setAttribute('aria-hidden',String(!isOpen));if(scrim){scrim.hidden=!isOpen;scrim.classList.toggle('visible',isOpen);}menuToggle.setAttribute('aria-expanded',String(isOpen));}
+  window.setDevStudioDrawer=setDrawer;
+  menuToggle.addEventListener('click',()=>setDrawer(!drawer?.classList.contains('open')));
+  $('#drawerClose')?.addEventListener('click',()=>setDrawer(false));scrim?.addEventListener('click',()=>setDrawer(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawer(false)});
  const drawerNav=document.createElement('div');drawerNav.className='drawer-studio-nav';drawerNav.innerHTML='<button class="app-menu-item" data-page="ai"><span class="drawer-icon" aria-hidden="true">✦</span><span>AI Studio</span></button><button class="app-menu-item" data-page="emulator"><span class="drawer-icon" aria-hidden="true">▣</span><span>Emulyator</span></button><button class="app-menu-item" data-page="profile"><span class="drawer-icon" aria-hidden="true">◉</span><span>Profil va API</span></button><button class="app-menu-item" id="v2DrawerImport" type="button"><span class="drawer-icon" aria-hidden="true">⇧</span><span>Fayl import qilish</span></button><button class="app-menu-item" id="v2DrawerSettings" type="button"><span class="drawer-icon" aria-hidden="true">⚙</span><span>AI sozlamalari</span></button><button class="app-menu-item" id="v2DrawerKeys" type="button"><span class="drawer-icon" aria-hidden="true">⌁</span><span>API kalitlari</span></button>';$('#appDrawer .drawer-nav')?.prepend(drawerNav);
  function move(selector,target){const el=$(selector);if(!el||!target)return;target.appendChild(el);el.hidden=false;el.classList.remove('view-section');el.removeAttribute('data-view');}
  const installButton=$('#installAppBtn');
@@ -90,6 +91,7 @@
  $('.bottom-grid')?.remove();
  function showPage(name){
   shell.querySelectorAll('[data-page-view]').forEach(el=>el.classList.toggle('active',el.dataset.pageView===name));
+  window.showDevStudioPage=showPage;
   document.querySelectorAll('#studioV2 [data-page],#appDrawer [data-page]').forEach(el=>{const active=el.dataset.page===name;el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
   try{sessionStorage.setItem('devstudio-v2-page',name)}catch{}
   window.scrollTo({top:0,behavior:'smooth'});
@@ -97,8 +99,8 @@
  }
  document.querySelectorAll('#studioV2 [data-page],#appDrawer [data-page]').forEach(b=>b.addEventListener('click',()=>{showPage(b.dataset.page);setDrawer(false)}));
  shell.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{const input=$('#aiPrompt');if(input){input.value=b.dataset.prompt;showPage('ai');input.focus()}}));
- $('#studioV2OpenSettings').addEventListener('click',()=>$('#openSettings')?.click());
- $('#v2DrawerSettings')?.addEventListener('click',()=>{setDrawer(false);$('#openSettings')?.click()});
+  $('#studioV2OpenSettings').addEventListener('click',()=>{showPage('profile');$('#profileApiKey')?.focus()});
+  $('#v2DrawerSettings')?.addEventListener('click',()=>{setDrawer(false);showPage('profile');$('#profileApiKey')?.focus()});
  $('#v2DrawerKeys')?.addEventListener('click',()=>{setDrawer(false);showPage('profile');$('#studioV2KeysMount')?.scrollIntoView({behavior:'smooth',block:'start'})});
  $('#v2DrawerImport')?.addEventListener('click',()=>{setDrawer(false);$('#sidebarImportBtn')?.click()||$('#drawerImport')?.click()});
  $('#studioV2OpenKeys').addEventListener('click',()=>showPage('profile'));
@@ -106,7 +108,7 @@
  const historyKey='devstudio-v2-history';
  function readHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{return []}}
  function renderHistory(){const host=$('#studioV2History');host.replaceChildren();const items=readHistory();if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='Hozircha tarix yo‘q.';host.append(p);return;}items.forEach(item=>{const b=document.createElement('button');b.className='studio-v2-history-item';const s=document.createElement('span');s.textContent=item.text;const t=document.createElement('small');t.textContent=new Date(item.at).toLocaleString();b.append(s,t);b.addEventListener('click',()=>{const input=$('#aiPrompt');if(input){input.value=item.text;showPage('ai');input.focus()}});host.append(b)})}
- function remember(value){const text=String(value||'').trim();if(!text)return;const items=readHistory();items.unshift({text:text.slice(0,1000),at:Date.now()});localStorage.setItem(historyKey,JSON.stringify(items.slice(0,60)))}
+  function remember(value){const text=String(value||'').trim();if(!text)return;try{const items=readHistory();items.unshift({text:text.slice(0,1000),at:Date.now()});localStorage.setItem(historyKey,JSON.stringify(items.slice(0,60)))}catch(error){const note=$('#aiNote');if(note)note.textContent='Tarixni saqlab bo‘lmadi: brauzer xotirasi bloklangan.'}}
  document.addEventListener('click',e=>{if(e.target.closest('#aiSend'))remember($('#aiPrompt')?.value)},true);
  document.addEventListener('keydown',e=>{if(e.target?.id==='aiPrompt'&&e.key==='Enter')remember(e.target.value)},true);
  $('#studioV2ClearHistory').addEventListener('click',()=>{if(confirm('Topshiriqlar tarixi tozalansinmi?')){localStorage.removeItem(historyKey);renderHistory()}});
