@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 window.__devstudioAppNavigation=true;
 
 // Animated page navigation: a black interstitial where particles gather into icons.
-let currentView=document.querySelector('.view-section[data-view]:not([hidden])')?.dataset.view||'home';
+let currentView=null;
 let navTransitionBusy=false;
 function playNavTransition(done){
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){done();return}
@@ -31,21 +31,34 @@ function playNavTransition(done){
  }
  requestAnimationFrame(draw);
 }
-function switchView(view){
+function switchView(view,instant=false){
  const sections=[...document.querySelectorAll('.view-section[data-view]')];
- if(!sections.some(section=>section.dataset.view===view)||view===currentView||navTransitionBusy)return;
+ if(!sections.some(section=>section.dataset.view===view)||(!instant&&view===currentView)||navTransitionBusy)return;
+ const activate=()=>{
+  sections.forEach(section=>{
+   const visible=section.dataset.view===view;
+   section.hidden=!visible;
+   if(visible&&!instant){section.classList.remove('nav-view-enter');void section.offsetWidth;section.classList.add('nav-view-enter')}
+  });
+  document.querySelectorAll('.bottom-nav-item[data-view-target],.app-menu-item[data-view-target],.nav-item[data-view-target]').forEach(button=>{
+   const active=button.dataset.viewTarget===view;
+   button.classList.toggle('active',active);
+   button.setAttribute('aria-current',active?'page':'false');
+  });
+  currentView=view;
+  window.scrollTo({top:0,behavior:'auto'});
+  navTransitionBusy=false;
+ };
+ if(instant){activate();return}
  navTransitionBusy=true;
- playNavTransition(()=>{
-  sections.forEach(section=>{section.hidden=section.dataset.view!==view;if(!section.hidden){section.classList.remove('nav-view-enter');void section.offsetWidth;section.classList.add('nav-view-enter')}});
-  document.querySelectorAll('.bottom-nav-item,.app-menu-item[data-view-target]').forEach(button=>{const active=button.dataset.viewTarget===view;button.classList.toggle('active',active);button.setAttribute('aria-current',active?'page':'false')});
-  currentView=view;window.scrollTo({top:0,behavior:'instant'});navTransitionBusy=false;
- });
+ playNavTransition(activate);
 }
 document.addEventListener('click',event=>{
- const button=event.target.closest('.bottom-nav-item[data-view-target],.app-menu-item[data-view-target]');
- if(!button) return;
+ const button=event.target.closest('.bottom-nav-item[data-view-target],.app-menu-item[data-view-target],.nav-item[data-view-target]');
+ if(!button)return;
  event.preventDefault();
- switchView(button.dataset.viewTarget); closeAppDrawer();
+ switchView(button.dataset.viewTarget);
+ closeAppDrawer();
 },true);
 
 const agentRoster=[["planner","Rejalashtirish"],["architect","Arxitektura"],["product","Product"],["ui","UI dizayn"],["ux","UX"],["frontend","Frontend"],["backend","Backend"],["mobile","Mobil"],["desktop","Desktop"],["game","O‘yin"],["graphics","Grafika"],["3d","3D"],["animation","Animatsiya"],["image","Rasm tahlili"],["video","Video"],["audio","Audio"],["qa","QA test"],["debug","Bug hunter"],["performance","Tezlik"],["security","Xavfsizlik"],["accessibility","Qulaylik"],["api","API"],["database","Ma’lumotlar"],["review","Kod review"],["release","Build"],["devops","DevOps"],["docs","Hujjatlar"],["localization","Tarjima"],["data","Data"],["integration","Integratsiya"]];
@@ -276,10 +289,9 @@ $('#startApkBuild').onclick=async()=>{
  }catch(e){apkFeedback.textContent='Xatolik: '+e.message}
  finally{$('#startApkBuild').disabled=false}
 };
-document.querySelectorAll('.nav-item[data-panel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav-item[data-panel]').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.panel==='workspace')$('#workspace').scrollIntoView({behavior:'smooth'});else{addMessage(b.textContent.trim()+' bo‘limi keyingi bosqichda kengaytiriladi.','assistant');document.querySelector('.ai-panel').scrollIntoView({behavior:'smooth'})}});
 setEditor();preview();updateBackendStatus();renderAgents([]);setSimulator('desktop');
 
-switchView('home');
+switchView('home',true);
 
 /* Game Studio: touch-friendly browser prototype preview. */
 const gameStarter = "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no\"><style>*{box-sizing:border-box}body{margin:0;background:linear-gradient(#111b38,#070b18);color:white;font:15px Arial;display:grid;place-items:center;min-height:100vh}main{width:100%;max-width:430px;padding:14px;text-align:center}canvas{width:100%;aspect-ratio:9/13;background:linear-gradient(#1d3860,#101a31);border:1px solid #8beaff66;border-radius:18px;touch-action:none}p{color:#b7c9e9;font-size:13px}.controls{display:flex;gap:12px;justify-content:center;margin-top:12px}button{font-size:18px;padding:13px 20px;border:1px solid #8beaff66;border-radius:13px;background:#173354;color:white}</style></head><body><main><h2>Neon Runner</h2><p>To‘siqdan sakrang. Ekranga teging yoki tugmani bosing.</p><canvas id=\"c\" width=\"360\" height=\"520\"></canvas><div class=\"controls\"><button id=\"jump\">↑ Sakrash</button><button id=\"reset\">↻ Qayta</button></div><p id=\"score\">Hisob: 0</p></main><script>const c=document.querySelector(\"#c\"),x=c.getContext(\"2d\"),score=document.querySelector(\"#score\");let y=430,vy=0,o=360,n=0,over=false;function hop(){if(y>=429&&!over)vy=-13}document.querySelector(\"#jump\").onclick=hop;c.onclick=hop;addEventListener(\"keydown\",e=>{if(e.code===\"Space\")hop()});document.querySelector(\"#reset\").onclick=()=>{y=430;vy=0;o=360;n=0;over=false;loop()};function loop(){if(over)return;x.clearRect(0,0,360,520);x.fillStyle=\"#8beaff\";x.fillRect(0,455,360,3);vy+=.55;y+=vy;if(y>430){y=430;vy=0}o-=4;if(o< -25){o=380;n++;score.textContent=\"Hisob: \"+n}x.fillStyle=\"#72f0d1\";x.fillRect(55,y,28,28);x.fillStyle=\"#ff729e\";x.fillRect(o,427,24,28);if(o<83&&o>30&&y>397){over=true;x.fillStyle=\"white\";x.font=\"bold 26px Arial\";x.fillText(\"O‘yin tugadi\",105,230);return}requestAnimationFrame(loop)}loop();</script></body></html>";
