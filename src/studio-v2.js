@@ -54,39 +54,12 @@
   raf=requestAnimationFrame(draw);
   window.addEventListener('resize',()=>{cancelAnimationFrame(raf);clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!canvas.isConnected||finished)return;build();raf=requestAnimationFrame(draw)},180)},{passive:true});
  }
- // Keep the existing three-line drawer control visible in the simplified header.
- let menuToggle=$('#menuToggle');
- if(!menuToggle){menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.className='menu-toggle';menuToggle.type='button';menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<span></span><span></span><span></span>';}
- shell.querySelector('.studio-v2-header')?.prepend(menuToggle);
+ // Remove the unwanted top header icon; keep the title as the only header content.
+ const menuToggle=null;$('#menuToggle')?.remove();
  const chatHeading=shell.querySelector('.studio-v2-chat-heading');
  if(chatHeading)shell.querySelector('.studio-v2-header')?.append(chatHeading);
- // Click handler is assigned after setDrawer is defined below.
- shell.querySelector('.studio-v2-brand')?.remove();shell.querySelector('.studio-v2-status')?.remove();shell.querySelectorAll('.studio-v2-header>*:not(#menuToggle)').forEach(el=>el.remove());
+ shell.querySelectorAll('.studio-v2-header>*:not(.studio-v2-chat-heading)').forEach(el=>el.remove());
  const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
- window.devstudioDissolveMessage=el=>{
-  if(!el||!el.isConnected||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const rect=el.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-  const canvas=document.createElement('canvas');canvas.className='studio-v2-message-dissolve';canvas.setAttribute('aria-hidden','true');
-  canvas.width=Math.max(1,Math.ceil(rect.width*dpr));canvas.height=Math.max(1,Math.ceil(rect.height*dpr));
-  Object.assign(canvas.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',zIndex:'8',pointerEvents:'none'});
-  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
-  const style=getComputedStyle(el);ctx.font=style.font;ctx.textBaseline='top';ctx.fillStyle=style.color;
-  const words=(el.textContent||'').split(/\s+/),lines=[];let line='';const pad=10,lineHeight=parseFloat(style.lineHeight)||18,maxWidth=Math.max(80,rect.width-pad*2);
-  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
-  lines.forEach((value,i)=>ctx.fillText(value,pad,pad+i*lineHeight));
-  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data,points=[];
-  for(let y=0;y<canvas.height;y+=Math.max(3,Math.round(3*dpr)))for(let x=0;x<canvas.width;x+=Math.max(3,Math.round(3*dpr))){if(pixels[(y*canvas.width+x)*4+3]>90)points.push({x:x/dpr,y:y/dpr})}
-  if(!points.length)return;
-  el.style.visibility='hidden';el.parentElement.append(canvas);
-  const start=performance.now(),duration=1500;
-  const frame=now=>{const t=Math.min(1,(now-start)/duration);ctx.clearRect(0,0,rect.width,rect.height);ctx.fillStyle=style.color;
-   for(let i=0;i<points.length;i++){const p=points[i],angle=(i*2.39996)%6.283,travel=8+((i*17)%31)*t;ctx.globalAlpha=1-t;ctx.beginPath();ctx.arc(p.x+Math.cos(angle)*travel,p.y+Math.sin(angle)*travel,Math.max(.45,1.05*(1-t*.65)),0,Math.PI*2);ctx.fill()}
-   ctx.globalAlpha=1;if(t<1)requestAnimationFrame(frame);else{canvas.remove();el.remove()}
-  };requestAnimationFrame(frame);
- };
- const setDrawer=open=>{drawer?.classList.toggle('open',open);if(scrim)scrim.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));drawer?.setAttribute('aria-hidden',String(!open));};
- menuToggle.onclick=e=>{e.preventDefault();e.stopPropagation();if(!drawer)return;setDrawer(!drawer.classList.contains('open'));};
- menuToggle.style.pointerEvents='auto';menuToggle.style.position='relative';menuToggle.style.zIndex='1300';
  // The main app script owns the single hamburger click handler.
  $('#drawerClose')?.addEventListener('click',()=>setDrawer(false));
  scrim?.addEventListener('click',()=>setDrawer(false));
