@@ -122,7 +122,7 @@ $('#sidebarKeysBtn')?.addEventListener('click',()=>switchView('keys'));
 
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
 const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');\nfunction closeAppDrawer(){drawer?.classList.remove('open');if(drawerScrim)drawerScrim.hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false');drawer?.setAttribute('aria-hidden','true')}
-function openSettings(){switchView('profile');document.getElementById('profileApiKey')?.focus()}
+function openSettings(){if(typeof window.showDevStudioPage==='function')window.showDevStudioPage('profile');else switchView('profile');document.getElementById('profileApiKey')?.focus()}
 function closeSettings(){}
 $('#openSettings')?.addEventListener('click',openSettings);$('#openApiKeys')?.addEventListener('click',()=>switchView('profile'));$('#keysShortcut')?.addEventListener('click',()=>switchView('profile'));$('#healthSettings')?.addEventListener('click',openSettings);$('#settingsShortcut')?.addEventListener('click',openSettings);
 function readApiProfiles(){for(const store of [localStorage,sessionStorage]){try{const v=JSON.parse(store.getItem('devstudio-api-profiles')||'[]');if(Array.isArray(v)&&v.length)return v}catch{}}return []}
@@ -429,12 +429,19 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
  if(!$id('localDiagnose'))return;
  const check=()=>{
   const tests=[];
-  const add=(name,ok,detail)=>tests.push({name,ok,detail});
-  add('Asosiy interfeys',!!$id('appDrawer')&&!!$id('menuToggle')&&!!$id('codeEditor'),'Menyu va kod muharriri elementlari');
-  add('Menyu tugmalari',!!$id('drawerClose')&&!!$id('drawerScrim'),'Hamburger menyu yopish va fon qatlami');
-  add('AI moduli',typeof sendAI==='function'&&!!$id('aiPrompt')&&!!$id('aiSend'),'AI yuborish moduli');
-  let profiles=[];try{profiles=JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{}
-  add('Gemini API',profiles.some(p=>p.type==='gemini'&&p.key),'Saqlangan Gemini kalitlari: '+profiles.filter(p=>p.type==='gemini'&&p.key).length);
+  const add=(name,ok,detail)=>tests.push({name,ok:Boolean(ok),detail:String(detail||'')});
+  const toggleCount=document.querySelectorAll('#menuToggle').length;
+  add('Asosiy interfeys',!!$id('studioV2')&&!!$id('codeEditor'),'AI Studio va kod muharriri');
+  add('Hamburger menyu',toggleCount===1&&!!$id('appDrawer')&&!!$id('drawerScrim'),'Menyu ID soni: '+toggleCount+' · drawer va fon qatlami');
+  add('Menyu boshqaruvi',typeof window.setDevStudioDrawer==='function','Menyuni ochish/yopish boshqaruvi');
+  add('Sahifa navigatsiyasi',typeof window.showDevStudioPage==='function','AI Studio, Emulyator va Profil sahifalari');
+  add('AI moduli',typeof sendAI==='function'&&!!$id('aiPrompt')&&!!$id('aiSend'),'AI yuborish tugmasi va kiritish maydoni');
+  let profiles=[],storageReadable=true;
+  try{for(const store of [localStorage,sessionStorage]){const parsed=JSON.parse(store.getItem('devstudio-api-profiles')||'[]');if(Array.isArray(parsed))profiles.push(...parsed)}}catch{storageReadable=false}
+  const saved=profiles.filter(p=>p.type==='gemini'&&p.key);
+  add('Brauzer xotirasi',storageReadable,'API profili xotiradan o‘qilishi');
+  add('Gemini API kaliti',saved.length>0,'Saqlangan kalitlar: '+saved.length+' · API haqiqiy ishlashi alohida tekshiriladi');
+  add('API tekshirish boshqaruvi',!!$id('profileApiStatus')&&!!$id('profileApiVerify'),'Holat xabari va tekshirish tugmasi');
   add('Internet',navigator.onLine,'Brauzer internet holati');
   add('Service Worker','serviceWorker'in navigator,'Offline ilova qo‘llovi');
   add('Loyiha fayllari',!!files.html&&!!files.css&&!!files.js,'HTML, CSS va JS muharriri tayyor');
@@ -453,8 +460,11 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
   status.textContent='Xavfsiz avtomatik tuzatish bajarilmoqda…';
   const fixes=[];
   try{
-   const drawer=$id('appDrawer'),scrim=$id('drawerScrim'),toggle=$id('menuToggle');
-   if(drawer&&toggle){toggle.setAttribute('aria-label','Menyuni ochish');toggle.setAttribute('aria-expanded','false');drawer.setAttribute('aria-hidden','true');drawer.classList.remove('open');if(scrim)scrim.hidden=true;fixes.push('Menyu holati tiklandi')}
+   const toggles=[...document.querySelectorAll('#menuToggle')],toggle=document.querySelector('#studioV2 #menuToggle')||toggles[0];
+   toggles.forEach(item=>{if(item!==toggle)item.remove()});
+   if(typeof window.setDevStudioDrawer==='function')window.setDevStudioDrawer(false);
+   else if(toggle){toggle.setAttribute('aria-expanded','false');$id('appDrawer')?.classList.remove('open');if($id('drawerScrim'))$id('drawerScrim').hidden=true}
+   if(toggle)fixes.push('Menyu holati tiklandi; takroriy tugmalar olib tashlandi')
    if(typeof updateBackendStatus==='function'){updateBackendStatus();fixes.push('AI ulanish holati yangilandi')}
    if('serviceWorker'in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.update().catch(()=>{})));fixes.push('Ilova yangilanishi tekshirildi')}
    try{JSON.parse(localStorage.getItem('devstudio-api-profiles')||'[]')}catch{localStorage.setItem('devstudio-api-profiles','[]');fixes.push('Buzilgan API profili ro‘yxati tiklandi')}
