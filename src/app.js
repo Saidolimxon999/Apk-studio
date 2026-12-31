@@ -244,3 +244,19 @@ async function loadKeyStatus(){
 }
 $('#refreshKeys')?.addEventListener('click',loadKeyStatus);
 document.querySelector('[data-view-target="keys"]')?.addEventListener('click',loadKeyStatus);
+
+// Profile API vault: up to 50 transient API profiles (keys are never persisted).
+(()=>{
+ const form=document.getElementById('profileApiForm');if(!form)return;
+ const list=document.getElementById('profileApiList'),count=document.getElementById('profileApiCount');
+ let entries=[];
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function draw(){count.textContent=entries.length+' / 50 API';list.innerHTML=entries.length?entries.map((x,i)=>'<article class="profile-api-item"><div><b>'+esc(x.name)+'</b><small>'+esc(x.type)+' · '+esc(x.model)+'</small><p>'+esc(x.endpoint||'Endpoint ko‘rsatilmagan')+'</p><small>Kalit: ••••••••</small></div><button type="button" class="secondary profile-api-delete" data-api-delete="'+i+'">O‘chirish</button></article>').join(''):'<div class="key-empty">Hali API qo‘shilmagan.</div>'}
+ form.addEventListener('submit',e=>{e.preventDefault();if(entries.length>=50){alert('50 ta API limiti to‘ldi.');return}
+ const name=document.getElementById('profileApiName').value.trim(),type=document.getElementById('profileApiType').value,endpoint=document.getElementById('profileApiEndpoint').value.trim(),model=document.getElementById('profileApiModel').value.trim(),key=document.getElementById('profileApiKey').value.trim();
+ if(!name||!model||!key)return;
+ entries.push({name,type,endpoint,model,key});form.reset();draw();});
+ list.addEventListener('click',e=>{const b=e.target.closest('[data-api-delete]');if(b){entries.splice(Number(b.dataset.apiDelete),1);draw()}});
+ document.getElementById('profileApiClear').addEventListener('click',()=>{entries=[];draw()});
+ document.querySelector('[data-view-target="profile"]')?.addEventListener('click',draw);draw();
+})();
