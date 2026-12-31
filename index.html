@@ -124,7 +124,13 @@
         <div class="panel-head"><div><span class="eyebrow">PROFILE / API</span><h3>Profil — AI API</h3></div><span class="soon" id="profileApiCount">API ulanmagan</span></div>
         <p class="muted">API Key ni kiriting, kerakli modelni tanlang va saqlang. API kaliti shu qurilmada saqlanadi.</p>
         <form id="profileApiForm" class="profile-api-form">
-          <label>API Key<input id="profileApiKey" type="password" required autocomplete="off" placeholder="API kalitingizni yozing"></label>
+          <label>API Key
+            <input id="profileApiKey" type="password" required autocomplete="off" placeholder="API kalitingizni yozing">
+            <span class="api-key-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <a class="secondary" id="getGeminiApiKey" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;text-decoration:none">API Key olish ↗</a>
+              <button class="secondary" id="pasteGeminiApiKey" type="button">📋 Buferdan qo‘yish</button>
+            </span>
+          </label>
           <label>Model tanlash<select id="profileApiModel" required>
             <option value="gemini-3.5-flash">Gemini 3.5 Flash — yangi</option>
             <option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option>
