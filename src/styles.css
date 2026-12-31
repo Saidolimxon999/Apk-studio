@@ -517,3 +517,13 @@ button:active{transform:scale(.97)!important}
   body .app-drawer .app-menu-item{min-height:44px!important;border-radius:12px!important;transition:background .2s ease,transform .2s ease!important}
   body .app-drawer .app-menu-item:active{transform:scale(.97)!important}
 }
+
+/* Real workspace sidebar slide-in on narrow screens */
+@media(max-width:760px){
+ .app-shell>.sidebar{display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:min(285px,86vw)!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;z-index:1200!important;flex-direction:column!important;align-self:stretch!important;padding:max(18px,env(safe-area-inset-top)) 15px 20px!important;border-radius:0 20px 20px 0!important;border:1px solid rgba(130,190,255,.22)!important;background:linear-gradient(180deg,#141d32,#070b16)!important;box-shadow:22px 0 65px #000a!important;transform:translateX(-110%)!important;visibility:hidden!important;transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility .34s!important}
+ .app-shell>.sidebar.mobile-open{transform:translateX(0)!important;visibility:visible!important}
+ .app-shell>.sidebar .sidebar-quick-actions{display:grid!important;grid-template-columns:1fr!important;margin:10px 0 16px!important;padding:10px!important;border:1px solid #7adcff33!important;border-radius:14px!important;background:#456eaa12!important}
+ .app-shell>.sidebar .quick-action{display:flex!important;width:100%!important;min-height:46px!important;align-items:center!important;text-align:left!important;padding:10px 12px!important;border-radius:12px!important}
+ body .drawer-scrim{display:block!important;position:fixed!important;inset:0!important;z-index:1199!important;background:#0009!important;backdrop-filter:blur(4px)!important}
+ body .drawer-scrim[hidden]{display:none!important}
+}
