@@ -58,6 +58,8 @@
  let menuToggle=$('#menuToggle');
  if(!menuToggle){menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.className='menu-toggle';menuToggle.type='button';menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<span></span><span></span><span></span>';}
  shell.querySelector('.studio-v2-header')?.prepend(menuToggle);
+ const chatHeading=shell.querySelector('.studio-v2-chat-heading');
+ if(chatHeading)shell.querySelector('.studio-v2-header')?.append(chatHeading);
  // Click handler is assigned after setDrawer is defined below.
  shell.querySelector('.studio-v2-brand')?.remove();shell.querySelector('.studio-v2-status')?.remove();shell.querySelectorAll('.studio-v2-header>*:not(#menuToggle)').forEach(el=>el.remove());
  const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
