@@ -1386,3 +1386,64 @@ body{background-image:radial-gradient(ellipse at 50% -20%,#292d31 0,transparent 
 #studioV2 .ai-input button{
  border-radius:15px!important;
 }
+
+
+/* 2026-12-31 correction: remove remaining blue tint and empty icon slots. */
+html body #studioV2,
+html body #studioV2 *:not(svg):not(path):not(img):not(canvas),
+html body #appDrawer,
+html body #appDrawer *:not(svg):not(path):not(img) {
+  accent-color:#aeb4ba;
+}
+html body #studioV2,
+html body #appDrawer,
+html body .app-shell {
+  --cyan:#aeb4ba!important;--blue:#aeb4ba!important;--primary:#aeb4ba!important;
+  --accent:#aeb4ba!important;--violet:#aeb4ba!important;--pink:#aeb4ba!important;
+  --green:#aeb4ba!important;--glow:#aeb4ba!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel,
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input,
+html body #studioV2 .studio-v2-chat-heading,
+html body #studioV2 .studio-v2-page {
+  background-color:#111315!important;
+  background-image:none!important;
+  border-color:#303438!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages {
+  background:#111315!important;
+  box-shadow:none!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input {
+  background:#171a1d!important;
+  border:1px solid #41474d!important;
+}
+html body #studioV2 .studio-v2-header [class*="icon"]:empty,
+html body #studioV2 .studio-v2-header .avatar:empty,
+html body #studioV2 .studio-v2-header .studio-v2-orb:empty,
+html body #studioV2 .studio-v2-header .studio-v2-profile-icon:empty,
+html body #studioV2 .studio-v2-header button:not(#menuToggle),
+html body #studioV2 [class*="icon"]:empty,
+html body #appDrawer [class*="icon"]:empty {
+  display:none!important;
+  width:0!important;height:0!important;min-width:0!important;min-height:0!important;
+  padding:0!important;margin:0!important;border:0!important;
+}
+html body #studioV2 .studio-v2-header #menuToggle {
+  background:#34393e!important;
+  background-image:linear-gradient(145deg,#454b51,#292e33)!important;
+}
+html body #studioV2 .studio-v2-header #menuToggle span {
+  background:#d0d4d8!important;
+}
+html body #studioV2 button,
+html body #studioV2 .studio-v2-profile-card,
+html body #studioV2 .studio-v2-history-item,
+html body #appDrawer .app-menu-item {
+  box-shadow:inset 0 1px #ffffff0b,0 4px 12px #0005!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages *,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input * {
+  text-shadow:none!important;
+}
