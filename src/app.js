@@ -283,34 +283,8 @@ apkModal.addEventListener('click',e=>{if(e.target===apkModal)apkModal.hidden=tru
 apkName.addEventListener('input',()=>{refreshApkIcon();if(!apkId.dataset.edited)apkId.value='uz.devstudio.'+(apkName.value.toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')||'myapp')});
 apkId.addEventListener('input',()=>apkId.dataset.edited='1');
 apkIconPrompt.addEventListener('input',()=>{aiIconSvg='';refreshApkIcon()});
-$('#generateAiIcon').onclick=async()=>{const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');if(!endpoint){apkFeedback.textContent='Avval AI backend URL ni sozlang.';return}const btn=$('#generateAiIcon');btn.disabled=true;btn.textContent='✦ AI ikonka tayyorlamoqda…';apkFeedback.textContent='AI tavsifingiz asosida ikonka chizmoqda…';try{const r=await fetch(endpoint+'/api/generate-icon',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')},body:JSON.stringify({appName:apkName.value,prompt:apkIconPrompt.value})});const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);if(typeof d.svg!=='string'||!d.svg.trim().startsWith('<svg'))throw Error('Server yaroqli SVG ikonka qaytarmadi');aiIconSvg=d.svg;showApkIcon(aiIconSvg);apkFeedback.textContent='AI ikonka yaratildi. APK shu ikonka bilan yig‘iladi.'}catch(e){apkFeedback.textContent='Ikonka xatosi: '+e.message}finally{btn.disabled=false;btn.textContent='✦ AI ikonka yaratish'}};
-$('#startApkBuild').onclick=async()=>{
- const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\/+$/,'');
- if(!endpoint){apkFeedback.textContent='Avval AI sozlamalarida backend URL kiriting.';return}
- save();
- const payload={appName:apkName.value.trim(),appId:apkId.value.trim(),iconPrompt:apkIconPrompt.value.trim(),iconSvg:aiIconSvg||refreshApkIcon(),html:files.html,css:files.css,js:files.js};
- const size=new Blob([JSON.stringify(payload)]).size;
- if(size>58000){apkFeedback.textContent='Loyiha juda katta ('+(size/1024).toFixed(1)+' KB). APK build uchun kod hajmini 58 KB dan kamaytiring.';return}
- if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
- $('#startApkBuild').disabled=true;apkFeedback.textContent='Android APK yig‘ish navbatiga yuborilmoqda…';
- try{
-  const headers={'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('devstudio-access-code')||'')};
-  const r=await fetch(endpoint+'/api/build-apk',{method:'POST',headers,body:JSON.stringify(payload)});
-  const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);
-  apkFeedback.textContent='Build boshlandi. Tayyor bo‘lishi bilan APK yuklanadi…';
-  let done=false;
-  for(let i=0;i<180;i++){
-   await new Promise(resolve=>setTimeout(resolve,5000));
-   const s=await fetch(endpoint+'/api/build-apk/status?key='+encodeURIComponent(d.buildKey),{headers:{'Authorization':headers.Authorization},cache:'no-store'});
-   const state=await s.json();if(!s.ok)throw Error(state.error||'Build holatini olishda xato');
-   if(state.status==='success'&&state.downloadUrl){apkFeedback.textContent='APK tayyor. Yuklab olinmoqda…';const file=await fetch(endpoint+state.downloadUrl,{headers:{'Authorization':headers.Authorization}});if(!file.ok)throw Error('APK faylini yuklab bo‘lmadi');const blob=await file.blob(),objectUrl=URL.createObjectURL(blob),a=document.createElement('a');a.href=objectUrl;a.download=(payload.appName.replace(/[^a-z0-9_-]/gi,'_')||'app')+'.apk';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);apkFeedback.textContent='APK yuklash boshlandi. Telefoningizdagi Yuklanmalar papkasini tekshiring.';done=true;break}
-   if(state.status==='failed')throw Error(state.error||'APK build muvaffaqiyatsiz tugadi');
-   apkFeedback.textContent='Android build ishlayapti… '+(i+1)*5+' soniya';
-  }
-  if(!done)throw Error('Build uzoq davom etmoqda. Keyinroq qayta tekshiring.');
- }catch(e){apkFeedback.textContent='Xatolik: '+e.message}
- finally{$('#startApkBuild').disabled=false}
-};
+$('#generateAiIcon').onclick=()=>{aiIconSvg=refreshApkIcon();apkFeedback.textContent='Ikonka tavsifingiz asosida lokal SVG ko‘rinishida yangilandi.'};
+$('#startApkBuild').onclick=()=>{apkFeedback.textContent='Cloud APK build serveri olib tashlangan. Bu rejimda APK yig‘ish mavjud emas.'};
 setEditor();preview();updateBackendStatus();renderAgents([]);setSimulator('desktop');
 
 switchView('home',true);
@@ -326,10 +300,7 @@ document.querySelector('#createGameTemplate')?.addEventListener('click', () => {
 
 // GitHub repository Auto-Diagnosis and safe Auto-Fix
 const repoStatus=document.querySelector('#repoStatus'),repoReport=document.querySelector('#repoReport');
-async function runRepoTask(mode){
- const endpoint=(localStorage.getItem('devstudio-backend-url')||'').trim().replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');
- const code=sessionStorage.getItem('devstudio-access-code')||'';
- if(!endpoint){repoStatus.textContent='Avval AI sozlamalarida backend URL kiriting.';return}
+async function runRepoTask(){repoStatus.textContent='Serverga bog‘liq GitHub auto-diagnostika backend olib tashlangani sababli o‘chirilgan.'}
  const diagnose=$('#repoDiagnose'),fix=$('#repoAutoFix');diagnose.disabled=true;fix.disabled=true;
  repoStatus.textContent=mode==='diagnose'?'GitHub repository tekshirilmoqda…':'AI kodni tekshirib, tuzatish tayyorlamoqda…';repoReport.textContent='Iltimos, kuting…';
  try{
