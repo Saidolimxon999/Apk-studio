@@ -116,7 +116,7 @@
           <label>API nomi<input id="profileApiName" required maxlength="50" placeholder="Masalan: Gemini asosiy"></label>
           <label>API turi<select id="profileApiType"><option value="gemini">Google Gemini (banksiz)</option><option value="openai-compatible">OpenAI-compatible (backend talab qiladi)</option><option value="custom">Boshqa / Custom</option></select></label>
           <label>Endpoint URL<input id="profileApiEndpoint" type="url" placeholder="https://api.example.com/v1"></label>
-          <label>Model nomi<input id="profileApiModel" required maxlength="120" placeholder="gemini-2.5-flash"></label>
+          <label>Model nomi<input id="profileApiModel" required maxlength="120" value="gemini-2.5-flash" placeholder="gemini-2.5-flash"></label>
           <label>API kaliti<input id="profileApiKey" type="password" required autocomplete="off" placeholder="API key"></label>
           <button class="primary" type="submit" id="profileApiAdd">＋ API qo‘shish</button>
         </form>
@@ -332,7 +332,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=profile-api-50"></script>
+  <script src="src/app.js?v=gemini-direct"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js"></script>
   <script src="src/ai-toolkit.js"></script>
