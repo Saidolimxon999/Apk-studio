@@ -412,7 +412,7 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
   const key=keyInput.value.trim().replace(/^["']|["']$/g,''),model=modelInput.value,signature=model+'|'+key;
   if(!key||!model){status.textContent='API Key va modelni kiriting.';return false}
   if(verifiedSignature===signature&&entries[0]?.lastStatus==='ok'){status.textContent='✓ Bu API kaliti oldin tekshirilgan.';return true}
-  if(!/^AIza[\\w-]{20,}$/.test(key)){
+  if(!/^AIza[\w-]{20,}$/.test(key)){
    count.textContent='Tekshiruv kutilmoqda';status.textContent='Kalit formati noto‘g‘ri yoki to‘liq emas. Google AI Studio’dan to‘liq API Key nusxalang.';
    return false;
   }
