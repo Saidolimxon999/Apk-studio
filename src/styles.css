@@ -1559,3 +1559,59 @@ html body #studioV2 .studio-v2-content .ai-input #aiSend{
 
 /* Chat history begins at the top; new messages continue downward. */
 .studio-v2-content .ai-panel .ai-messages{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;scroll-behavior:auto;}
+
+/* 2026-12-31: drawer must use black/graphite surfaces, never blue. */
+html body #appDrawer,
+html body #appDrawer.open{
+  background:#090a0b!important;
+  background-image:none!important;
+  border-color:#303438!important;
+  box-shadow:18px 0 60px #000c!important;
+}
+html body #appDrawer .drawer-head,
+html body #appDrawer .drawer-nav,
+html body #appDrawer .drawer-studio-nav{
+  background:#090a0b!important;
+  background-image:none!important;
+}
+html body #appDrawer .app-menu-item,
+html body #appDrawer .drawer-studio-nav .app-menu-item{
+  color:#c4c8cc!important;
+  background:#1b1e21!important;
+  border:1px solid #34393e!important;
+  box-shadow:none!important;
+}
+html body #appDrawer .app-menu-item:hover,
+html body #appDrawer .app-menu-item.active,
+html body #appDrawer .drawer-studio-nav .app-menu-item:hover,
+html body #appDrawer .drawer-studio-nav .app-menu-item.active{
+  color:#f0f1f2!important;
+  background:#292d31!important;
+  border-color:#555c62!important;
+  box-shadow:inset 3px 0 #aeb4ba!important;
+}
+html body #appDrawer .app-menu-item span,
+html body #appDrawer .app-menu-item .drawer-icon,
+html body #appDrawer .app-menu-item svg,
+html body #appDrawer .app-menu-item svg *{
+  color:#aeb4ba!important;
+  stroke:#aeb4ba!important;
+  fill:currentColor!important;
+}
+html body #studioV2 .studio-v2-header #menuToggle{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+html body #studioV2 .studio-v2-header #menuToggle span{
+  background:#aeb4ba!important;
+  box-shadow:none!important;
+}
+/* Keep the message composer intact; only neutralize its icon colors. */
+html body #studioV2 .studio-v2-content .ai-input button,
+html body #studioV2 .studio-v2-content .ai-input button svg,
+html body #studioV2 .studio-v2-content .ai-input button svg *{
+  color:#c4c8cc!important;
+  stroke:#c4c8cc!important;
+}
+
