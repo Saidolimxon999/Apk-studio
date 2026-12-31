@@ -1353,3 +1353,15 @@ body{background-image:radial-gradient(ellipse at 50% -20%,#292d31 0,transparent 
  #studioV2 .ai-panel .ai-input{top:-15px!important;margin-bottom:27px!important}
 }
 
+
+
+/* Particle-built welcome heading */
+#studioV2 .studio-v2-chat-heading{position:relative;display:flex;justify-content:center;align-items:center;min-height:88px;isolation:isolate}
+#studioV2 .studio-v2-chat-heading h1{position:relative;z-index:1;transition:opacity .25s ease}
+#studioV2 .studio-v2-chat-heading h1.particles-title-pending{opacity:0}
+#studioV2 .studio-v2-chat-heading .studio-v2-title-particles{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;max-width:100%;overflow:visible}
+#studioV2 .studio-v2-chat-heading .studio-v2-title-particles.is-fading{opacity:0;transition:opacity .6s ease}
+@media(prefers-reduced-motion:reduce){
+ #studioV2 .studio-v2-chat-heading h1.particles-title-pending{opacity:1}
+ #studioV2 .studio-v2-chat-heading .studio-v2-title-particles{display:none}
+}
