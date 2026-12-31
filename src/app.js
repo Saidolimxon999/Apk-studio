@@ -306,7 +306,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
  const saveButton=document.getElementById('profileApiAdd'),pasteButton=document.getElementById('pasteGeminiApiKey');
  const STORAGE='devstudio-api-profiles',MAX_KEYS=20;
  let entries=[],saveTimer=0,verifyTimer=0,verifiedSignature='',busy=false;
- const read=()=>{try{const v=JSON.parse(localStorage.getItem(STORAGE)||'[]');return Array.isArray(v)?v:[]}catch{return []}};
+ const read=()=>{for(const store of [localStorage,sessionStorage]){try{const raw=store.getItem(STORAGE);if(raw){const v=JSON.parse(raw);if(Array.isArray(v))return v}}catch{}}return []};
  entries=read();
  const active=entries.find(x=>x.type==='gemini'&&x.key&&x.lastStatus==='ok')||entries.find(x=>x.type==='gemini'&&x.key);
  if(active){keyInput.value=active.key;modelInput.value=active.model||modelInput.value;count.textContent='API saqlangan';status.textContent='Saqlangan kalit yuklandi · '+(active.model||modelInput.value)}
@@ -319,8 +319,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
    window.updateGeminiCount?.();if(typeof updateBackendStatus==='function')updateBackendStatus();
    return true;
   }catch(error){
-   try{sessionStorage.setItem(STORAGE,JSON.stringify(entries));status.textContent='Ogohlantirish: doimiy xotira ishlamadi; kalit faqat shu sessiyada saqlandi. '+error.message}catch{}
-   return false;
+   try{const value=JSON.stringify(entries);sessionStorage.setItem(STORAGE,value);if(sessionStorage.getItem(STORAGE)!==value)throw Error('Sessiya xotirasiga qayta yozib bo‘lmadi');status.textContent='⚠ Kalit vaqtincha saqlandi; brauzer doimiy xotiraga ruxsat bermadi.';return true}catch(fallbackError){status.textContent='Saqlash amalga oshmadi: brauzer xotirasi bloklangan. '+fallbackError.message;return false}
   }
  }
  function upsertDraft(key,model){
@@ -397,12 +396,20 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
   verifiedSignature='';const key=keyInput.value.trim();if(!key)return;
   upsertDraft(key,modelInput.value);clearTimeout(verifyTimer);verifyTimer=setTimeout(verifyKey,500);
  });
- form.addEventListener('submit',async event=>{
-  event.preventDefault();clearTimeout(saveTimer);clearTimeout(verifyTimer);
-  const key=keyInput.value.trim();if(!key){status.textContent='Avval API kalitini kiriting yoki buferdan joylang.';return}
-  if(!upsertDraft(key,modelInput.value))return;
-  await verifyKey();
- });
+ // Never allow native form navigation/reload.
+ form.addEventListener('submit',event=>{event.preventDefault();event.stopPropagation();return false});
+ if(saveButton){
+  saveButton.type='button';
+  saveButton.addEventListener('click',async event=>{
+   event.preventDefault();event.stopPropagation();clearTimeout(saveTimer);clearTimeout(verifyTimer);
+   const key=keyInput.value.trim().replace(/^["']|["']$/g,'');
+   if(!key){status.textContent='Avval API kalitini kiriting yoki buferdan joylang.';keyInput.focus();return}
+   keyInput.value=key;
+   if(!upsertDraft(key,modelInput.value))return;
+   status.textContent='✓ Kalit qurilma xotirasiga saqlandi. Endi ulanish tekshirilmoqda…';
+   await verifyKey();
+  });
+ }
  document.querySelector('[data-view-target="profile"]')?.addEventListener('click',()=>{
   entries=read();const x=entries.find(p=>p.type==='gemini'&&p.key&&p.lastStatus==='ok')||entries.find(p=>p.type==='gemini'&&p.key);
   if(x){keyInput.value=x.key;modelInput.value=x.model||modelInput.value;count.textContent=x.lastStatus==='ok'?'API tayyor':'API saqlandi';status.textContent=x.lastStatus==='ok'?'Saqlangan API tekshiruvdan o‘tgan · '+x.model:(x.lastError?'Kalit saqlangan, tekshiruv xatosi: '+x.lastError:'Saqlangan API kaliti yuklandi.')}
