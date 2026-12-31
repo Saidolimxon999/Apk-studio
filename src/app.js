@@ -401,7 +401,7 @@ document.querySelector('[data-view-target="keys"]')?.addEventListener('click',lo
  function save(){localStorage.setItem('devstudio-api-profiles',JSON.stringify(entries));updateGeminiCount();if(typeof updateBackendStatus==='function')updateBackendStatus()}
  function updateGeminiCount(){const good=entries.filter(x=>x.lastStatus==='ok').length,bad=entries.filter(x=>x.lastStatus==='error').length;count.textContent=entries.length+' API · '+good+' faol'+(bad?' · '+bad+' xato':' · '+entries.filter(x=>x.lastStatus==='new').length+' tekshirilmagan')}
  function draw(){
-  updateGeminiCount();form.hidden=entries.length>0;reveal.hidden=entries.length===0;
+  updateGeminiCount();form.hidden=false;reveal.hidden=true;
   list.innerHTML=entries.length?entries.map((x,i)=>'<article class="profile-api-item"><div><b>'+esc(x.name)+'</b><small>Google Gemini · '+esc(x.model)+'</small><p>Vazifasi: '+esc(role(x))+'</p><small>Holat: '+esc(x.lastStatus==='ok'?'✓ Ishlayapti':x.lastStatus==='error'?'✕ Xatolik':x.lastStatus==='checking'?'Tekshirilmoqda…':'Hali tekshirilmagan')+' · Oxirgi sinov: '+esc(x.lastChecked||'yo‘q')+'</small><small>Kalit: ••••••••••</small></div><div class="profile-api-actions"><button type="button" class="secondary" data-api-test="'+i+'">Tekshirish</button><button type="button" class="secondary profile-api-delete" data-api-delete="'+i+'">O‘chirish</button></div></article>').join(''):'<div class="key-empty">API ulanmagan. Google Gemini kalitini qo‘shing.</div>';
  }
  async function testOne(i){
