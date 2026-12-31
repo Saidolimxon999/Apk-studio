@@ -21,7 +21,8 @@
  shell.querySelector('.studio-v2-brand')?.remove();shell.querySelector('.studio-v2-status')?.remove();shell.querySelectorAll('.studio-v2-header>*:not(#menuToggle)').forEach(el=>el.remove());
  const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
  const setDrawer=open=>{drawer?.classList.toggle('open',open);if(scrim)scrim.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));drawer?.setAttribute('aria-hidden',String(!open));};
- menuToggle.onclick=()=>setDrawer(!drawer?.classList.contains('open'));
+ menuToggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setDrawer(!drawer?.classList.contains('open'));});
+ menuToggle.addEventListener('touchend',e=>{e.preventDefault();e.stopPropagation();setDrawer(!drawer?.classList.contains('open'));},{passive:false});
  $('#drawerClose')?.addEventListener('click',()=>setDrawer(false));
  scrim?.addEventListener('click',()=>setDrawer(false));
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawer(false)});
