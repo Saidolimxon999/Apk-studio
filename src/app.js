@@ -155,37 +155,60 @@ async function sendAI(){
   const projectText='\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js+'\n\nUZCODE (.uz):\n'+(files.uz||'Hozircha UZCODE fayli yo‘q');
   const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida javob ber. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+projectText+'\n\nVazifa: '+prompt;
   $('#aiNote').textContent='Gemini API tekshirilmoqda…';renderAgents(agentRoster.map(a=>a[0]));
-  let lastError=null,used=null,result=null;
+  let lastError=null,used=null,result=null;const apiErrors=[];
   for(let n=0;n<order.length;n++){
    const profile=order[n],originalIndex=profiles.indexOf(profile);
    try{
-    const model=(profile.model||'gemini-3.5-flash').trim();
-    const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),90000);
-    let response;
+    $('#aiNote').textContent='API '+(n+1)+'/'+order.length+' · mavjud Gemini modeli aniqlanmoqda…';
+    const listController=new AbortController(),listTimer=setTimeout(()=>listController.abort(),12000);
+    let listResponse,listData;
+    try{
+     listResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':profile.key},cache:'no-store',signal:listController.signal});
+     listData=await listResponse.json().catch(()=>({}));
+    }finally{clearTimeout(listTimer)}
+    if(!listResponse.ok)throw Error(listData.error?.message||('Model ro‘yxati HTTP '+listResponse.status));
+    const available=(listData.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>(m.name||'').replace(/^models\\//,'')).filter(Boolean);
+    const preferred=['gemini-3.8-flash','gemini-3.5-flash-lite',profile.model].filter(Boolean);
+    const model=preferred.find(id=>available.includes(id))||available.find(id=>/flash/i.test(id))||available[0];
+    if(!model)throw Error('Bu API kalitida generateContent qo‘llaydigan Gemini modeli topilmadi.');
+    $('#aiNote').textContent='Gemini '+model+' javob tayyorlamoqda…';
+    const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),60000);
+    let response,data;
     try{
      response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
       method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
-      body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3,maxOutputTokens:8192}}),
+      body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{maxOutputTokens:8192}}),
       cache:'no-store',signal:controller.signal
      });
+     data=await response.json().catch(()=>({}));
     }finally{clearTimeout(requestTimeout)}
-    const data=await response.json();if(!response.ok)throw Error(data.error?.message||'HTTP '+response.status);
-    const raw=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!raw)throw Error('Gemini bo‘sh javob qaytardi');
+    if(!response.ok)throw Error(data.error?.message||('Gemini HTTP '+response.status));
+    const candidate=data.candidates?.[0];
+    const raw=(candidate?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+    if(!raw){
+     const reason=candidate?.finishReason||data.promptFeedback?.blockReason||'bo‘sh javob';
+     throw Error('Gemini matn qaytarmadi: '+reason);
+    }
     try{result=JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
     catch{result={reply:raw,changes:[]}}
     if(!result||typeof result!=='object')result={reply:String(raw),changes:[]};
     if(!Array.isArray(result.changes))result.changes=[];
     if(!result.reply)result.reply=raw||'Gemini javobi bo‘sh qaytdi.';
-    used=profile;localStorage.setItem('devstudio-active-gemini',String(originalIndex));profile.lastStatus='ok';profile.lastError='';profile.lastChecked=Date.now();writeApiProfiles(readApiProfiles().map(x=>x.key===profile.key?{...x,...profile}:x));
+    profile.model=model;used=profile;localStorage.setItem('devstudio-active-gemini',String(originalIndex));profile.lastStatus='ok';profile.lastError='';profile.lastChecked=Date.now();writeApiProfiles(readApiProfiles().map(x=>x.key===profile.key?{...x,...profile}:x));
     break;
-   }catch(e){lastError=e.name==='AbortError'?Error('Gemini javobi 90 soniyada kelmadi.'):e;profile.lastStatus='error';profile.lastError=lastError.message;profile.lastChecked=Date.now()}
+   }catch(e){
+    lastError=e.name==='AbortError'?Error('Gemini so‘rovi vaqtida javob kelmadi (60 soniya).'):e;
+    apiErrors.push((profile.name||'API '+(n+1))+': '+lastError.message);
+    profile.lastStatus='error';profile.lastError=lastError.message;profile.lastChecked=Date.now();
+   }
   }
   const saved=readApiProfiles();
   writeApiProfiles(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x}));
   window.updateGeminiCount?.();
   if(!used){
-   addMessage('Gemini javob qaytara olmadi: '+(lastError?.message||'Noma’lum xato')+'. Profil → API kalitlarim bo‘limida model va kalit holatini tekshiring.','assistant');
-   $('#aiNote').textContent='API ishlamadi. Boshqa kalitga o‘tib qayta urinib ko‘ring.';
+   const details=apiErrors.join(' · ')||lastError?.message||'Noma’lum xato';
+   addMessage('Ulangan '+profiles.length+' ta API kalitning hech biri javob bermadi. Xatolar: '+details,'assistant');
+   $('#aiNote').textContent='Barcha API kalitlar tekshirildi, javob olinmadi.';
    const switchBtn=$('#apiSwitchRetry');if(switchBtn)switchBtn.hidden=profiles.length<2;
    renderAgents([]);$('#aiSend').disabled=false;return;
   }
