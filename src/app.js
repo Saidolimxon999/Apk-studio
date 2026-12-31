@@ -114,7 +114,10 @@ document.querySelectorAll('.file-tab').forEach(b=>b.onclick=()=>{save();active=b
 editor.disabled=false;editor.readOnly=false;editor.addEventListener('input',()=>{files[active]=editor.value;$('#saveState').textContent='● Saqlanmoqda…';updateLines();clearTimeout(window.saveTimer);window.saveTimer=setTimeout(save,250)});editor.addEventListener('focus',()=>{editor.disabled=false;editor.readOnly=false});
 $('#runPreview').onclick=()=>$('#language').value==='UZCODE'?runUzcode():preview();$('#refreshPreview').onclick=preview;$('#openEditor').onclick=()=>{switchView('editor');setTimeout(()=>editor.focus(),180)};$('#sampleProject').onclick=()=>{files.html='<!doctype html>\\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yangi loyiha</title></head><body><main><h1>Yangi loyiha</h1><p>AI yordamida ilova yaratishni boshlang.</p></main></body></html>';files.css='body{font-family:Arial,sans-serif;margin:0;padding:32px;background:#f4f6fb;color:#172033}main{max-width:760px;margin:8vh auto;padding:32px;background:white;border-radius:24px}';files.js='console.log("Yangi loyiha tayyor");';active='html';setEditor();preview()};
 $('#newProject').onclick=()=>{if(confirm('Yangi loyiha ochilsinmi?')){files.html='<!doctype html>\n<html><head><meta charset="utf-8"></head><body><h1>Yangi loyiha</h1></body></html>';files.css='';files.js='';active='html';setEditor();preview()}};
-$('#importBtn')?.addEventListener('click',()=>$('#fileInput').click());\n$('#sidebarImportBtn')?.addEventListener('click',()=>$('#fileInput').click());\n$('#sidebarSettingsBtn')?.addEventListener('click',openSettings);\n$('#sidebarKeysBtn')?.addEventListener('click',()=>switchView('keys'));
+$('#importBtn')?.addEventListener('click',()=>$('#fileInput').click());
+$('#sidebarImportBtn')?.addEventListener('click',()=>$('#fileInput').click());
+$('#sidebarSettingsBtn')?.addEventListener('click',openSettings);
+$('#sidebarKeysBtn')?.addEventListener('click',()=>switchView('keys'));
 /* Mobile sidebar drawer: use the actual workspace sidebar, not the duplicate app drawer. */
 const workspaceSidebar=$('.app-shell > .sidebar');
 const workspaceScrim=$('#drawerScrim');
