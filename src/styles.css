@@ -910,3 +910,28 @@ body #studioV2 .studio-v2-content .ai-panel .ai-input .voice-btn:hover,
 body #studioV2 .studio-v2-content .ai-panel .ai-input #aiSend:hover{
  background:rgba(88,93,99,.9)!important;border-color:rgba(195,200,205,.4)!important;
 }
+
+
+/* Final neutral graphite override for every composer control and its icon. */
+#studioV2 .ai-panel .ai-input button,
+#studioV2 .ai-panel .ai-input .voice-btn,
+#studioV2 .ai-panel .ai-input #aiSend{
+  background:#303438!important;
+  background-image:linear-gradient(145deg,#454a4f,#25292d)!important;
+  color:#d0d3d6!important;
+  border:1px solid #626970!important;
+  box-shadow:inset 0 1px 0 #ffffff18,0 4px 12px #0008!important;
+}
+#studioV2 .ai-panel .ai-input button svg,
+#studioV2 .ai-panel .ai-input button svg *,
+#studioV2 .ai-panel .ai-input .voice-icon,
+#studioV2 .ai-panel .ai-input .send-icon{
+  color:#d0d3d6!important;
+  stroke:#d0d3d6!important;
+  fill:none!important;
+  filter:none!important;
+}
+#studioV2 .ai-panel .ai-input button:hover{
+  background:#50565c!important;
+  border-color:#858c93!important;
+}
