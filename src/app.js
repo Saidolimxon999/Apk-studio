@@ -309,7 +309,7 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
  const read=()=>{for(const store of [localStorage,sessionStorage]){try{const raw=store.getItem(STORAGE);if(raw){const v=JSON.parse(raw);if(Array.isArray(v))return v}}catch{}}return []};
  entries=read();
  const active=entries.find(x=>x.type==='gemini'&&x.key&&x.lastStatus==='ok')||entries.find(x=>x.type==='gemini'&&x.key);
- if(active){keyInput.value=active.key;modelInput.value=active.model||modelInput.value;count.textContent='API saqlangan';status.textContent='Saqlangan kalit yuklandi · '+(active.model||modelInput.value)}
+ if(active){keyInput.value=active.key;modelInput.value=active.model||'gemini-2.5-flash';if(!modelInput.value)modelInput.value='gemini-2.5-flash';if(![...modelInput.options].some(o=>o.value===active.model)){modelInput.value='gemini-2.5-flash';active.model='gemini-2.5-flash';persist()}count.textContent='API saqlangan';status.textContent='Saqlangan kalit yuklandi · '+modelInput.value}
  function persist(){
   try{
    const value=JSON.stringify(entries);
