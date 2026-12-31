@@ -213,3 +213,61 @@ select,.settings-input,.ai-input input{background:#081521!important;color:#dce9f
 .bottom-nav.glass{background:#0b1623ed!important;border-color:#234057!important;backdrop-filter:blur(20px)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #45e6c1!important;outline-offset:2px}
 @media(max-width:700px){.welcome-copy h2{font-size:clamp(30px,8vw,45px)}.app-shell{gap:12px}.panel-head{gap:10px}.head-tools{flex-wrap:wrap}}
+
+
+/* Black liquid-glass theme: translucent buttons, soft rounded edges */
+:root{
+ --uz-bg:#030405;--uz-panel:#090b0e;--uz-border:rgba(255,255,255,.11);
+ --uz-accent:#d8e6ee;--uz-blue:#8da5b8;
+}
+html,body{background:#030405!important}
+body{background:radial-gradient(ellipse at 50% -20%,#15191d 0,transparent 52%),linear-gradient(180deg,#050607,#020304 78%)!important;color:#edf2f5!important}
+.glass,.panel.glass,.stat.glass,.welcome.glass,.topbar.glass,.studio-v2-header,.studio-v2-profile-card{
+ background:linear-gradient(145deg,rgba(22,25,29,.78),rgba(7,9,11,.74))!important;
+ border:1px solid rgba(255,255,255,.105)!important;
+ border-radius:24px!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.075)!important;
+ backdrop-filter:blur(28px) saturate(135%)!important;-webkit-backdrop-filter:blur(28px) saturate(135%)!important;
+}
+.studio-v2-hero,.welcome{background:linear-gradient(125deg,rgba(25,29,33,.9),rgba(8,10,12,.82))!important;border-radius:26px!important;border-color:#ffffff18!important}
+.studio-v2-hero h1 em,.welcome-copy h2 span{background:linear-gradient(90deg,#e8f0f4,#9eafb9)!important;background-clip:text!important;color:transparent!important}
+.brand-mark,.studio-v2-orb,.studio-v2-profile-icon,.avatar{
+ background:linear-gradient(145deg,rgba(230,240,245,.24),rgba(100,120,135,.13))!important;
+ color:#edf4f7!important;border:1px solid rgba(255,255,255,.2)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.3),0 8px 25px #0007!important;
+}
+button,.primary,.secondary,.new-project,.run-btn,.studio-v2-tab,.studio-v2-quick button,.bottom-nav-item,.icon-btn,.voice-btn,.settings-link,.close-modal{
+ border-radius:16px!important;
+ transition:background .22s,border-color .22s,box-shadow .22s,transform .22s!important;
+}
+.primary,.new-project,.run-btn,.ai-input button{
+ background:linear-gradient(145deg,rgba(238,246,250,.19),rgba(130,155,170,.09))!important;
+ color:#f0f6f8!important;border:1px solid rgba(255,255,255,.2)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.24),inset 0 -1px rgba(0,0,0,.24),0 8px 24px #0005!important;
+ backdrop-filter:blur(18px) saturate(140%)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;
+}
+.secondary,.studio-v2-tab,.studio-v2-quick button,.bottom-nav-item,.icon-btn,.voice-btn,.close-modal{
+ background:rgba(255,255,255,.045)!important;color:#cbd6dd!important;
+ border:1px solid rgba(255,255,255,.105)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.07)!important;
+}
+button:hover,.primary:hover,.secondary:hover,.new-project:hover,.run-btn:hover,.studio-v2-tab:hover,.studio-v2-quick button:hover{
+ filter:none!important;background:rgba(255,255,255,.13)!important;border-color:rgba(255,255,255,.27)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.28),0 9px 28px #0006!important;
+}
+button:active{transform:scale(.97)!important}
+.studio-v2-tab.active,.nav-item.active,.bottom-nav-item.active{
+ background:rgba(220,238,248,.12)!important;color:#f3f8fb!important;border-color:#dcebf42c!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.18)!important
+}
+.nav-item,.file-tab{border-radius:14px!important}
+#codeEditor,.ai-input input,.settings-input,select,.preview-toolbar,.sim-stage,.key-provider-card,.key-summary,.key-activity-row{
+ background:rgba(5,7,9,.82)!important;border-color:rgba(255,255,255,.09)!important;border-radius:16px!important
+}
+#codeEditor,.editor-panel textarea{color:#d8e7ef!important}
+.file-tab.selected{background:rgba(255,255,255,.07)!important;color:#eaf4f8!important;border-color:#ffffff19!important}
+.bottom-nav{background:rgba(9,11,14,.78)!important;border-color:#ffffff20!important;border-radius:26px!important;backdrop-filter:blur(32px) saturate(160%)!important}
+.studio-v2-content .ai-input{background:rgba(3,5,7,.72)!important;border-color:#ffffff17!important;border-radius:20px!important}
+.studio-v2-content .ai-input button{border-radius:15px!important}
+.modal-backdrop .settings-modal{background:linear-gradient(145deg,#191c20f5,#080a0cf5)!important;border:1px solid #ffffff18!important;border-radius:24px!important}
+@media(max-width:520px){.glass,.panel.glass,.studio-v2-profile-card{border-radius:19px!important}.studio-v2-header{border-radius:20px!important}.bottom-nav{border-radius:22px!important}}
