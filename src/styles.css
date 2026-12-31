@@ -772,3 +772,10 @@ body #appDrawer{z-index:1304!important}
 body #drawerScrim{z-index:1303!important}
 #appDrawer .drawer-studio-nav{display:grid!important;grid-template-columns:1fr!important;gap:7px!important}
 #appDrawer .drawer-studio-nav .app-menu-item{display:flex!important;width:100%!important;min-height:46px!important;align-items:center!important;text-align:left!important}
+
+/* User-requested clean header: hamburger only; centered home prompt. */
+body #studioV2 .studio-v2-header{display:flex!important;justify-content:flex-start!important;align-items:center!important;min-height:58px!important;padding:6px 10px!important}
+body #studioV2 .studio-v2-header>*:not(#menuToggle){display:none!important;visibility:hidden!important}
+body #studioV2 .studio-v2-chat-heading{display:flex!important;width:100%!important;min-height:clamp(160px,32vh,340px)!important;align-items:center!important;justify-content:center!important;text-align:center!important;margin:0 auto!important;padding:20px 12px!important}
+body #studioV2 .studio-v2-chat-heading h1{display:block!important;width:100%!important;text-align:center!important;margin:0 auto!important}
+body #studioV2 .studio-v2-page[data-page-view="ai"]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important}
