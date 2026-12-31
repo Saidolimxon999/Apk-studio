@@ -215,7 +215,7 @@ $('#apiSwitchRetry')?.addEventListener('click',()=>{const all=JSON.parse(localSt
 const voiceButton=$('#voiceInput'),voiceOutputButton=$('#voiceOutput');
 let voiceEnabled=localStorage.getItem('devstudio-voice-output')!=='off',recognition=null,voiceAutoSend=false;
 const speakerIcon='<svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>';const muteIcon='<svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';const micIcon='<svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>';const stopIcon='<svg class="voice-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
-function updateVoiceOutput(){voiceOutputButton.innerHTML=voiceEnabled?speakerIcon:muteIcon;voiceOutputButton.classList.toggle('voice-output-on',voiceEnabled);voiceOutputButton.title=voiceEnabled?'Ovozli javob yoqilgan':'Ovozli javob o‘chirilgan'}
+function updateVoiceOutput(){if(!voiceOutputButton)return;voiceOutputButton.innerHTML=voiceEnabled?speakerIcon:muteIcon;voiceOutputButton.classList.toggle('voice-output-on',voiceEnabled);voiceOutputButton.title=voiceEnabled?'Ovozli javob yoqilgan':'Ovozli javob o‘chirilgan'}
 function speakReply(text){
  if(!voiceEnabled)return;
  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){$('#aiNote').textContent='Bu brauzer ovoz chiqarishni qo‘llamaydi. Chrome yoki telefonning asosiy brauzerida oching.';return}
@@ -228,7 +228,7 @@ function speakReply(text){
  synth.cancel();synth.speak(utterance);
  if(synth.paused)synth.resume();
 }
-voiceOutputButton.onclick=()=>{voiceEnabled=!voiceEnabled;localStorage.setItem('devstudio-voice-output',voiceEnabled?'on':'off');if(!voiceEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();updateVoiceOutput();if(voiceEnabled)speakReply('Ovozli javob yoqildi.');else $('#aiNote').textContent='Ovozli javob o‘chirildi.'};
+if(voiceOutputButton)voiceOutputButton.onclick=()=>{voiceEnabled=!voiceEnabled;localStorage.setItem('devstudio-voice-output',voiceEnabled?'on':'off');if(!voiceEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();updateVoiceOutput();if(voiceEnabled)speakReply('Ovozli javob yoqildi.');else $('#aiNote').textContent='Ovozli javob o‘chirildi.'};
 updateVoiceOutput();
 function stopVoiceInput(){if(recognition){voiceAutoSend=false;recognition.stop()}voiceButton.classList.remove('recording');voiceButton.innerHTML=micIcon;voiceButton.title='Ovoz bilan gapirish'}
 voiceButton.onclick=()=>{
