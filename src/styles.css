@@ -1453,3 +1453,12 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input * {
 #studioV2 .studio-v2-chat-heading .studio-v2-title-particles{display:block!important;opacity:1;transition:opacity 1.45s ease!important}
 #studioV2 .studio-v2-chat-heading .studio-v2-title-particles.is-fading{opacity:0!important}
 @media(prefers-reduced-motion:reduce){#studioV2 .studio-v2-chat-heading h1.particles-title-pending{opacity:1!important}#studioV2 .studio-v2-chat-heading .studio-v2-title-particles{display:none!important}}
+
+/* Final-size particle typography: canvas and sampled glyphs share one coordinate space. */
+#studioV2 .studio-v2-chat-heading{position:relative!important;overflow:visible!important;isolation:isolate!important}
+#studioV2 .studio-v2-chat-heading h1{position:relative!important;z-index:1!important}
+#studioV2 .studio-v2-chat-heading h1.particles-title-pending{opacity:0!important;transition:opacity 1.35s ease!important}
+#studioV2 .studio-v2-chat-heading h1.particles-title-revealed{opacity:1!important;transition:opacity 1.35s ease!important}
+#studioV2 .studio-v2-chat-heading .studio-v2-title-particles{position:absolute!important;z-index:2!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;max-width:none!important;pointer-events:none!important;display:block!important;opacity:1;transition:opacity 1.5s ease!important}
+#studioV2 .studio-v2-chat-heading .studio-v2-title-particles.is-fading{opacity:0!important}
+@media(prefers-reduced-motion:reduce){#studioV2 .studio-v2-chat-heading h1.particles-title-pending{opacity:1!important}#studioV2 .studio-v2-chat-heading .studio-v2-title-particles{display:none!important}}
