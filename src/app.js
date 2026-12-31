@@ -167,7 +167,7 @@ async function sendAI(){
      listData=await listResponse.json().catch(()=>({}));
     }finally{clearTimeout(listTimer)}
     if(!listResponse.ok)throw Error(listData.error?.message||('Model ro‘yxati HTTP '+listResponse.status));
-    const available=(listData.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>(m.name||'').replace(/^models\\//,'')).filter(Boolean);
+    const available=(listData.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>{const name=m.name||'';return name.startsWith('models/')?name.slice(7):name}).filter(Boolean);
     const preferred=['gemini-3.8-flash','gemini-3.5-flash-lite',profile.model].filter(Boolean);
     const model=preferred.find(id=>available.includes(id))||available.find(id=>/flash/i.test(id))||available[0];
     if(!model)throw Error('Bu API kalitida generateContent qo‘llaydigan Gemini modeli topilmadi.');
