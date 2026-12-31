@@ -176,7 +176,6 @@ async function sendAI(){
 addMessage('Gemini API kaliti ulanmagan. Profil → API kalitlarim bo‘limidan kalit qo‘shing.','assistant');$('#aiNote').textContent='Gemini API kaliti kerak.';$('#aiSend').disabled=false;return;
 }
 
-let uzcodeRuntimePromise
 let uzcodeRuntimePromise=null;
 const uzcodeStarter='chiqar("Salom, UZCODE!")\na = 7\nb = 5\nchiqar("Yig‘indi:", a + b)';
 $('#language').addEventListener('change',()=>{
