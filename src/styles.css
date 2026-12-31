@@ -1645,3 +1645,11 @@ html body #studioV2 .studio-v2-header [class*="avatar"]{display:none!important;v
 html body #studioV2 .studio-v2-header{justify-content:flex-start!important;min-height:48px!important;padding:4px 10px!important;}
 html body #studioV2 .studio-v2-header .studio-v2-chat-heading{display:flex!important;visibility:visible!important;opacity:1!important;width:100%!important;min-height:40px!important;}
 html body #studioV2 .studio-v2-content .ai-input{transform:translateY(-7px)!important;margin-bottom:0!important;}
+
+
+/* Header: transparent/no empty glass panel; retain functional hamburger and title. */
+html body #studioV2 .studio-v2-header{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-height:48px!important;padding:4px 10px!important;gap:14px!important;}
+html body #studioV2 .studio-v2-header #menuToggle{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:5px!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;}
+html body #studioV2 .studio-v2-header #menuToggle span{display:block!important;width:22px!important;height:2px!important;min-height:2px!important;border-radius:2px!important;background:#aeb4ba!important;}
+html body #studioV2 .studio-v2-header .studio-v2-chat-heading{display:flex!important;visibility:visible!important;opacity:1!important;flex:1!important;width:auto!important;min-height:40px!important;margin:0!important;padding:0!important;}
+html body #studioV2 .studio-v2-content .ai-input{transform:translateY(-7px)!important;margin-bottom:0!important;}
