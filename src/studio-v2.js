@@ -58,7 +58,7 @@
  const header=shell.querySelector('.studio-v2-header');
  const menuToggle=document.createElement('button');menuToggle.id='menuToggle';menuToggle.type='button';menuToggle.className='menu-toggle';menuToggle.setAttribute('aria-label','Menyuni ochish');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<span></span><span></span><span></span>';
  const chatHeading=shell.querySelector('.studio-v2-chat-heading');
- if(header&&chatHeading)header.append(menuToggle,chatHeading);
+ if(chatHeading){const aiPage=shell.querySelector('[data-page-view="ai"]');const aiMount=shell.querySelector('#studioV2AiMount');if(aiPage&&aiMount)aiPage.insertBefore(chatHeading,aiMount);}
  const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
  menuToggle.addEventListener('click',()=>{const open=!drawer?.classList.contains('open');drawer?.classList.toggle('open',open);if(scrim){scrim.hidden=!open;scrim.classList.toggle('visible',open);}menuToggle.setAttribute('aria-expanded',String(open));});
  // The main app script owns the single hamburger click handler.
