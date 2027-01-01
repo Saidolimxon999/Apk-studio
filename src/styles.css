@@ -1858,3 +1858,27 @@ html body #studioV2 > .studio-v2-page.active{visibility:visible!important;pointe
 html body #studioV2 > .studio-v2-page[data-page-view="ai"].active{grid-template-columns:minmax(0,1fr)!important;}
 html body #studioV2 > .studio-v2-page[data-page-view="emulator"].active,
 html body #studioV2 > .studio-v2-page[data-page-view="profile"].active{grid-template-columns:minmax(0,1fr)!important;}
+
+
+/* Restore the composer to its original in-panel flow.
+   The earlier request concerned empty icons BELOW the composer, not moving the composer itself. */
+html body #studioV2 .studio-v2-page[data-page-view="ai"]{
+ padding-bottom:0!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel{
+ padding-bottom:0!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+ position:relative!important;
+ inset:auto!important;
+ left:auto!important;right:auto!important;bottom:auto!important;top:-22px!important;
+ width:100%!important;max-width:none!important;
+ margin-top:auto!important;margin-bottom:22px!important;
+ transform:none!important;
+ z-index:2!important;
+}
+@media(min-width:761px){
+ html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+  left:auto!important;right:auto!important;transform:none!important;
+ }
+}
