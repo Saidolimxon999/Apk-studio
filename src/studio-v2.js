@@ -187,10 +187,17 @@
   };
   window.__clearDevstudioAttachments=()=>{attachments=[];window.__devstudioAttachments=[];renderAttachments()};
   window.devstudioRenderSentAttachments=(message,items)=>{
-   const mediaItems=(items||[]).filter(x=>x.type.startsWith('image/'));
-   if(!mediaItems.length)return;
+   const supported=(items||[]).filter(x=>x&&x.dataUrl);
+   if(!supported.length)return;
    const gallery=document.createElement('div');gallery.className='chat-attachment-gallery';
-   mediaItems.forEach(item=>{const img=document.createElement('img');img.src=item.dataUrl;img.alt=item.name;img.loading='lazy';gallery.append(img)});
+   supported.forEach(item=>{
+    const card=document.createElement('div');card.className='chat-attachment-item';
+    if(item.type.startsWith('image/')){const media=document.createElement('img');media.src=item.dataUrl;media.alt=item.name;media.loading='lazy';card.append(media)}
+    else if(item.type.startsWith('video/')){const media=document.createElement('video');media.src=item.dataUrl;media.controls=true;media.playsInline=true;card.append(media)}
+    else if(item.type.startsWith('audio/')){const media=document.createElement('audio');media.src=item.dataUrl;media.controls=true;card.append(media)}
+    const link=document.createElement('a');link.href=item.dataUrl;link.download=item.name;link.textContent='⬇ '+item.name+' · '+Math.max(1,Math.round((item.size||0)/1024))+' KB';link.className='chat-attachment-download';card.append(link);
+    gallery.append(card);
+   });
    message.append(gallery);
   };
   media.addEventListener('change',()=>handleFiles(media));cameraMedia.addEventListener('change',()=>handleFiles(cameraMedia));
