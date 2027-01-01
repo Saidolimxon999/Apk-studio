@@ -2343,3 +2343,41 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput .vo
  from{opacity:0;transform:translate(-50%,-47%) scale(.97)}
  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
+
+
+/* Mobile chat fit: keep the message history compact so the composer stays visible. */
+@media(max-width:520px){
+  .studio-v2-page[data-page-view="ai"]{
+    min-height:calc(100dvh - 145px)!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    gap:8px!important;
+  }
+  .studio-v2-content{min-height:0!important;min-width:0}
+  .studio-v2-content .ai-panel{
+    min-height:0!important;
+    height:calc(100dvh - 235px)!important;
+    max-height:calc(100dvh - 235px)!important;
+    padding:10px!important;
+    gap:8px!important;
+    overflow:hidden;
+  }
+  .studio-v2-content .ai-panel .ai-messages{
+    flex:1 1 0!important;
+    min-height:72px!important;
+    max-height:none!important;
+    margin:4px 0!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+  }
+  .studio-v2-content .ai-input{
+    flex:0 0 auto!important;
+    align-items:flex-end;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .studio-v2-content .ai-input textarea,
+  .studio-v2-content .ai-input input{
+    min-height:42px!important;
+    max-height:92px!important;
+  }
+  .studio-v2-content .ai-note{margin-top:3px!important}
+}
