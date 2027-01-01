@@ -26,7 +26,7 @@ test('returns a safe default for general questions',()=>{
  assert.deepEqual(r.agents,['planner']);
 });
 test('does not advertise unavailable engines as ready',()=>{
- const statuses=studioCapabilities().map(x=>x.status);
- assert.ok(statuses.includes('planned'));
- assert.ok(statuses.includes('prototype'));
+ const capabilities=studioCapabilities();
+ assert.ok(capabilities.some(x=>x.status==='prototype'));
+ assert.ok(capabilities.filter(x=>['game','media'].includes(x.id)).every(x=>x.status!=='available'));
 });
