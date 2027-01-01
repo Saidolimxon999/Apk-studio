@@ -87,6 +87,12 @@ const server=http.createServer(async(req,res)=>{
  const origin=req.headers.origin||'';
  const pathname=new URL(req.url,'http://localhost').pathname.replace(/\/+$/,'')||'/';
 
+ if(req.method==='POST'&&pathname==='/api/device-token'){
+  if(!DEVICE_TOKEN_SECRET)return send(res,503,{error:'DEVICE_TOKEN_SECRET serverda sozlanmagan'},origin);
+  if(!allowed(clientIp(req)))return send(res,429,{error:'Qurilma ulanish so‘rovlari limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
+  try{const b=await body(req),deviceId=String(b.deviceId||'');if(!/^[0-9a-f-]{36}$/i.test(deviceId))return send(res,400,{error:'Qurilma identifikatori noto‘g‘ri'},origin);return send(res,200,{token:issueDeviceToken(deviceId),expiresIn:31536000},origin)}catch(e){return send(res,e.status||400,{error:'Qurilma tokenini yaratib bo‘lmadi'},origin)}
+ }
+
 
  if(req.method==='POST'&&pathname==='/api/generate-icon'){
   if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
@@ -202,7 +208,7 @@ const server=http.createServer(async(req,res)=>{
 
  // Encrypted per-access-code API key vault. Raw keys are never returned or logged.
  if(pathname==='/api/user-keys'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   try{
    await ensureVault();const owner=vaultOwnerFor(req);
    if(req.method==='GET'){
