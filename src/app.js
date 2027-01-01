@@ -215,7 +215,7 @@ async function sendAI(){
       if(modelRes.ok){
        const alternatives=(modelData.models||[])
         .filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent'))
-        .map(m=>(m.name||'').replace(/^models\\//,''))
+        .map(m=>(m.name||'').replace(/^models\//,''))
         .filter(id=>id && id!==model && /flash/i.test(id))
         .sort((a,b)=>b.localeCompare(a,'en',{numeric:true}))
         .slice(0,3);
