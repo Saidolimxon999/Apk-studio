@@ -11,7 +11,7 @@ function requestAccessCode(req){const token=String(req.headers.authorization||''
 const KEY_VAULT_SECRET=process.env.API_KEYS_ENCRYPTION_KEY||'';
 const dbPool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:4}):null;
 let vaultReady=null;
-const VAULT_PROVIDERS=['gemini','groq','openrouter','openai','anthropic','deepseek','mistral','xai','together','fireworks','cerebras','sambanova','perplexity','huggingface','siliconflow'];
+const VAULT_PROVIDERS=['gemini','groq','openrouter','openai','anthropic','deepseek','mistral','xai','together','fireworks','cerebras','sambanova','perplexity','huggingface','siliconflow','nvidia'];
 const MAX_KEYS_PER_PROVIDER=20,MAX_KEYS_TOTAL=300;
 async function ensureVault(){if(!dbPool)throw Error('DATABASE_URL sozlanmagan');if(!/^[a-f0-9]{64}$/i.test(KEY_VAULT_SECRET))throw Error('API_KEYS_ENCRYPTION_KEY 64 belgili hex kalit bo‘lishi kerak');if(!vaultReady)vaultReady=(async()=>{await dbPool.query('CREATE TABLE IF NOT EXISTS user_api_keys (id UUID PRIMARY KEY, owner_hash CHAR(64) NOT NULL, provider VARCHAR(32) NOT NULL, model VARCHAR(120) NOT NULL DEFAULT \'\', label VARCHAR(80) NOT NULL, key_cipher TEXT NOT NULL, key_iv TEXT NOT NULL, key_tag TEXT NOT NULL, key_fingerprint CHAR(64) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(owner_hash, provider, key_fingerprint))');await dbPool.query("ALTER TABLE user_api_keys ADD COLUMN IF NOT EXISTS request_count INTEGER NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS last_status VARCHAR(16) NOT NULL DEFAULT 'pending', ADD COLUMN IF NOT EXISTS last_error VARCHAR(240) NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS last_checked TIMESTAMPTZ");})();await vaultReady;}
 function decryptApiKey(row){const decipher=require('node:crypto').createDecipheriv('aes-256-gcm',Buffer.from(KEY_VAULT_SECRET,'hex'),Buffer.from(row.key_iv,'base64'));decipher.setAuthTag(Buffer.from(row.key_tag,'base64'));return Buffer.concat([decipher.update(Buffer.from(row.key_cipher,'base64')),decipher.final()]).toString('utf8');}
@@ -28,7 +28,7 @@ function encryptApiKey(value){const iv=randomBytes(12),cipher=createCipheriv('ae
 const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||process.env.ALLOWED_ORIGIN||'https://saidolimxon999.github.io').split(',').map(x=>x.trim()).filter(Boolean));
 allowedOrigins.add('https://localhost');
 allowedOrigins.add('capacitor://localhost');
-const ORDER=(process.env.AI_PROVIDER_ORDER||'gemini,groq,openrouter,openai,anthropic,deepseek,mistral,xai,together,fireworks,cerebras,sambanova,perplexity,huggingface,siliconflow').split(',').map(x=>x.trim().toLowerCase());
+const ORDER=(process.env.AI_PROVIDER_ORDER||'gemini,groq,openrouter,openai,anthropic,deepseek,mistral,xai,together,fireworks,cerebras,sambanova,perplexity,huggingface,siliconflow,nvidia').split(',').map(x=>x.trim().toLowerCase());
 const WINDOW_MS=10*60*1000, MAX_REQUESTS=12, MAX_BODY=90000, MAX_IPS=5000;
 const hits=new Map();
 
@@ -56,7 +56,7 @@ function ready(){return ORDER.map(n=>providers.find(p=>p.name===n)).filter(p=>p&
 
 const providerActivity=new Map();
 const activityFeed=[];
-const providerLabels={gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow'};
+const providerLabels={gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow',nvidia:'NVIDIA NIM'};
 function providerKeyCount(name){if(name==='gemini'){const values=[];for(let i=1;i<=20;i++){const v=process.env['GEMINI_API_KEY_'+i];if(v&&v.trim()&&!values.includes(v.trim()))values.push(v.trim())}for(const v of [process.env.GEMINI_API_KEY,process.env.GEMINI_API_KEY_2])if(v&&v.trim()&&!values.includes(v.trim()))values.push(v.trim());return Math.min(20,values.length)}const prefix=name.toUpperCase()+'_API_KEY';return [process.env[prefix],process.env[prefix+'_2']].filter(Boolean).length}
 function taskLabel(prompt,options){
  const s=String(prompt||'').toLowerCase();
@@ -237,9 +237,9 @@ const server=http.createServer(async(req,res)=>{
    let key=String(b.key||'').trim(),model=String(b.model||'').slice(0,120),row=null;
    if(id){const found=await dbPool.query('SELECT * FROM user_api_keys WHERE id=$1 AND owner_hash=$2',[id,vaultOwnerFor(req)]);row=found.rows[0];if(!row)return send(res,404,{error:'Kalit topilmadi'},origin);key=decryptApiKey(row);model=row.model||model;}
    if(key.length<10)return send(res,400,{error:'Tekshirish uchun API kaliti kerak'},origin);
-   try{const response=await provider.generate('Reply with exactly: OK',{apiKeys:[key],model,test:true});if(!String(response||'').trim())throw Error('Provayder bo‘sh javob qaytardi');
+   try{const models=typeof provider.listModels==='function'?await provider.listModels(key):[];const response=await provider.generate('Reply with exactly: OK',{apiKeys:[key],model:model||(models[0]||''),test:true});if(!String(response||'').trim())throw Error('Provayder bo‘sh javob qaytardi');
     if(row)await dbPool.query("UPDATE user_api_keys SET last_status='ok',last_error='',last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwnerFor(req)]);
-    return send(res,200,{status:'ok',provider:providerName,model:row?.model||model||'',message:'API kaliti ishlayapti.'},origin);
+    return send(res,200,{status:'ok',provider:providerName,model:row?.model||model||'',message:'API kaliti ishlayapti.',models},origin);
    }catch(error){const message=String(error.message||'API tekshiruvi xatosi').slice(0,220);if(row)await dbPool.query("UPDATE user_api_keys SET last_status='error',last_error=$3,last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwnerFor(req),message]);return send(res,422,{status:'error',provider:providerName,error:message},origin)}
   }catch(e){console.error('API key test error:',String(e.message||e).slice(0,140));return send(res,503,{error:'API kalitini tekshirish xizmati vaqtincha ishlamayapti.'},origin)}
  }
