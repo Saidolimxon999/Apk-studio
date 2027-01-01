@@ -162,20 +162,19 @@ function backendBase(){
  const raw=(localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com').trim();
  return raw.replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');
 }
-function backendAccessCode(){return sessionStorage.getItem('devstudio-access-code')||''}
-function saveBackendSettings(){
+async function backendDeviceToken(){let token=localStorage.getItem('devstudio-device-token')||'';if(token)return token;const deviceId=crypto.randomUUID();const response=await fetch(backendBase()+'/api/device-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId}),cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok||!data.token)throw Error(data.error||'Qurilma tokenini olish imkoni bo‘lmadi');localStorage.setItem('devstudio-device-token',data.token);return data.token}
+ function saveBackendSettings(){
  const url=$('#backendUrlInput')?.value.trim()||'https://devstudio-access-code.onrender.com';
  if(!/^https:\/\//i.test(url)){const s=$('#backendConfigStatus');if(s)s.textContent='Backend URL https:// bilan boshlanishi kerak.';return false}
  localStorage.setItem('devstudio-backend-url',url.replace(/\/+$/,''));
- const code=$('#backendAccessCode')?.value.trim()||'';
- if(code)sessionStorage.setItem('devstudio-access-code',code);
- const s=$('#backendConfigStatus');if(s)s.textContent='Backend manzili saqlandi. Ulanish kodi joriy brauzer seansida saqlanadi.';
+
+
+  const s=$('#backendConfigStatus');if(s)s.textContent='Backend manzili saqlandi. Qurilma avtomatik avtorizatsiya qilinadi.';
  return true;
 }
 function initBackendSettings(){
- const url=$('#backendUrlInput'),code=$('#backendAccessCode');
+  const url=$('#backendUrlInput');
  if(url)url.value=localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com';
- if(code)code.value=backendAccessCode();
  $('#saveBackendConfig')?.addEventListener('click',()=>{if(saveBackendSettings())$('#backendConnectionBadge').textContent='SAQLANDI'});
  $('#testBackendConfig')?.addEventListener('click',async()=>{
   if(!saveBackendSettings())return;
@@ -262,10 +261,10 @@ function showTypingIndicator(){
  host.appendChild(el);host.scrollTop=host.scrollHeight;window.__devstudioTypingIndicator=el;return el;
 }
 async function requestBackendVaultAI(prompt){
- const code=backendAccessCode();if(!code)throw Error('Cloud Backend ulanish kodi kiritilmagan. Profil → Cloud Backend bo‘limida saqlang.');
+  const token=await backendDeviceToken();
  const needsCodeContext=/\b(kod|code|html|css|javascript|typescript|python|java|kotlin|c\+\+|sql|php|xato|error|bug|tuzat|yoz|yarat|loyiha|fayl|apk|build|debug)\b/i.test(prompt);
  const payload={message:prompt,language:$('#language')?.value||'HTML',project:needsCodeContext?{html:files.html,css:files.css,js:files.js,uz:files.uz||''}:{}};
- const response=await fetch(backendBase()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+encodeURIComponent(code)},body:JSON.stringify(payload),cache:'no-store'});
+  const response=await fetch(backendBase()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload),cache:'no-store'});
  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('Backend HTTP '+response.status));
  if(!data.reply)throw Error('Backend AI javobi bo‘sh qaytdi.');
  return data;
@@ -535,14 +534,15 @@ apkId.addEventListener('input',()=>apkId.dataset.edited='1');
 apkIconPrompt.addEventListener('input',()=>{aiIconSvg='';refreshApkIcon()});
 $('#generateAiIcon').onclick=()=>{aiIconSvg=refreshApkIcon();apkFeedback.textContent='Ikonka tavsifingiz asosida lokal SVG ko‘rinishida yangilandi.'};
 $('#startApkBuild').onclick=async()=>{
- const button=$('#startApkBuild'),base=backendBase(),code=backendAccessCode();
- if(!code){apkFeedback.textContent='Backend ulanish kodi kiritilmagan. Profil → Cloud Backend bo‘limida saqlang.';return}
+  const button=$('#startApkBuild'),base=backendBase();
+
  save();const payload={appName:apkName.value.trim(),appId:apkId.value.trim(),iconSvg:aiIconSvg||refreshApkIcon(),html:files.html,css:files.css,js:files.js};
  const size=new Blob([JSON.stringify(payload)]).size;
  if(size>58000){apkFeedback.textContent='Loyiha juda katta ('+(size/1024).toFixed(1)+' KB). Build uchun kod hajmini 58 KB dan kamaytiring.';return}
  if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
  button.disabled=true;apkFeedback.textContent='Android APK build navbatiga yuborilmoqda…';
- const headers={'Content-Type':'application/json','Authorization':'Bearer '+code};
+  const token=await backendDeviceToken();
+  const headers={'Content-Type':'application/json','Authorization':'Bearer '+token};
  try{
   const response=await fetch(base+'/api/build-apk',{method:'POST',headers,body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'HTTP '+response.status);
