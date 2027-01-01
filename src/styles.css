@@ -2556,3 +2556,20 @@ html body #studioV2 .studio-v2-header>#menuToggle{
  position:relative!important;z-index:2003!important;flex:0 0 42px!important;width:42px!important;height:42px!important;
  min-width:42px!important;min-height:42px!important;margin:0 8px 0 0!important;
 }
+
+
+/* 2027-01-01: plain hamburger, reliable drawer close on touch/landscape, grey mic. */
+#menuToggle.menu-toggle{width:32px!important;height:36px!important;min-width:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#menuToggle.menu-toggle span{width:21px!important;height:2px!important;background:#c2c7cc!important;box-shadow:none!important;border-radius:2px!important}
+.top-actions .avatar{display:none!important}
+#appDrawer .drawer-head .drawer-close{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1400!important;width:40px!important;height:40px!important;min-width:40px!important;align-items:center!important;justify-content:center!important;color:#c2c7cc!important;background:#24282c!important;border:1px solid #596067!important;pointer-events:auto!important}
+#studioV2 .ai-panel .ai-input #voiceInput,#studioV2 .ai-panel .ai-input #voiceInput.voice-btn{color:#aeb4ba!important;background:#303438!important;border-color:#626970!important}
+#studioV2 .ai-panel .ai-input #voiceInput svg,#studioV2 .ai-panel .ai-input #voiceInput svg *{color:#aeb4ba!important;stroke:#aeb4ba!important;fill:none!important}
+@media (pointer:coarse) and (max-height:650px){
+ html body #appDrawer{display:flex!important;visibility:visible!important;z-index:1400!important}
+ html body #appDrawer:not(.open){transform:translateX(calc(-100% - 24px))!important;opacity:0!important;pointer-events:none!important}
+ html body #appDrawer.open{transform:translateX(0)!important;opacity:1!important;pointer-events:auto!important}
+ html body #appDrawer .drawer-close{display:flex!important;visibility:visible!important}
+ html body #drawerScrim{display:block!important;z-index:1390!important}
+ html body #menuToggle{display:flex!important}
+}
