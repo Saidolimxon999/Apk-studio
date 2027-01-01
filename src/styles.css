@@ -2241,3 +2241,41 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input #voiceInput svg{
  width:24px!important;height:24px!important;
  stroke-width:1.65!important;
 }
+
+
+/* Profile menu opens as a large centered dialog, not a bottom sheet/page. */
+@media(max-width:760px){
+ html body #studioV2 > .studio-v2-page[data-page-view="profile"].active{
+  position:fixed!important;
+  z-index:1500!important;
+  left:50%!important;right:auto!important;
+  top:50%!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-content:start!important;
+  width:min(94vw,680px)!important;
+  height:min(82dvh,760px)!important;
+  min-height:0!important;max-height:82dvh!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  margin:0!important;
+  padding:20px 16px calc(22px + env(safe-area-inset-bottom))!important;
+  border:1px solid rgba(190,198,207,.28)!important;
+  border-radius:24px!important;
+  background:linear-gradient(155deg,#222629f7,#111416f8)!important;
+  box-shadow:0 0 0 100vmax rgba(0,0,0,.68),0 24px 90px #000b!important;
+  backdrop-filter:blur(22px)!important;
+  animation:studioProfileCenterIn .28s cubic-bezier(.2,.8,.2,1) both!important;
+ }
+ html body #studioV2 > .studio-v2-page[data-page-view="profile"].active .studio-v2-page-title{
+  padding:4px 3px 12px!important;
+ }
+ html body #studioV2 > .studio-v2-page[data-page-view="profile"].active .studio-v2-profile-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:12px!important;
+ }
+}
+@keyframes studioProfileCenterIn{
+ from{opacity:0;transform:translate(-50%,-46%) scale(.96)}
+ to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
