@@ -85,7 +85,7 @@ async function generateWithComfyUI(prompt){
  if(!outputs)throw Error('ComfyUI javobi vaqtida kelmadi (6 daqiqa). Serverdagi queue holatini tekshiring.');
  const candidates=[];
  for(const node of Object.values(outputs))for(const group of ['videos','gifs'])for(const item of node?.[group]||[])candidates.push(item);
- const result=candidates.find(item=>/\\.(mp4|webm|gif|mov)$/i.test(item.filename||''))||candidates[0];
+ const result=candidates.find(item=>/\.(mp4|webm|gif|mov)$/i.test(item.filename||''))||candidates[0];
  if(!result?.filename)throw Error('Workflow tugadi, ammo video output topilmadi. Workflow oxiriga VHS Video Combine yoki video output node qo‘shing.');
  const params=new URLSearchParams({filename:result.filename,subfolder:result.subfolder||'',type:result.type||'output'});
  const file=await fetch(base+'/view?'+params.toString());if(!file.ok)throw Error('ComfyUI tayyor videoni yuklab bera olmadi.');
@@ -93,7 +93,8 @@ async function generateWithComfyUI(prompt){
  await deliverVideoBlob(blob,prompt,extension);
  $('vsAiStatus').textContent='✓ ComfyUI AI video tayyorlandi, chat va emulyatorga joylandi.';
 }
-\n$('vsGenerate').addEventListener('click',async()=>{
+
+$('vsGenerate').addEventListener('click',async()=>{
  const prompt=$('vsPrompt').value.trim();
  if(!prompt){$('vsAiStatus').textContent='Avval video uchun g‘oya yoki matn yozing.';return}
  if(!workflow&&(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)){$('vsAiStatus').textContent='Bu brauzer lokal WebM eksportini qo‘llamaydi. ComfyUI workflow ulang yoki Chrome’ni yangilang.';return}
