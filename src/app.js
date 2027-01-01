@@ -491,7 +491,7 @@ function runLocalDiagnostics(){
   try{new Function(js);check(true,'JavaScript sintaksisi','parse bo‘ldi')}
   catch(e){check(false,'JavaScript sintaksisi',e.message)}
  }else passed.push('✓ JavaScript fayli — bo‘sh (xato emas)');
- const report='Mahalliy diagnostika natijasi\\n'+passed.join('\\n')+(issues.length?'\\n\\nTopilgan muammolar ('+issues.length+'):\\n'+issues.join('\\n'):'\\n\\nJiddiy statik xato topilmadi.')+'\\n\\nEslatma: bu tekshiruv haqiqiy Android APK buildi, barcha runtime xatolari yoki serverni sinamaydi.';
+ const report='Mahalliy diagnostika natijasi\n'+passed.join('\n')+(issues.length?'\n\nTopilgan muammolar ('+issues.length+'):\n'+issues.join('\n'):'\n\nJiddiy statik xato topilmadi.')+'\n\nEslatma: bu tekshiruv haqiqiy Android APK buildi, barcha runtime xatolari yoki serverni sinamaydi.'
  const note=document.querySelector('#aiNote');if(note)note.textContent=issues.length?issues.length+' ta muammo topildi.':'Mahalliy tekshiruv tugadi: statik xato topilmadi.';
  if(typeof addMessage==='function')addMessage(report,'assistant');
  return {issues,passed,report};
@@ -535,7 +535,7 @@ $('#localDiagnose')?.addEventListener('click',()=>{
 });
 $('#localAutoFix')?.addEventListener('click',()=>{
  const result=runLocalDiagnostics();const prompt=$('#aiPrompt');
- if(prompt){prompt.value='Mening joriy loyihamni diagnostika natijasiga qarab tuzat. Xatolarni o‘zing tekshir, faqat aniq xatolarni tuzat va to‘liq fayl matnini qaytar.\\n\\n'+result.report;prompt.focus();sendAI()}
+ if(prompt){prompt.value='Mening joriy loyihamni diagnostika natijasiga qarab tuzat. Xatolarni o‘zing tekshir, faqat aniq xatolarni tuzat va to‘liq fayl matnini qaytar.\n\n'+result.report;prompt.focus();sendAI()}
 });
 $('#addFeatureShortcut')?.addEventListener('click',()=>{switchView('ai');$('#aiPrompt').value='Loyihamga yangi imkoniyat qo‘shishga yordam ber. Avval talablarimni so‘ra.';$('#aiPrompt').focus()});
 
