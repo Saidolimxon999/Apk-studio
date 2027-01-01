@@ -384,7 +384,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
  }
  try{
   if(note)note.textContent='Cloud Backenddagi 15 ta AI provayder tekshirilmoqda…';
-  const result=await requestBackendVaultAI(prompt);
+  const result=await requestBackendVaultAI(prompt,attachments);
   if(typing)typing.remove();addMessage(result.reply,'assistant');speakReply(result.reply);
   if(Array.isArray(result.changes)&&result.changes.length)offerChanges(result.changes);
   if(note)note.textContent='Cloud AI: '+(result.provider||'zaxira provayder')+' orqali javob olindi.';
