@@ -852,12 +852,44 @@ $('#addFeatureShortcut')?.addEventListener('click',()=>{switchView('ai');$('#aiP
  window.runLocalSelfCheck=()=>show(check());
 })();
 
-// Secure Render API-key vault UI: sends keys only over HTTPS; server stores encrypted ciphertext.
+// Multi-provider encrypted API key vault UI.
 (()=>{
- const save=document.getElementById('saveApiToBackend'),refresh=document.getElementById('refreshBackendKeys');if(!save||!refresh)return;
- const status=document.getElementById('backendKeysStatus'),list=document.getElementById('backendKeysList');
- const request=async(path,options={})=>{const code=sessionStorage.getItem('devstudio-access-code')||'';if(!code)throw Error('Avval Profil → Cloud Backend bo‘limida maxfiy ulanish kodini kiriting va saqlang.');const safeCode=encodeURIComponent(code);const response=await fetch((localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com').replace(/\/+$/,'')+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+safeCode,...(options.headers||{})},cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('HTTP '+response.status));return data};
- const load=async()=>{status.textContent='Backenddagi kalitlar olinmoqda…';const data=await request('/api/user-keys');list.replaceChildren();if(!data.keys.length){status.textContent='Backendda hozircha kalit yo‘q.';return}for(const item of data.keys){const row=document.createElement('div');row.className='backend-key-row';const info=document.createElement('span');info.textContent=(item.label||item.provider)+' · •••• '+item.last4+' · '+(item.model||'standart model');const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='O‘chirish';del.addEventListener('click',async()=>{if(!confirm('Ushbu API kalitini backenddan o‘chirasizmi?'))return;del.disabled=true;try{await request('/api/user-keys?id='+encodeURIComponent(item.id),{method:'DELETE'});await load()}catch(e){status.textContent='O‘chirish xatosi: '+e.message;del.disabled=false}});row.append(info,del);list.append(row)}status.textContent=data.keys.length+'/20 ta kalit backendda shifrlangan holda saqlangan.'};
- save.addEventListener('click',async()=>{const key=document.getElementById('profileApiKey')?.value.trim(),model=document.getElementById('profileApiModel')?.value||'';if(!key){status.textContent='Avval API kalitini kiriting.';return}save.disabled=true;status.textContent='Kalit HTTPS orqali backendga yuborilmoqda…';try{const result=await request('/api/user-keys',{method:'POST',body:JSON.stringify({provider:'gemini',key,model,label:'Gemini'})});status.textContent='✓ Backendga shifrlangan holda saqlandi. Oxirgi belgilar: '+result.last4;await load()}catch(e){status.textContent='Backendga saqlanmadi: '+e.message}finally{save.disabled=false}});
- refresh.addEventListener('click',()=>load().catch(e=>status.textContent='Backend ro‘yxatini olib bo‘lmadi: '+e.message));
-})();
+ const root=document.getElementById('multiProviderVault');if(!root)return;
+ const $=id=>document.getElementById(id),provider=$('vaultProvider'),model=$('vaultModel'),key=$('vaultKey'),status=$('vaultStatus'),counts=$('vaultProviderCounts'),list=$('vaultKeysList');
+ const base=()=>((localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com').trim().replace(/\/+$/,''));
+ const request=async(path,options={})=>{const code=sessionStorage.getItem('devstudio-access-code')||'';if(!code)throw Error('Avval Profil → Cloud Backend bo‘limida maxfiy ulanish kodini saqlang.');const response=await fetch(base()+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+encodeURIComponent(code),...(options.headers||{})},cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('HTTP '+response.status));return data};
+ const label=name=>({gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI / Grok',together:'Together AI',fireworks:'Fireworks AI',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow'}[name]||name);
+ const makeButton=(text,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.addEventListener('click',fn);return b};
+ async function load(){
+  status.textContent='Shifrlangan API kalitlari yuklanmoqda…';
+  const data=await request('/api/user-keys');counts.replaceChildren();list.replaceChildren();
+  for(const p of data.providers||[]){const item=document.createElement('div');item.className='vault-provider-count';const name=document.createElement('b');name.textContent=p.label;const total=document.createElement('span');total.textContent=p.count+'/'+p.limit;item.append(name,total);counts.append(item)}
+  for(const item of data.keys||[]){
+   const row=document.createElement('div');row.className='vault-key-row';
+   const info=document.createElement('div');info.className='vault-key-info';
+   const name=document.createElement('b');name.textContent=label(item.provider)+' · •••• '+item.last4;
+   const meta=document.createElement('span');meta.textContent=(item.model||'Standart model')+' · '+(item.requestCount||0)+' ta so‘rov · '+(item.lastStatus==='ok'?'Ishlayapti':item.lastStatus==='error'?'Xatolik':'Tekshirilmagan');
+   info.append(name,meta);row.append(info);
+   const actions=document.createElement('div');actions.className='vault-key-actions';
+   actions.append(makeButton('Tekshirish','secondary',async()=>{try{status.textContent=label(item.provider)+' kaliti tekshirilmoqda…';const r=await request('/api/user-keys/test',{method:'POST',body:JSON.stringify({id:item.id,provider:item.provider})});status.textContent='✓ '+label(item.provider)+': '+r.message;await load()}catch(e){status.textContent='✕ '+label(item.provider)+': '+e.message;load().catch(()=>{})}}));
+   actions.append(makeButton('O‘chirish','secondary',async()=>{if(!confirm(label(item.provider)+' API kalitini o‘chirasizmi?'))return;try{await request('/api/user-keys?id='+encodeURIComponent(item.id),{method:'DELETE'});status.textContent='Kalit o‘chirildi.';await load()}catch(e){status.textContent='O‘chirish xatosi: '+e.message}}));
+   row.append(actions);list.append(row);
+  }
+  status.textContent=(data.keys||[]).length+' ta kalit backendda shifrlangan. Limit: har provayderga 20 ta, jami 300 ta.';
+ }
+ async function testCurrent(){
+  const secret=key.value.trim();if(!secret){status.textContent='Avval API kalitini kiriting.';key.focus();return}
+  status.textContent=label(provider.value)+' kaliti tekshirilmoqda…';
+  try{const r=await request('/api/user-keys/test',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:model.value.trim()})});status.textContent='✓ '+label(provider.value)+' ishlayapti. '+(r.model||'');}
+  catch(e){status.textContent='✕ Tekshiruv xatosi: '+e.message}
+ }
+ async function saveCurrent(){
+  const secret=key.value.trim();if(!secret){status.textContent='Avval API kalitini kiriting.';key.focus();return}
+  const button=$('vaultSaveKey');button.disabled=true;status.textContent=label(provider.value)+' kaliti shifrlanib saqlanmoqda…';
+  try{const r=await request('/api/user-keys',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:model.value.trim(),label:label(provider.value)})});key.value='';status.textContent='✓ '+label(provider.value)+' kaliti shifrlangan holda saqlandi · •••• '+r.last4;await load()}
+  catch(e){status.textContent='Saqlash xatosi: '+e.message}
+  finally{button.disabled=false}
+ }
+ $('vaultSaveKey').addEventListener('click',saveCurrent);$('vaultTestKey').addEventListener('click',testCurrent);$('vaultRefresh').addEventListener('click',()=>load().catch(e=>status.textContent='Ro‘yxat yuklanmadi: '+e.message));
+ load().catch(e=>status.textContent='Backend bilan aloqa yo‘q: '+e.message);
+})();;
