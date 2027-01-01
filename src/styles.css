@@ -2037,3 +2037,29 @@ html body #studioV2 .studio-v2-content .ai-input #voiceInput.recording{
  color:#fff!important;border-color:rgba(255,255,255,.65)!important;
  background:rgba(255,255,255,.16)!important;
 }
+
+
+/* 2027-01-01: remove the dead space below the chat composer on mobile. */
+@media(max-width:760px){
+ html body #studioV2 .studio-v2-content .ai-panel{
+  height:calc(100dvh - 70px)!important;
+  min-height:calc(100dvh - 70px)!important;
+  padding-bottom:0!important;
+  box-sizing:border-box!important;
+ }
+ html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+  position:fixed!important;
+  left:max(14px,env(safe-area-inset-left))!important;
+  right:max(14px,env(safe-area-inset-right))!important;
+  bottom:calc(18px + env(safe-area-inset-bottom))!important;
+  top:auto!important;
+  width:auto!important;
+  max-width:none!important;
+  margin:0!important;
+  transform:none!important;
+  z-index:80!important;
+ }
+ html body #studioV2 .studio-v2-page[data-page-view="ai"]{
+  padding-bottom:0!important;
+ }
+}
