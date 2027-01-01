@@ -125,7 +125,7 @@ try{Object.assign(files,JSON.parse(localStorage.getItem('devstudio-files')||'{}'
 document.querySelectorAll('.file-tab').forEach(b=>b.onclick=()=>{save();active=b.dataset.file;if(active==='uz'){$('#language').value='UZCODE';$('#uzcodeConsole').hidden=false;$('#runPreview').textContent='▶ UZCODE ishga tushirish'}else{if($('#language').value==='UZCODE')$('#language').value='HTML';$('#uzcodeConsole').hidden=true;$('#runPreview').textContent='▶ Ishga tushirish'}setEditor()});
 editor.disabled=false;editor.readOnly=false;editor.addEventListener('input',()=>{files[active]=editor.value;$('#saveState').textContent='● Saqlanmoqda…';updateLines();clearTimeout(window.saveTimer);window.saveTimer=setTimeout(save,250)});editor.addEventListener('focus',()=>{editor.disabled=false;editor.readOnly=false});
 $('#runPreview').onclick=()=>$('#language').value==='UZCODE'?runUzcode():preview();$('#refreshPreview').onclick=preview;$('#openEditor').onclick=()=>{switchView('editor');setTimeout(()=>editor.focus(),180)};$('#sampleProject').onclick=()=>{files.html='<!doctype html>\\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yangi loyiha</title></head><body><main><h1>Yangi loyiha</h1><p>AI yordamida ilova yaratishni boshlang.</p></main></body></html>';files.css='body{font-family:Arial,sans-serif;margin:0;padding:32px;background:#f4f6fb;color:#172033}main{max-width:760px;margin:8vh auto;padding:32px;background:white;border-radius:24px}';files.js='console.log("Yangi loyiha tayyor");';active='html';setEditor();preview()};
-$('#newProject').onclick=()=>{if(confirm('Yangi loyiha ochilsinmi?')){files.html='<!doctype html>\n<html><head><meta charset="utf-8"></head><body><h1>Yangi loyiha</h1></body></html>';files.css='';files.js='';active='html';setEditor();preview()}};
+$('#newProject').onclick=()=>startNewProjectChat();
 $('#importBtn')?.addEventListener('click',()=>$('#fileInput').click());
 $('#sidebarImportBtn')?.addEventListener('click',()=>$('#fileInput').click());
 $('#sidebarSettingsBtn')?.addEventListener('click',openSettings);
@@ -135,6 +135,12 @@ $('#sidebarKeysBtn')?.addEventListener('click',()=>switchView('keys'));
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
 const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');
 function closeAppDrawer(){drawer?.classList.remove('open');if(drawerScrim)drawerScrim.hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false');drawer?.setAttribute('aria-hidden','true')}
+function openAppDrawer(){if(!drawer)return;drawer.classList.add('open');if(drawerScrim)drawerScrim.hidden=false;$('#menuToggle')?.setAttribute('aria-expanded','true');drawer.setAttribute('aria-hidden','false');renderChatHistory()}
+$('#menuToggle')?.addEventListener('click',()=>drawer?.classList.contains('open')?closeAppDrawer():openAppDrawer());
+$('#drawerClose')?.addEventListener('click',closeAppDrawer);
+drawerScrim?.addEventListener('click',closeAppDrawer);
+$('#drawerNewProject')?.addEventListener('click',startNewProjectChat);
+
 function openSettings(){if(typeof window.showDevStudioPage==='function')window.showDevStudioPage('profile');else switchView('profile');document.getElementById('profileApiKey')?.focus()}
 function closeSettings(){}
 $('#openSettings')?.addEventListener('click',openSettings);$('#openApiKeys')?.addEventListener('click',()=>switchView('profile'));$('#keysShortcut')?.addEventListener('click',()=>switchView('profile'));$('#healthSettings')?.addEventListener('click',openSettings);$('#settingsShortcut')?.addEventListener('click',openSettings);
@@ -185,7 +191,53 @@ function initBackendSettings(){
 initBackendSettings();
 
 
-function addMessage(text,role){const el=document.createElement('div');el.className='chat-message '+role;el.textContent=text;$('#aiMessages').appendChild(el);$('#aiMessages').scrollTop=0;return el}
+function addMessage(text,role){const el=document.createElement('div');el.className='chat-message '+role;el.textContent=text;$('#aiMessages').appendChild(el);$('#aiMessages').scrollTop=$('#aiMessages').scrollHeight;if(!window.__restoringDevstudioChat)saveCurrentConversation();return el}
+const CHAT_STORE_KEY='devstudio-chat-history-v1';
+let chatHistory=[];
+let currentChatId='';
+function readChatHistory(){try{const value=JSON.parse(localStorage.getItem(CHAT_STORE_KEY)||'[]');return Array.isArray(value)?value.filter(x=>x&&typeof x.id==='string'&&Array.isArray(x.messages)):[]}catch{return []}}
+function persistChatHistory(){try{localStorage.setItem(CHAT_STORE_KEY,JSON.stringify(chatHistory.slice(0,60)))}catch{}}
+function saveCurrentConversation(){
+ if(!currentChatId)return;
+ const messages=[...($('#aiMessages')?.children||[])].filter(el=>el.classList.contains('chat-message')&&!el.classList.contains('ai-typing')).map(el=>({role:el.classList.contains('user')?'user':'assistant',text:el.textContent||''}));
+ let chat=chatHistory.find(x=>x.id===currentChatId);
+ if(!chat){chat={id:currentChatId,title:'Yangi suhbat',updatedAt:Date.now(),messages:[]};chatHistory.unshift(chat)}
+ chat.messages=messages;chat.updatedAt=Date.now();
+ const firstUser=messages.find(x=>x.role==='user');
+ if(firstUser&&chat.title==='Yangi suhbat')chat.title=firstUser.text.slice(0,42)+(firstUser.text.length>42?'…':'');
+ chatHistory=[chat,...chatHistory.filter(x=>x.id!==chat.id)].slice(0,60);
+ persistChatHistory();renderChatHistory();
+}
+function renderChatHistory(){
+ const host=$('#chatHistoryList');if(!host)return;host.replaceChildren();
+ if(!chatHistory.length){const empty=document.createElement('p');empty.className='chat-history-empty';empty.textContent='Hozircha eski suhbatlar yo‘q';host.appendChild(empty);return}
+ chatHistory.forEach(chat=>{const button=document.createElement('button');button.type='button';button.className='chat-history-item'+(chat.id===currentChatId?' active':'');button.textContent=chat.title||'Yangi suhbat';button.title=button.textContent;button.addEventListener('click',()=>openSavedConversation(chat.id));host.appendChild(button)});
+}
+function openSavedConversation(id){
+ const chat=chatHistory.find(x=>x.id===id);if(!chat)return;
+ currentChatId=id;window.__restoringDevstudioChat=true;const host=$('#aiMessages');if(host)host.replaceChildren();
+ (chat.messages||[]).forEach(message=>{const el=document.createElement('div');el.className='chat-message '+(message.role==='user'?'user':'assistant');el.textContent=message.text||'';host?.appendChild(el)});
+ window.__restoringDevstudioChat=false;
+ if(host)host.scrollTop=host.scrollHeight;
+ renderChatHistory();switchView('ai');closeAppDrawer();
+}
+function startNewChat(){
+ currentChatId='chat-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+ const host=$('#aiMessages');if(host)host.replaceChildren();
+ const heading=document.querySelector('#studioV2 .studio-v2-chat-heading');heading?.classList.remove('is-dismissed');
+ switchView('ai');closeAppDrawer();renderChatHistory();$('#aiPrompt')?.focus();
+}
+function startNewProjectChat(){
+ files.html='<!doctype html>\\n<html><head><meta charset="utf-8"></head><body><h1>Yangi loyiha</h1></body></html>';
+ files.css='';files.js='';files.uz='';active='html';setEditor();preview();startNewChat();
+}
+chatHistory=readChatHistory();
+if(chatHistory.length){const latest=chatHistory[0];openInitialSavedChat(latest)}
+function openInitialSavedChat(chat){
+ currentChatId=chat.id;window.__restoringDevstudioChat=true;const host=$('#aiMessages');if(host)host.replaceChildren();
+ (chat.messages||[]).forEach(message=>{const el=document.createElement('div');el.className='chat-message '+(message.role==='user'?'user':'assistant');el.textContent=message.text||'';host?.appendChild(el)});
+ window.__restoringDevstudioChat=false;renderChatHistory();
+}
 function offerChanges(changes){const valid=changes.filter(c=>c&&['html','css','js','uz'].includes(c.file)&&typeof c.content==='string'&&c.content.trim());if(!valid.length)return;valid.forEach(c=>files[c.file]=c.content);active=valid[0].file;if(active==='uz'){$('#language').value='UZCODE';$('#uzcodeConsole').hidden=false;$('#runPreview').textContent='▶ UZCODE ishga tushirish'}setEditor();if(active==='uz')editor.value=files.uz;else preview();addMessage('AI '+valid.length+' ta faylni yangiladi va avtomatik saqladi.','assistant')}
 function renderAgents(statuses=[]){const host=$('#agentGrid');if(!host)return;const state=new Map(statuses.map(x=>[x.id,x.status]));host.innerHTML='';agentRoster.forEach(([id,name])=>{const status=state.get(id)||'idle';const el=document.createElement('div');el.className='agent-chip '+(status==='completed'?'completed':status==='working'?'working':'');el.dataset.agent=id;el.innerHTML='<i></i><span></span><small></small>';el.querySelector('span').textContent=name;el.querySelector('small').textContent=status==='completed'?'Bajarildi':status==='not_selected'?'Tanlanmadi':'Kutmoqda';host.appendChild(el)})}
 function setSimulator(mode){['#preview','#simulatorPreview'].forEach(selector=>{const frame=$(selector);if(frame){frame.classList.toggle('phone-sim',mode==='phone');frame.classList.toggle('desktop-sim',mode==='desktop')}});document.querySelectorAll('[data-simulator]').forEach(b=>b.classList.toggle('selected',b.dataset.simulator===mode));$('#simulatorLabel').textContent=mode==='phone'?'Telefon simulyatori · 390px':'Kompyuter simulyatori · Desktop'}
