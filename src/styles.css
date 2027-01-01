@@ -2678,3 +2678,23 @@ html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon *{
 .chat-attachment-gallery{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .chat-attachment-gallery img{width:min(190px,44vw);max-height:220px;aspect-ratio:4/3;object-fit:cover;border-radius:11px;border:1px solid #ffffff25}
 @media(max-width:520px){.studio-v2-attachment-card{width:min(190px,calc(50% - 5px));gap:6px;padding:6px}.studio-v2-attachment-card>img{width:54px;height:54px}.chat-attachment-gallery img{width:min(150px,42vw);max-height:170px}}
+
+
+/* Image attachments: visible preview above the fixed chat composer. */
+#studioV2 #studioV2Attachments{
+  position:fixed!important;left:max(14px,env(safe-area-inset-left))!important;right:max(14px,env(safe-area-inset-right))!important;
+  bottom:calc(92px + env(safe-area-inset-bottom))!important;z-index:39!important;
+  display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:9px!important;
+  width:auto!important;max-width:900px!important;max-height:150px!important;overflow-y:auto!important;overflow-x:hidden!important;
+  margin:0!important;padding:8px!important;border:1px solid rgba(225,240,255,.16)!important;border-radius:16px!important;
+  background:rgba(12,16,22,.94)!important;box-shadow:0 8px 28px rgba(0,0,0,.38)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(150%)!important;backdrop-filter:blur(22px) saturate(150%)!important;
+}
+#studioV2 #studioV2Attachments[hidden]{display:none!important}
+#studioV2 #studioV2Attachments .studio-v2-attachment-card{width:auto!important;max-width:min(280px,calc(100vw - 52px))!important;min-height:94px!important;flex:0 0 auto!important;}
+#studioV2 #studioV2Attachments .studio-v2-attachment-card>img{width:82px!important;height:82px!important;object-fit:cover!important;border-radius:10px!important;}
+#studioV2 #studioV2Attachments .studio-v2-attachment-meta{max-width:145px!important;}
+#studioV2 .chat-attachment-gallery{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:10px!important;}
+#studioV2 .chat-attachment-gallery img{display:block!important;width:min(220px,62vw)!important;max-height:260px!important;aspect-ratio:auto!important;object-fit:contain!important;background:#080b10!important;border-radius:12px!important;border:1px solid #ffffff2b!important;}
+@media(min-width:761px){#studioV2 #studioV2Attachments{left:calc(50% + 138px)!important;right:28px!important;transform:translateX(-50%)!important;}}
+@media(max-width:520px){#studioV2 #studioV2Attachments{bottom:calc(88px + env(safe-area-inset-bottom))!important;max-height:132px!important;padding:6px!important;gap:6px!important}#studioV2 #studioV2Attachments .studio-v2-attachment-card>img{width:72px!important;height:72px!important}}
