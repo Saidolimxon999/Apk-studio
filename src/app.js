@@ -260,10 +260,10 @@ function showTypingIndicator(){
  el.innerHTML='<span class="typing-dots"><i></i><i></i><i></i></span><span class="typing-label">Javob tayyorlanmoqda</span>';
  host.appendChild(el);host.scrollTop=host.scrollHeight;window.__devstudioTypingIndicator=el;return el;
 }
-async function requestBackendVaultAI(prompt){
+async function requestBackendVaultAI(prompt,attachments=[]){
   const token=await backendDeviceToken();
  const needsCodeContext=/\b(kod|code|html|css|javascript|typescript|python|java|kotlin|c\+\+|sql|php|xato|error|bug|tuzat|yoz|yarat|loyiha|fayl|apk|build|debug)\b/i.test(prompt);
- const payload={message:prompt,language:$('#language')?.value||'HTML',project:needsCodeContext?{html:files.html,css:files.css,js:files.js,uz:files.uz||''}:{}};
+ const payload={message:prompt,language:$('#language')?.value||'HTML',project:needsCodeContext?{html:files.html,css:files.css,js:files.js,uz:files.uz||''}:{},attachments:(attachments||[]).filter(x=>x&&x.dataUrl&&(/^(image\/|application\/pdf|video\/)/i.test(x.type||''))).slice(0,4).map(x=>({name:x.name,type:x.type,dataUrl:x.dataUrl}))};
   const response=await fetch(backendBase()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload),cache:'no-store'});
  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('Backend HTTP '+response.status));
  if(!data.reply)throw Error('Backend AI javobi bo‘sh qaytdi.');
@@ -373,7 +373,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
   const saved=readApiProfiles();writeApiProfiles(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x}));
   window.updateGeminiCount?.();
   if(!used){
-   try{if(note)note.textContent='Gemini kalitlari javob bermadi. Backenddagi zaxira provayderlar tekshirilmoqda…';result=await requestBackendVaultAI(prompt);used={name:'Cloud AI · '+(result.provider||'zaxira provayder'),model:'Avtomatik zaxira'};}
+   try{if(note)note.textContent='Gemini kalitlari javob bermadi. Backenddagi zaxira provayderlar tekshirilmoqda…';result=await requestBackendVaultAI(prompt,attachments);used={name:'Cloud AI · '+(result.provider||'zaxira provayder'),model:'Avtomatik zaxira'};}
    catch(backendError){apiErrors.push('Cloud Backend: '+backendError.message)}
   }
   if(!used){
@@ -391,7 +391,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
  }
  try{
   if(note)note.textContent='Cloud Backenddagi 15 ta AI provayder tekshirilmoqda…';
-  const result=await requestBackendVaultAI(prompt);
+  const result=await requestBackendVaultAI(prompt,attachments);
   if(typing)typing.remove();addMessage(result.reply,'assistant');speakReply(result.reply);
   if(Array.isArray(result.changes)&&result.changes.length)offerChanges(result.changes);
   if(note)note.textContent='Cloud AI: '+(result.provider||'zaxira provayder')+' orqali javob olindi.';
