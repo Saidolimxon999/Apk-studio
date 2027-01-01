@@ -470,29 +470,34 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
   }catch(error){status.textContent='Kalit saqlandi, lekin modellar ro‘yxati olinmadi: '+error.message}
  }
  async function verifyKey(){
-  const key=keyInput.value.trim().replace(/^["']|["']$/g,''),model=modelInput.value,signature=model+'|'+key;
-  if(!key||!model)return false;
-  if(!upsertDraft(key,model)){status.dataset.state='error';status.textContent='API kalitini saqlab bo‘lmadi. Brauzer xotirasi ruxsatlarini tekshiring.';return false}
-  if(verifiedSignature===signature&&entries.some(x=>x.type==='gemini'&&x.key===key&&x.model===model&&x.lastStatus==='ok')){count.textContent='API tayyor';status.dataset.state='success';status.textContent='✓ API kaliti ishlayapti. Ulanish avval muvaffaqiyatli tekshirilgan.';return true}
-  if(key.length<10){status.dataset.state='error';status.textContent='Kalit saqlandi, ammo u juda qisqa. To‘liq Gemini API kalitini kiriting.';return false}
-  if(busy){status.dataset.state='pending';status.textContent='API tekshiruvi davom etmoqda… Natijani kuting.';return false}
-  busy=true;if(saveButton)saveButton.disabled=true;
-  if(verifyButton)verifyButton.disabled=true;
-  count.textContent='Tekshirilmoqda…';status.dataset.state='pending';status.textContent='⏳ Google Gemini API va model alohida tekshirilmoqda (jami 60 soniyagacha)…';
-  let stage='Google Gemini API manzili';
+  const key=keyInput.value.trim().replace(/^["']|["']$/g,'');
+  if(!key){status.dataset.state='error';status.textContent='Avval API kalitini kiriting.';return false}
+  if(key.length<10){status.dataset.state='error';status.textContent='Kalit juda qisqa. Google AI Studio bergan to‘liq API kalitini kiriting.';return false}
+  if(busy){status.dataset.state='pending';status.textContent='API tekshiruvi davom etmoqda…';return false}
+  busy=true;if(saveButton)saveButton.disabled=true;if(verifyButton)verifyButton.disabled=true;
+  count.textContent='Tekshirilmoqda…';status.dataset.state='pending';status.textContent='⏳ Avval kalit va unga ruxsat berilgan modellar tekshirilmoqda…';
+  let model='';
   try{
-   const listController=new AbortController(),listTimeout=setTimeout(()=>listController.abort(),15000);
+   if(!upsertDraft(key,modelInput.value||'gemini-2.5-flash'))throw Error('API kalitini brauzer xotirasiga saqlab bo‘lmadi.');
+   const listController=new AbortController(),listTimeout=setTimeout(()=>listController.abort(),18000);
    let listRes,listData;
    try{
     listRes=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':key},cache:'no-store',signal:listController.signal});
     listData=await listRes.json().catch(()=>({}));
    }finally{clearTimeout(listTimeout)}
-   if(!listRes.ok)throw Error(listData.error?.message||('API kalitini tekshirishda HTTP '+listRes.status));
-   const available=(listData.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent'));
-   const modelInfo=available.find(x=>(x.name||'').replace(/^models\//,'')===model);
-   if(!modelInfo)throw Error('Tanlangan model ushbu API kaliti uchun mavjud emas yoki generateContent ni qo‘llamaydi. Model ro‘yxatini yangilang va mavjud modelni tanlang.');
-   stage='Gemini modelidan javob olish';
-   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
+   if(!listRes.ok)throw Error(listData.error?.message||('Google API HTTP '+listRes.status));
+   const available=(listData.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>({id:(x.name||'').replace(/^models\//,''),label:x.displayName||x.name})).filter(x=>x.id);
+   if(!available.length)throw Error('Bu kalit uchun generateContent model topilmadi. Google AI Studio da API kalit va loyiha ruxsatlarini tekshiring.');
+   const preferred=['gemini-2.5-flash','gemini-2.0-flash','gemini-2.5-flash-lite','gemini-2.0-flash-lite'];
+   model=preferred.find(id=>available.some(x=>x.id===id))||available.find(x=>/flash/i.test(x.id))?.id||available[0].id;
+   const current=modelInput.value;
+   if(available.some(x=>x.id===current))model=current;
+   modelInput.replaceChildren();
+   available.sort((x,y)=>x.id.localeCompare(y.id,'en',{numeric:true}));
+   available.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.label+' · '+item.id;modelInput.append(option)});
+   modelInput.value=model;
+   status.textContent='✓ Kalit qabul qilindi. Endi '+model+' modeli javobi tekshirilmoqda…';
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
    let res,data;
    try{
     res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
@@ -502,15 +507,15 @@ $('#repoAutoFix')?.addEventListener('click',runRepoTask);
     });
     data=await res.json().catch(()=>({}));
    }finally{clearTimeout(timeout)}
-   if(!res.ok)throw Error(data.error?.message||('HTTP '+res.status));
+   if(!res.ok)throw Error(data.error?.message||('Model HTTP '+res.status));
    const i=entries.findIndex(x=>x.type==='gemini'&&x.key===key);
    if(i>=0)entries[i]={...entries[i],model,lastStatus:'ok',lastError:'',lastChecked:new Date().toLocaleString('uz-UZ')};
-   verifiedSignature=signature;persist();count.textContent='API tayyor';status.dataset.state='success';status.textContent='✓ Muvaffaqiyatli! Gemini API kaliti ishlayapti · '+model;return true;
+   verifiedSignature=model+'|'+key;persist();count.textContent='API tayyor';status.dataset.state='success';status.textContent='✓ Muvaffaqiyatli! API kaliti va Gemini modeli ishlayapti · '+model;return true;
   }catch(error){
-   const message=error.name==='AbortError'?(stage==='Google Gemini API manzili'?'Google Gemini API manzili 15 soniyada javob bermadi. Internet, DNS yoki Google API ga ulanishni tekshiring.':'API kaliti qabul qilindi, ammo Gemini modeli 45 soniyada javob bermadi. Internet sifati yoki Google serveridagi kechikishni tekshiring.'):(error instanceof TypeError?'Google API bilan brauzer ulanishi amalga oshmadi. Internet/DNS, brauzer ruxsatlari yoki API kalitining HTTP referrer cheklovini tekshiring.':(error.message||String(error)));
+   const message=error.name==='AbortError'?'Google API javobi vaqtida kelmadi. Internetni tekshirib, birozdan so‘ng qayta urinib ko‘ring.':(error instanceof TypeError?'Google API ga brauzerdan ulanish amalga oshmadi. Internet/DNS yoki API kalitidagi HTTP referrer cheklovini tekshiring.':(error.message||String(error)));
    const i=entries.findIndex(x=>x.type==='gemini'&&x.key===key);
-   if(i>=0)entries[i]={...entries[i],model,lastStatus:'error',lastError:String(message).slice(0,220),lastChecked:new Date().toLocaleString('uz-UZ')};
-   verifiedSignature='';persist();count.textContent='API xatosi';status.dataset.state='error';status.textContent='✕ API kaliti ishlamayapti yoki ulanishda xato: '+message;return false;
+   if(i>=0)entries[i]={...entries[i],...(model?{model}:{}),lastStatus:'error',lastError:String(message).slice(0,220),lastChecked:new Date().toLocaleString('uz-UZ')};
+   verifiedSignature='';persist();count.textContent='API xatosi';status.dataset.state='error';status.textContent='✕ Tekshiruv muvaffaqiyatsiz: '+message;return false;
   }finally{busy=false;if(saveButton)saveButton.disabled=false;if(verifyButton)verifyButton.disabled=false}
  }
  async function pasteFromClipboard(){
