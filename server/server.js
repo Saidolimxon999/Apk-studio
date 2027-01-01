@@ -291,7 +291,7 @@ const server=http.createServer(async(req,res)=>{
   const runAgent=async agent=>{
    const agentPrompt=prompt+'\n\nSENING AGENT ROLING: '+agent.name+'. Vazifa: '+agent.task+'. '+(codingIntent&&['frontend','backend'].includes(agent.id)?'MUHIM: bu so‘rov kod yaratish/tahrirlash vazifasi. Bu vazifani bajarish aynan sening roling. Hech qachon “mening rolim emas” deb rad etma. Kerakli HTML/CSS/JS fayllarining TO‘LIQ ishlaydigan kodini changes massivida qaytar. Javobni JSON formatida ber: {"reply":"...","changes":[{"file":"html|css|js","content":"..."}]}.':'Bu yordamchi mutaxassis roli. Kod yozish vazifasini frontend/backend agenti bajaradi; sen o‘z tahlilingni ber.');
    for(const provider of ps){try{
-    const raw=await provider.generate(agentPrompt,{apiKeys:[...(vault.map[provider.name]||[]).map(x=>x.key)],model:vault.map[provider.name]?.find(x=>x.model)?.model,onKeyUsed:key=>recordVaultKeyUse(vault.owner,provider.name,key)});let data;
+    const raw=await provider.generate(agentPrompt,{apiKeys:[...(vault.map[provider.name]||[]).map(x=>x.key)],model:vault.map[provider.name]?.find(x=>x.model)?.model,onKeyUsed:key=>recordVaultKeyUse(vault.owner,provider.name,key),onKeyError:(key,message)=>recordVaultKeyFailure(vault.owner,provider.name,key,message)});let data;
     try{data=JSON.parse(String(raw).replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'').trim())}catch{data={reply:String(raw),changes:[]}}
     const changes=Array.isArray(data.changes)?data.changes.filter(x=>x&&['html','css','js'].includes(x.file)&&typeof x.content==='string').slice(0,3):[];
     return {agent,provider:provider.name,reply:String(data.reply||'Tahlil yakunlandi').slice(0,6000),changes};
