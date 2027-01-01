@@ -270,10 +270,19 @@ async function requestBackendVaultAI(prompt){
  return data;
 }
 async function sendAI(){
- const prompt=$('#aiPrompt')?.value.trim();if(!prompt||$('#aiSend')?.disabled)return;window.__lastAiPrompt=prompt;
- const sentMessage=addMessage(prompt,'user');document.querySelector('#studioV2 .studio-v2-chat-heading')?.classList.add('is-dismissed');if(typeof window.devstudioDissolveMessage==='function')window.devstudioDissolveMessage(sentMessage);
+ const attachments=[...(window.__devstudioAttachments||[])];
+ const userText=$('#aiPrompt')?.value.trim()||'';
+ const attachmentText=attachments.filter(x=>x.textContent).map(x=>'\n\nFAYL: '+x.name+'\n'+x.textContent.slice(0,30000)).join('');
+ const prompt=(userText+attachmentText).trim();
+ if((!prompt&&!attachments.length)||$('#aiSend')?.disabled)return;
+ window.__lastAiPrompt=prompt||'Biriktirilgan fayllarni tahlil qil.';
+ const sentMessage=addMessage(userText||'Biriktirilgan fayllarni ko‘rib chiq.', 'user');
+ if(typeof window.devstudioRenderSentAttachments==='function')window.devstudioRenderSentAttachments(sentMessage,attachments);
+ document.querySelector('#studioV2 .studio-v2-chat-heading')?.classList.add('is-dismissed');
+ if(typeof window.devstudioDissolveMessage==='function')window.devstudioDissolveMessage(sentMessage);
  $('#aiPrompt').value='';setChatSending(true);const typing=showTypingIndicator();
- const finish=()=>setChatSending(false,typing);
+ const inlineParts=attachments.filter(x=>x.dataUrl&&(/^(image\/|application\/pdf|video\/)/i.test(x.type))).map(x=>({inlineData:{mimeType:x.type,data:x.dataUrl.split(',')[1]||''}}));
+ const finish=()=>{setChatSending(false,typing);window.__clearDevstudioAttachments?.()};
  let profiles=readApiProfiles().filter(x=>x.type==='gemini'&&x.key);
  if(profiles.length){
   let active=Math.max(0,Math.min(profiles.length-1,Number(localStorage.getItem('devstudio-active-gemini')||profiles.length-1)));
@@ -282,7 +291,7 @@ async function sendAI(){
   const skillsContext=needsCodeContext?await loadCodingSkills():'';
   const projectText=needsCodeContext?'\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js+'\n\nUZCODE (.uz):\n'+(files.uz||'Hozircha UZCODE fayli yo‘q'):'';
   const appGuide="\n\nILOVANING HAQIQIY IMKONIYATLARI VA NAVIGATSIYA:\n- Asosiy sahifa: yangi loyiha boshlash, muharrirni ochish, namuna loyihani yuklash, ilovani o‘rnatish.\n- Kod muharriri (editor): HTML, CSS, JavaScript va UZCODE yozish/tahrirlash, avtomatik saqlash, preview ko‘rish va UZCODE ni ishga tushirish.\n- AI yordamchi (ai): lokal Gemini kalitlari yoki Cloud Backenddagi 15 ta AI provayder orqali savollarga javob, kod yozish, tahlil va xatolarni tuzatish.\n- AI agentlar (agents): agentlar holatini kuzatish.\n- Qurilma sinovi (lab): turli ekran o‘lchamlarida sinash; bu to‘liq Android Studio emulyatori emas.\n- Game Studio (game): o‘yin loyihasi ustida ishlash.\n- GitHub diagnostika (github): GitHub bilan bog‘liq tekshiruvlar.\n- Profil API (profile): 15 ta AI provayder kalitlarini shifrlab saqlash, tekshirish va boshqarish.\n- APK yaratish: muharrirdagi HTML/CSS/JS loyihasini Android APK paketiga tayyorlash; bu universal Android emulyator emas.\n- Ilovada “Emulyator” nomli alohida bo‘lim yo‘q; uning o‘rniga “Qurilma sinovi” mavjud. Menyuda “Kod muharriri” deb nomlangan bo‘lim bor.\n- Ilova imkoniyatlari haqida so‘ralsa, yuqoridagilarni sodda tushuntir. Foydalanuvchidan kod faylini ko‘rsatishni so‘rama, agar u aynan tashqi faylni tahrirlashni so‘ramagan bo‘lsa.\n";
-const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida, aniq va ortiqcha cho‘zmasdan javob ber. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+appGuide+skillsContext+projectText+'\n\nVazifa: '+prompt;
+const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida, aniq va ortiqcha cho‘zmasdan javob ber. Biriktirilgan rasm, PDF va fayllarni ham diqqat bilan tahlil qil. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+appGuide+skillsContext+projectText+'\n\nVazifa: '+prompt;
   const note=$('#aiNote');if(note)note.textContent='Gemini javob tayyorlamoqda…';renderAgents(agentRoster.map(a=>a[0]));
   let lastError=null,used=null,result=null;const apiErrors=[];
   for(let n=0;n<order.length;n++){
@@ -309,7 +318,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
     try{
      response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
       method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
-      body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{maxOutputTokens:needsCodeContext?8192:2048,temperature:0.6}}),
+      body:JSON.stringify({contents:[{parts:[{text:instruction},...inlineParts]}],generationConfig:{maxOutputTokens:needsCodeContext?8192:2048,temperature:0.6}}),
       cache:'no-store',signal:controller.signal
      });
      data=await response.json().catch(()=>({}));
@@ -333,7 +342,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
         try{
          retryResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(alternative)+':generateContent',{
           method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
-          body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{maxOutputTokens:needsCodeContext?8192:2048,temperature:0.6}}),
+          body:JSON.stringify({contents:[{parts:[{text:instruction},...inlineParts]}],generationConfig:{maxOutputTokens:needsCodeContext?8192:2048,temperature:0.6}}),
           cache:'no-store',signal:retryController.signal
          });
          retryData=await retryResponse.json().catch(()=>({}));
