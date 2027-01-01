@@ -7,7 +7,7 @@ const AdmZip=require('adm-zip');
 
 const PORT=Number(process.env.PORT||8787);
 const ACCESS=process.env.DEVSTUDIO_ACCESS_CODE||'';
-function requestAccessCode(req){const token=StringrequestAccessCode(req);try{return decodeURIComponent(token)}catch{return token}}
+function requestAccessCode(req){const token=String(req.headers.authorization||'').replace(/^Bearer\\s+/i,'');try{return decodeURIComponent(token)}catch{return token}}
 const KEY_VAULT_SECRET=process.env.API_KEYS_ENCRYPTION_KEY||'';
 const dbPool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:4}):null;
 let vaultReady=null;
