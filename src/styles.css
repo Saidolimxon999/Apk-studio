@@ -2014,3 +2014,26 @@ html body #studioV2 .studio-v2-page{
  border-top:0!important;
  box-shadow:none!important;
 }
+
+
+/* Final microphone glyph override: crisp white thin-line icon. */
+html body #studioV2 .studio-v2-content .ai-input #voiceInput{
+ color:#f4f5f6!important;
+ display:grid!important;place-items:center!important;
+}
+html body #studioV2 .studio-v2-content .ai-input #voiceInput .voice-icon{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:23px!important;height:23px!important;
+ fill:none!important;stroke:#f4f5f6!important;
+ stroke-width:1.55!important;stroke-linecap:round!important;
+ stroke-linejoin:round!important;overflow:visible!important;
+}
+html body #studioV2 .studio-v2-content .ai-input #voiceInput .voice-icon *{
+ fill:none!important;stroke:#f4f5f6!important;
+ stroke-width:1.55!important;stroke-linecap:round!important;
+ stroke-linejoin:round!important;
+}
+html body #studioV2 .studio-v2-content .ai-input #voiceInput.recording{
+ color:#fff!important;border-color:rgba(255,255,255,.65)!important;
+ background:rgba(255,255,255,.16)!important;
+}
