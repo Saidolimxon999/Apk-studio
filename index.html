@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles.css?v=multi-vault-15x20-20270101-7">
+  <link rel="stylesheet" href="src/styles.css?v=multi-vault-15x20-20270101-8">
   <style id="studio-v2-first-paint">
     /* Prevent the legacy dashboard from flashing behind the new app during reload. */
     .main > :not(#studioV2) { display: none !important; }
@@ -139,8 +139,7 @@
           <div class="api-save-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="submit" id="profileApiAdd">Saqlash</button><button class="secondary" type="button" id="profileApiVerify">Kalitni tekshirish</button></div>
         </form>
         <div class="repo-status" id="profileApiStatus" role="status">API Key va model tanlang.</div>
-        <div class="api-save-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary" id="saveApiToBackend" type="button">☁ Backendga saqlash</button><button class="secondary" id="refreshBackendKeys" type="button">Saqlangan kalitlarni ko‘rish</button></div>
-        <div class="repo-status" id="backendKeysStatus" role="status">Backend ombori bilan sinxronlash hali boshlanmagan.</div><div id="backendKeysList" class="backend-keys-list" aria-live="polite"></div>
+        <p class="game-note">Barcha provayder kalitlarini yuqoridagi ko‘p provayderli boshqaruv panelidan qo‘shing, tekshiring va o‘chiring.</p>
         <p class="game-note">Kalit brauzer xotirasida saqlanadi. Shu qurilmaga kirish huquqi bor odam kalitni topishi mumkin.</p>
       </section>
       <section class="panel glass repo-health-panel view-section" data-view="github">
@@ -255,7 +254,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=multi-vault-15x20-20270101-7"></script>
+  <script src="src/app.js?v=multi-vault-15x20-20270101-8"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js?v=drawer-close-fix-20270101-3"></script>
 </body>
