@@ -223,7 +223,7 @@ function openSavedConversation(id){
 }
 function startNewChat(){
  currentChatId='chat-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
- const host=$('#aiMessages');if(host)host.replaceChildren();
+ const host=$('#aiMessages');if(host)host.replaceChildren();if($('#aiPrompt'))$('#aiPrompt').value='';
  const heading=document.querySelector('#studioV2 .studio-v2-chat-heading');heading?.classList.remove('is-dismissed');
  switchView('ai');closeAppDrawer();renderChatHistory();$('#aiPrompt')?.focus();
 }
