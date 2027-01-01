@@ -204,7 +204,7 @@
       <div class="apk-size" id="apkSize">Taxminiy APK hajmi hisoblanmoqda…</div>
       <div class="settings-feedback" id="apkFeedback" role="status">Tayyor.</div>
       <div class="modal-actions"><button class="primary" id="startApkBuild">⬇ Android APK yig‘ish va yuklash</button></div>
-      <div class="modal-foot">Cloud APK build serveri ushbu versiyada mavjud emas. Yakuniy APK Android qurilmaga mos debug imzosida yig‘iladi.</div>
+      <div class="modal-foot">APK build uchun Render backendida GITHUB_TOKEN sozlangan bo‘lishi kerak. Token GitHub Actions uchun workflow ishga tushirish va artifact o‘qish ruxsatiga ega bo‘lsin. APK debug imzosi bilan yig‘iladi.</div>
     </section>
   </div>
   <input type="file" id="fileInput" hidden accept=".html,.htm,.txt,.css,.js,.json">
@@ -253,7 +253,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=game-agent-upgrade-20270101-1"></script>
+  <script src="src/app.js?v=apk-build-fix-20270101-2"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js?v=chat-media-preview-20270101-2"></script>
   <script src="src/video-studio.js?v=local-video-chat-emulator-20270101-4"></script>
