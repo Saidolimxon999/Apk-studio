@@ -2591,3 +2591,18 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.rec
  background:#41474d!important;border-color:#858d94!important;color:#c8cdd2!important;
 }
 html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.recording svg.voice-icon *{stroke:#c8cdd2!important}
+
+
+/* Hard override: force neutral grey microphone glyph and round button. */
+html body #studioV2 .ai-panel .ai-input #voiceInput,
+html body #studioV2 .ai-panel .ai-input #voiceInput.voice-btn,
+html body #studioV2 .ai-panel .ai-input #voiceInput.recording{
+ background:#343a40!important;background-image:none!important;color:#92999f!important;
+ border:1px solid #737b82!important;border-radius:50%!important;filter:none!important;
+}
+html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon,
+html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon path,
+html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon rect,
+html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon *{
+ color:#92999f!important;stroke:#92999f!important;fill:none!important;opacity:1!important;
+}
