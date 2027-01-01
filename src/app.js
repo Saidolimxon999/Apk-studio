@@ -261,6 +261,15 @@ function showTypingIndicator(){
  el.innerHTML='<span class="typing-dots"><i></i><i></i><i></i></span><span class="typing-label">Javob tayyorlanmoqda</span>';
  host.appendChild(el);host.scrollTop=host.scrollHeight;window.__devstudioTypingIndicator=el;return el;
 }
+async function requestBackendVaultAI(prompt){
+ const code=backendAccessCode();if(!code)throw Error('Cloud Backend ulanish kodi kiritilmagan. Profil → Cloud Backend bo‘limida saqlang.');
+ const needsCodeContext=/\b(kod|code|html|css|javascript|typescript|python|java|kotlin|c\+\+|sql|php|xato|error|bug|tuzat|yoz|yarat|loyiha|fayl|apk|build|debug)\b/i.test(prompt);
+ const payload={message:prompt,language:$('#language')?.value||'HTML',project:needsCodeContext?{html:files.html,css:files.css,js:files.js,uz:files.uz||''}:{}};
+ const response=await fetch(backendBase()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+encodeURIComponent(code)},body:JSON.stringify(payload),cache:'no-store'});
+ const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('Backend HTTP '+response.status));
+ if(!data.reply)throw Error('Backend AI javobi bo‘sh qaytdi.');
+ return data;
+}
 async function sendAI(){
  const prompt=$('#aiPrompt')?.value.trim();if(!prompt||$('#aiSend')?.disabled)return;window.__lastAiPrompt=prompt;
  const sentMessage=addMessage(prompt,'user');document.querySelector('#studioV2 .studio-v2-chat-heading')?.classList.add('is-dismissed');if(typeof window.devstudioDissolveMessage==='function')window.devstudioDissolveMessage(sentMessage);
@@ -356,8 +365,12 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
   const saved=readApiProfiles();writeApiProfiles(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x}));
   window.updateGeminiCount?.();
   if(!used){
+   try{if(note)note.textContent='Gemini kalitlari javob bermadi. Backenddagi zaxira provayderlar tekshirilmoqda…';result=await requestBackendVaultAI(prompt);used={name:'Cloud AI · '+(result.provider||'zaxira provayder'),model:'Avtomatik zaxira'};}
+   catch(backendError){apiErrors.push('Cloud Backend: '+backendError.message)}
+  }
+  if(!used){
    const details=apiErrors.join(' · ')||lastError?.message||'Noma’lum xato';
-   if(typing)typing.remove();addMessage('Ulangan '+profiles.length+' ta API kalitning hech biri javob bermadi. Xatolar: '+details,'assistant');
+   if(typing)typing.remove();addMessage('Ulangan '+profiles.length+' ta Gemini kaliti va backenddagi zaxira provayderlar javob bermadi. Xatolar: '+details,'assistant');
    if(note)note.textContent='Barcha API kalitlar tekshirildi, javob olinmadi.';
    const switchBtn=$('#apiSwitchRetry');if(switchBtn)switchBtn.hidden=profiles.length<2;
    renderAgents([]);finish();return;
@@ -368,7 +381,18 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
   if(Array.isArray(result.changes)&&result.changes.length){offerChanges(result.changes);if(note)note.textContent='API: '+used.name+' — kod yangilandi.'}
   renderAgents([]);finish();return;
  }
- if(typing)typing.remove();addMessage('Gemini API kaliti ulanmagan. Profil → API kalitlarim bo‘limidan kalit qo‘shing.','assistant');if(note)note.textContent='Gemini API kaliti kerak.';finish();return;
+ try{
+  if(note)note.textContent='Cloud Backenddagi 15 ta AI provayder tekshirilmoqda…';
+  const result=await requestBackendVaultAI(prompt);
+  if(typing)typing.remove();addMessage(result.reply,'assistant');speakReply(result.reply);
+  if(Array.isArray(result.changes)&&result.changes.length)offerChanges(result.changes);
+  if(note)note.textContent='Cloud AI: '+(result.provider||'zaxira provayder')+' orqali javob olindi.';
+  renderAgents([]);finish();return;
+ }catch(error){
+  if(typing)typing.remove();addMessage('AI provayderi ulanmagan yoki javob bermadi: '+error.message,'assistant');
+  if(note)note.textContent='Gemini yoki Cloud Backend API kalitlarini tekshiring.';
+  finish();return;
+ }
 }
 
 let uzcodeRuntimePromise=null;
