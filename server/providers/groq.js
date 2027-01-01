@@ -10,6 +10,6 @@ module.exports={name:'groq',configured:()=>keys().length>0,async generate(prompt
   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:options.model||process.env.GROQ_MODEL||'llama-3.3-70b-versatile',messages:[{role:'system',content:systemText},{role:'user',content:prompt}],temperature:iconMode?.35:.2,max_tokens:iconMode?2048:7000,...(iconMode?{}:{response_format:{type:'json_object'}})}),signal:AbortSignal.timeout(60000)});
   const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Groq HTTP '+r.status);
   const output=d.choices?.[0]?.message?.content||'';if(output)await options.onKeyUsed?.(key);return output;
- }catch(e){last=e}}
+ }catch(e){last=e;await options.onKeyError?.(key,e.message)}}
  throw last||Error('Groq key missing');
 }};
