@@ -207,6 +207,36 @@ async function sendAI(){
      });
      data=await response.json().catch(()=>({}));
     }finally{clearTimeout(requestTimeout)}
+    if(!response.ok && (response.status===429 || /high demand|resource_exhausted|rate.?limit/i.test(data.error?.message||''))){
+     if(note)note.textContent='Model band. Boshqa Gemini Flash modeli sinab ko‘rilmoqda…';
+     try{
+      const modelRes=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':profile.key},cache:'no-store'});
+      const modelData=await modelRes.json().catch(()=>({}));
+      if(modelRes.ok){
+       const alternatives=(modelData.models||[])
+        .filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent'))
+        .map(m=>(m.name||'').replace(/^models\\//,''))
+        .filter(id=>id && id!==model && /flash/i.test(id))
+        .sort((a,b)=>b.localeCompare(a,'en',{numeric:true}))
+        .slice(0,3);
+       for(const alternative of alternatives){
+        if(note)note.textContent='Muqobil model sinovi: '+alternative;
+        const retryController=new AbortController(),retryTimer=setTimeout(()=>retryController.abort(),45000);
+        let retryResponse,retryData;
+        try{
+         retryResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(alternative)+':generateContent',{
+          method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
+          body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{maxOutputTokens:needsCodeContext?8192:2048,temperature:0.6}}),
+          cache:'no-store',signal:retryController.signal
+         });
+         retryData=await retryResponse.json().catch(()=>({}));
+        }finally{clearTimeout(retryTimer)}
+        if(retryResponse.ok){response=retryResponse;data=retryData;model=alternative;break}
+        data=retryData;response=retryResponse;
+       }
+      }
+     }catch(fallbackError){apiErrors.push((profile.name||'API '+(n+1))+' muqobil model: '+fallbackError.message)}
+    }
     if(!response.ok)throw Error(data.error?.message||('Gemini HTTP '+response.status));
     const candidate=data.candidates?.[0];
     const raw=(candidate?.content?.parts||[]).map(p=>p.text||'').join('').trim();
