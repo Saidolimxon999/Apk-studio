@@ -19,7 +19,6 @@ async function getVaultKeys(req){const owner=vaultOwnerFor(req),map={};try{await
 async function recordVaultKeyUse(owner,provider,key){try{const fp=createHmac('sha256',KEY_VAULT_SECRET).update(key).digest('hex');await dbPool.query("UPDATE user_api_keys SET request_count=request_count+1,last_status='ok',last_error='',last_checked=NOW(),updated_at=NOW() WHERE owner_hash=$1 AND provider=$2 AND key_fingerprint=$3",[owner,provider,fp]);}catch{}}
 async function recordVaultKeyFailure(owner,provider,key,message){try{const fp=createHmac('sha256',KEY_VAULT_SECRET).update(key).digest('hex');await dbPool.query("UPDATE user_api_keys SET last_status='error',last_error=$4,last_checked=NOW(),updated_at=NOW() WHERE owner_hash=$1 AND provider=$2 AND key_fingerprint=$3",[owner,provider,fp,String(message||'API xatosi').slice(0,220)]);}catch{}}
 
-function vaultOwnerFor(req){return createHmac('sha256',KEY_VAULT_SECRET).update(String(requestAccessCode(req))).digest('hex');}
 const DEVICE_TOKEN_SECRET=process.env.DEVICE_TOKEN_SECRET||'';
 function issueDeviceToken(deviceId){const payload=Buffer.from(JSON.stringify({sub:deviceId,exp:Date.now()+31536000000})).toString('base64url');return payload+'.'+createHmac('sha256',DEVICE_TOKEN_SECRET).update(payload).digest('base64url');}
 function verifyDeviceToken(req){const token=requestAccessCode(req),parts=token.split('.');if(parts.length!==2||!DEVICE_TOKEN_SECRET)return null;const expected=createHmac('sha256',DEVICE_TOKEN_SECRET).update(parts[0]).digest('base64url');if(!equal(parts[1],expected))return null;try{const data=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));return data.exp>Date.now()&&typeof data.sub==='string'?data.sub:null}catch{return null}}
@@ -236,12 +235,12 @@ const server=http.createServer(async(req,res)=>{
    await ensureVault();const b=await body(req),providerName=String(b.provider||'').toLowerCase(),id=String(b.id||''),provider=providers.find(p=>p.name===providerName);
    if(!VAULT_PROVIDERS.includes(providerName)||!provider)return send(res,400,{error:'Provayder tanlanmagan'},origin);
    let key=String(b.key||'').trim(),model=String(b.model||'').slice(0,120),row=null;
-   if(id){const found=await dbPool.query('SELECT * FROM user_api_keys WHERE id=$1 AND owner_hash=$2',[id,vaultOwner(req)]);row=found.rows[0];if(!row)return send(res,404,{error:'Kalit topilmadi'},origin);key=decryptApiKey(row);model=row.model||model;}
+   if(id){const found=await dbPool.query('SELECT * FROM user_api_keys WHERE id=$1 AND owner_hash=$2',[id,vaultOwnerFor(req)]);row=found.rows[0];if(!row)return send(res,404,{error:'Kalit topilmadi'},origin);key=decryptApiKey(row);model=row.model||model;}
    if(key.length<10)return send(res,400,{error:'Tekshirish uchun API kaliti kerak'},origin);
    try{const response=await provider.generate('Reply with exactly: OK',{apiKeys:[key],model,test:true});if(!String(response||'').trim())throw Error('Provayder bo‘sh javob qaytardi');
-    if(row)await dbPool.query("UPDATE user_api_keys SET last_status='ok',last_error='',last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwner(req)]);
+    if(row)await dbPool.query("UPDATE user_api_keys SET last_status='ok',last_error='',last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwnerFor(req)]);
     return send(res,200,{status:'ok',provider:providerName,model:row?.model||model||'',message:'API kaliti ishlayapti.'},origin);
-   }catch(error){const message=String(error.message||'API tekshiruvi xatosi').slice(0,220);if(row)await dbPool.query("UPDATE user_api_keys SET last_status='error',last_error=$3,last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwner(req),message]);return send(res,422,{status:'error',provider:providerName,error:message},origin)}
+   }catch(error){const message=String(error.message||'API tekshiruvi xatosi').slice(0,220);if(row)await dbPool.query("UPDATE user_api_keys SET last_status='error',last_error=$3,last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwnerFor(req),message]);return send(res,422,{status:'error',provider:providerName,error:message},origin)}
   }catch(e){console.error('API key test error:',String(e.message||e).slice(0,140));return send(res,503,{error:'API kalitini tekshirish xizmati vaqtincha ishlamayapti.'},origin)}
  }
 
