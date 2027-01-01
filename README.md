@@ -16,14 +16,16 @@ The app presents 30 specialist roles coordinated through the selected Gemini mod
 ## Preview limits
 The preview runs HTML/CSS/JS in a sandboxed iframe. Phone/desktop selection changes the preview viewport; it is not a full Android or Windows emulator. Python, Java, Kotlin, C++, SQL, PHP, C# and TypeScript do not yet have dedicated compiler/runtime integrations.
 
-## Features requiring a build service
-Cloud APK compilation and server-side GitHub repository diagnosis were removed with the backend. Local editing, browser preview, Gemini AI assistance, and the local SVG app-icon generator remain available.
+## Backend services
+The Render backend in `server/` provides authenticated GitHub repository diagnosis, safe AI Auto-Fix through a Pull Request, AI icon generation, and Android APK build dispatch. Configure `DEVSTUDIO_ACCESS_CODE`, `GITHUB_TOKEN`, and at least one server-side AI provider key in Render Environment. Never put these secrets in the frontend or chat. The frontend uses the Render URL and access code configured under Profile → Cloud Backend.
+
+The GitHub Auto-Fix endpoint only creates a separate branch and Pull Request; it does not write directly to `main`. Review the diff and CI result before merging.
 
 ## Tests and CI
 Run `npm install`, `npm test` and `npm run build`. GitHub Actions checks the project tests and production frontend build.
 
 ## Android
-The separate Android workflow may create a debug APK artifact for testing. Release signing and Play Store publishing are not configured.
+The APK builder sends the current HTML/CSS/JS project to the authenticated backend, which dispatches `.github/workflows/build-apk.yml` and returns the generated debug APK. Release signing and Play Store publishing are not configured.
 
 ## Local development
 ```sh
