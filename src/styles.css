@@ -2573,3 +2573,21 @@ html body #studioV2 .studio-v2-header>#menuToggle{
  html body #drawerScrim{display:block!important;z-index:1390!important}
  html body #menuToggle{display:flex!important}
 }
+
+
+/* 2027-01-01: round graphite microphone; keep the same glyph while listening. */
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.voice-btn{
+ width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;
+ border-radius:50%!important;display:grid!important;place-items:center!important;padding:0!important;
+ background:#303438!important;background-image:linear-gradient(145deg,#454a4f,#25292d)!important;
+ color:#b9bec3!important;border:1px solid #626970!important;box-shadow:inset 0 1px #ffffff12!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.voice-btn svg.voice-icon,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.voice-btn svg.voice-icon *{
+ width:21px!important;height:21px!important;fill:none!important;stroke:#b9bec3!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;display:block!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.recording{
+ background:#41474d!important;border-color:#858d94!important;color:#c8cdd2!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.recording svg.voice-icon *{stroke:#c8cdd2!important}
