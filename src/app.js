@@ -892,7 +892,7 @@ $('#addFeatureShortcut')?.addEventListener('click',()=>{switchView('ai');$('#aiP
    const row=document.createElement('div');row.className='vault-key-row';
    const info=document.createElement('div');info.className='vault-key-info';
    const name=document.createElement('b');name.textContent=label(item.provider)+' · •••• '+item.last4;
-   const meta=document.createElement('span');meta.textContent=(item.model||'Standart model')+' · '+(item.requestCount||0)+' ta so‘rov · '+(item.lastStatus==='ok'?'Ishlayapti':item.lastStatus==='error'?'Xatolik':'Tekshirilmagan');
+   const meta=document.createElement('span');meta.textContent=(item.model||'Standart model')+' · '+(item.requestCount||0)+' ta so‘rov · '+(item.lastStatus==='ok'?'Ishlayapti':item.lastStatus==='error'?'Xatolik':'Tekshirilmagan')+(item.lastError?' · '+item.lastError:'');
    info.append(name,meta);row.append(info);
    const actions=document.createElement('div');actions.className='vault-key-actions';
    actions.append(makeButton('Tekshirish','secondary',async()=>{try{status.textContent=label(item.provider)+' kaliti tekshirilmoqda…';const r=await request('/api/user-keys/test',{method:'POST',body:JSON.stringify({id:item.id,provider:item.provider})});status.textContent='✓ '+label(item.provider)+': '+r.message;await load()}catch(e){status.textContent='✕ '+label(item.provider)+': '+e.message;load().catch(()=>{})}}));
