@@ -183,7 +183,7 @@ function initBackendSettings(){
   button.disabled=true;status.textContent='Render server tekshirilmoqda…';badge.textContent='TEKSHIRILMOQDA';
   try{const response=await fetch(backendBase()+'/health',{cache:'no-store'});const data=await response.json().catch(()=>({}));
    if(!response.ok||data.status!=='ok')throw Error(data.error||'HTTP '+response.status);
-   badge.textContent='SERVER FAOL';status.textContent='Server ishlayapti. AI provayderlari: '+((data.providers||[]).join(', ')||'hali sozlanmagan')+'. GitHub diagnostika uchun ulanish kodi ham kerak.';
+   badge.textContent='SERVER FAOL';status.textContent='Server ishlayapti. AI provayderlari: '+((data.providers||[]).join(', ')||'hali sozlanmagan')+'. GitHub diagnostika qurilma tokeni orqali ishlaydi.';
   }catch(e){badge.textContent='ULANMADI';status.textContent='Serverga ulanib bo‘lmadi: '+e.message}
   finally{button.disabled=false}
  });
@@ -620,13 +620,14 @@ document.addEventListener('click',event=>{
 
 // Backend-backed GitHub diagnosis and safe Auto-Fix.
 async function runRepoTask(mode='diagnose'){
- const base=backendBase(),code=backendAccessCode(),status=$('#backendConfigStatus'),badge=$('#backendConnectionBadge');
+ const base=backendBase(),status=$('#backendConfigStatus'),badge=$('#backendConnectionBadge');
  if(!code){if(status)status.textContent='Maxfiy ulanish kodi kiritilmagan. Render Dashboard’dagi DEVSTUDIO_ACCESS_CODE qiymatini kiriting.';return}
  const diagnose=$('#backendRepoDiagnose'),fix=$('#backendRepoAutoFix');
  if(diagnose)diagnose.disabled=true;if(fix)fix.disabled=true;
  if(status)status.textContent=mode==='diagnose'?'GitHub repozitoriy AI orqali tekshirilmoqda…':'AI xatolarni tekshirib, xavfsiz Pull Request tayyorlamoqda…';
  try{
-  const response=await fetch(base+'/api/repo/'+(mode==='diagnose'?'diagnose':'auto-fix'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+code},body:JSON.stringify({request:mode==='diagnose'?'DevStudio AI repozitoriysini kod, integratsiya, xavfsizlik va build xatolari bo‘yicha diagnostika qil. Faqat manbadan tasdiqlanadigan xatolarni yoz.':'Aniq tasdiqlangan xatolarni ehtiyotkorlik bilan tuzat. Main branchga yozma; Pull Request och.'})});
+  let token=localStorage.getItem('devstudio-device-token')||'';if(!token){const deviceId=crypto.randomUUID();const tokenResponse=await fetch(base+'/api/device-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId}),cache:'no-store'});const tokenData=await tokenResponse.json().catch(()=>({}));if(!tokenResponse.ok||!tokenData.token)throw Error(tokenData.error||'Qurilma tokenini olish imkoni bo‘lmadi');token=tokenData.token;localStorage.setItem('devstudio-device-token',token)}
+   const response=await fetch(base+'/api/repo/'+(mode==='diagnose'?'diagnose':'auto-fix'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({request:mode==='diagnose'?'DevStudio AI repozitoriysini kod, integratsiya, xavfsizlik va build xatolari bo‘yicha diagnostika qil. Faqat manbadan tasdiqlanadigan xatolarni yoz.':'Aniq tasdiqlangan xatolarni ehtiyotkorlik bilan tuzat. Main branchga yozma; Pull Request och.'})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(data.error||'HTTP '+response.status);
   const report=[data.report||'Diagnostika yakunlandi.',data.findings?.length?'\nTopilgan muammolar:\n'+data.findings.map((x,i)=>(i+1)+'. ['+x.severity+'] '+x.file+': '+x.issue+' → '+x.recommendation).join('\n'):'',data.pullRequest?'\nPull Request: '+data.pullRequest:'',data.branch?'\nBranch: '+data.branch:'',data.checks?'\nTekshiruvlar: '+JSON.stringify(data.checks,null,2):''].join('');
