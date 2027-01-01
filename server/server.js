@@ -3,6 +3,7 @@ const {timingSafeEqual,randomBytes,createCipheriv,createHmac,randomUUID}=require
 const {Pool}=require('pg');
 const providers=[require('./providers/gemini'),require('./providers/groq'),require('./providers/openrouter'),...require('./providers/compatible'),require('./providers/anthropic')];
 const agents=require('./agents');
+const {routeTask,studioCapabilities}=require('./task-router');
 const AdmZip=require('adm-zip');
 
 const PORT=Number(process.env.PORT||8787);
@@ -257,6 +258,10 @@ const server=http.createServer(async(req,res)=>{
   return send(res,200,{providers:list,activity:activityFeed.slice(0,20),serverTime:new Date().toISOString()},origin);
  }
 
+ if(req.method==='GET'&&pathname==='/api/studio/capabilities'){
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
+  return send(res,200,{studios:studioCapabilities(),routing:'task-based',agentCount:agents.length},origin);
+ }
  if(req.method==='GET'&&pathname==='/health'){
   const ps=ready().map(p=>p.name);return send(res,200,{status:'ok',providers:ps,aiReady:ps.length>0},origin);
  }
@@ -272,6 +277,7 @@ const server=http.createServer(async(req,res)=>{
   const codingIntent=/(yoz|yozib|ber|yarat|qur|build|tuzat|o'zgartir|uzgartir|dizayn|design|kod|html|css|javascript|\bjs\b|frontend|backend|ilova|sayt|web|app|apk|project|loyiha|debug|xato|button|tugma|sahifa|interfeys)/i.test(message);
   const complexIntent=message.length>220||/(murakkab|to'liq|toliq|professional|arxitektura|ko'p|bir nechta|parallel|optimallashtir)/i.test(message);
   const roleScores=new Map(agents.map(agent=>[agent.id,0]));
+  const taskRoute=routeTask(message);for(const id of taskRoute.agents){if(roleScores.has(id))roleScores.set(id,Math.max(2,roleScores.get(id)));}
   const rules=[
    ['architect',/murakkab|arxitektura|tizim|modul|loyiha/],['product',/funksiya|talab|foydalanuvchi|mahsulot|reja/],
    ['ui',/dizayn|design|rang|shaffof|animatsiya|interfeys|ui/],['ux',/navigatsiya|qulay|foydalanish|menyu|ux/],
