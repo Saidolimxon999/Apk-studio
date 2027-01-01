@@ -18,6 +18,6 @@ module.exports={name:'gemini',configured:()=>keys().length>0,async generate(prom
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemText}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:iconMode?.35:.2,maxOutputTokens:iconMode?2048:7000,...(iconMode?{}:{responseMimeType:'application/json'})}}),signal:AbortSignal.timeout(60000)});
   const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Gemini HTTP '+r.status);
   const output=d.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'';if(output)await options.onKeyUsed?.(key);return output;
- }catch(e){last=e}}
+ }catch(e){last=e;await options.onKeyError?.(key,e.message)}}
  throw last||Error('Gemini key missing');
 }};
