@@ -1996,3 +1996,21 @@ html body #appDrawer .app-menu-item:focus{
   margin-bottom:22px!important;
  }
 }
+
+
+/* Remove the separator line directly below the hamburger/header row. */
+html body #studioV2 .studio-v2-header{
+ border-bottom:0!important;
+ box-shadow:none!important;
+ outline:0!important;
+}
+html body #studioV2 .studio-v2-header::after,
+html body #studioV2 .studio-v2-header::before{
+ content:none!important;
+ display:none!important;
+}
+html body #studioV2 .studio-v2-content,
+html body #studioV2 .studio-v2-page{
+ border-top:0!important;
+ box-shadow:none!important;
+}
