@@ -15,11 +15,16 @@ const VAULT_PROVIDERS=['gemini','groq','openrouter','openai','anthropic','deepse
 const MAX_KEYS_PER_PROVIDER=20,MAX_KEYS_TOTAL=300;
 async function ensureVault(){if(!dbPool)throw Error('DATABASE_URL sozlanmagan');if(!/^[a-f0-9]{64}$/i.test(KEY_VAULT_SECRET))throw Error('API_KEYS_ENCRYPTION_KEY 64 belgili hex kalit bo‘lishi kerak');if(!vaultReady)vaultReady=(async()=>{await dbPool.query('CREATE TABLE IF NOT EXISTS user_api_keys (id UUID PRIMARY KEY, owner_hash CHAR(64) NOT NULL, provider VARCHAR(32) NOT NULL, model VARCHAR(120) NOT NULL DEFAULT \'\', label VARCHAR(80) NOT NULL, key_cipher TEXT NOT NULL, key_iv TEXT NOT NULL, key_tag TEXT NOT NULL, key_fingerprint CHAR(64) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(owner_hash, provider, key_fingerprint))');await dbPool.query("ALTER TABLE user_api_keys ADD COLUMN IF NOT EXISTS request_count INTEGER NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS last_status VARCHAR(16) NOT NULL DEFAULT 'pending', ADD COLUMN IF NOT EXISTS last_error VARCHAR(240) NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS last_checked TIMESTAMPTZ");})();await vaultReady;}
 function decryptApiKey(row){const decipher=require('node:crypto').createDecipheriv('aes-256-gcm',Buffer.from(KEY_VAULT_SECRET,'hex'),Buffer.from(row.key_iv,'base64'));decipher.setAuthTag(Buffer.from(row.key_tag,'base64'));return Buffer.concat([decipher.update(Buffer.from(row.key_cipher,'base64')),decipher.final()]).toString('utf8');}
-async function getVaultKeys(req){const owner=vaultOwner(req),map={};try{await ensureVault();const result=await dbPool.query('SELECT id,provider,model,key_cipher,key_iv,key_tag FROM user_api_keys WHERE owner_hash=$1 ORDER BY created_at ASC',[owner]);for(const row of result.rows){if(!map[row.provider])map[row.provider]=[];map[row.provider].push({id:row.id,key:decryptApiKey(row),model:row.model||''});}}catch(error){console.error('User API vault unavailable:',String(error.message||error).slice(0,140));}return {owner,map};}
+async function getVaultKeys(req){const owner=vaultOwnerFor(req),map={};try{await ensureVault();const result=await dbPool.query('SELECT id,provider,model,key_cipher,key_iv,key_tag FROM user_api_keys WHERE owner_hash=$1 ORDER BY created_at ASC',[owner]);for(const row of result.rows){if(!map[row.provider])map[row.provider]=[];map[row.provider].push({id:row.id,key:decryptApiKey(row),model:row.model||''});}}catch(error){console.error('User API vault unavailable:',String(error.message||error).slice(0,140));}return {owner,map};}
 async function recordVaultKeyUse(owner,provider,key){try{const fp=createHmac('sha256',KEY_VAULT_SECRET).update(key).digest('hex');await dbPool.query("UPDATE user_api_keys SET request_count=request_count+1,last_status='ok',last_error='',last_checked=NOW(),updated_at=NOW() WHERE owner_hash=$1 AND provider=$2 AND key_fingerprint=$3",[owner,provider,fp]);}catch{}}
 async function recordVaultKeyFailure(owner,provider,key,message){try{const fp=createHmac('sha256',KEY_VAULT_SECRET).update(key).digest('hex');await dbPool.query("UPDATE user_api_keys SET last_status='error',last_error=$4,last_checked=NOW(),updated_at=NOW() WHERE owner_hash=$1 AND provider=$2 AND key_fingerprint=$3",[owner,provider,fp,String(message||'API xatosi').slice(0,220)]);}catch{}}
 
-function vaultOwner(req){return createHmac('sha256',KEY_VAULT_SECRET).update(String(requestAccessCode(req))).digest('hex');}
+function vaultOwnerFor(req){return createHmac('sha256',KEY_VAULT_SECRET).update(String(requestAccessCode(req))).digest('hex');}
+const DEVICE_TOKEN_SECRET=process.env.DEVICE_TOKEN_SECRET||'';
+function issueDeviceToken(deviceId){const payload=Buffer.from(JSON.stringify({sub:deviceId,exp:Date.now()+31536000000})).toString('base64url');return payload+'.'+createHmac('sha256',DEVICE_TOKEN_SECRET).update(payload).digest('base64url');}
+function verifyDeviceToken(req){const token=requestAccessCode(req),parts=token.split('.');if(parts.length!==2||!DEVICE_TOKEN_SECRET)return null;const expected=createHmac('sha256',DEVICE_TOKEN_SECRET).update(parts[0]).digest('base64url');if(!equal(parts[1],expected))return null;try{const data=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));return data.exp>Date.now()&&typeof data.sub==='string'?data.sub:null}catch{return null}}
+function vaultAuth(req){return (ACCESS&&equal(requestAccessCode(req),ACCESS))||!!verifyDeviceToken(req)}
+function vaultOwnerFor(req){const device=verifyDeviceToken(req);return createHmac('sha256',KEY_VAULT_SECRET).update(device?'device:'+device:String(requestAccessCode(req))).digest('hex')}
 function encryptApiKey(value){const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',Buffer.from(KEY_VAULT_SECRET,'hex'),iv);const encrypted=Buffer.concat([cipher.update(value,'utf8'),cipher.final()]);return {cipher:encrypted.toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),fingerprint:createHmac('sha256',KEY_VAULT_SECRET).update(value).digest('hex')};}
 const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||process.env.ALLOWED_ORIGIN||'https://saidolimxon999.github.io').split(',').map(x=>x.trim()).filter(Boolean));
 allowedOrigins.add('https://localhost');
@@ -85,7 +90,7 @@ const server=http.createServer(async(req,res)=>{
 
 
  if(req.method==='POST'&&pathname==='/api/generate-icon'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!allowed(clientIp(req)))return send(res,429,{error:'AI so‘rovlari limiti tugadi'},origin);
   try{
    const b=await body(req),appName=String(b.appName||'My App').slice(0,40),description=String(b.prompt||'modern app icon').slice(0,500);
@@ -200,7 +205,7 @@ const server=http.createServer(async(req,res)=>{
  if(pathname==='/api/user-keys'){
   if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   try{
-   await ensureVault();const owner=vaultOwner(req);
+   await ensureVault();const owner=vaultOwnerFor(req);
    if(req.method==='GET'){
     const result=await dbPool.query('SELECT id,provider,model,label,RIGHT(key_fingerprint,4) AS last4,request_count,last_status,last_error,last_checked,created_at,updated_at FROM user_api_keys WHERE owner_hash=$1 ORDER BY provider ASC,created_at ASC',[owner]);
     const counts=await dbPool.query('SELECT provider,COUNT(*)::int AS count FROM user_api_keys WHERE owner_hash=$1 GROUP BY provider',[owner]);
