@@ -261,8 +261,7 @@ const server=http.createServer(async(req,res)=>{
   const ps=ready().map(p=>p.name);return send(res,200,{status:'ok',providers:ps,aiReady:ps.length>0},origin);
  }
  if(req.method!=='POST'||pathname!=='/api/chat')return send(res,404,{error:'Endpoint topilmadi'},origin);
- if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
- if(!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
  if(!allowed(clientIp(req)))return send(res,429,{error:'So‘rovlar limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
  try{
   const b=await body(req),p=b.project||{},message=String(b.message||'').trim().slice(0,5000);
