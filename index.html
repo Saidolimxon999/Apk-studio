@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles.css?v=multi-vault-15x20-20270101-9">
+  <link rel="stylesheet" href="src/styles.css?v=multi-vault-15x20-20270101-11">
   <style id="studio-v2-first-paint">
     /* Prevent the legacy dashboard from flashing behind the new app during reload. */
     .main > :not(#studioV2) { display: none !important; }
@@ -50,7 +50,7 @@
       <div class="nav-label nav-label-settings">PREFERENCES</div>
       <button class="nav-item" id="openSettings"><span class="nav-icon">⚙</span>AI sozlamalari</button>
       <button class="nav-item" id="openApiKeys"><span class="nav-icon">⌁</span>API Keys boshqaruvi</button>
-      <div class="nav-label nav-label-tools">TEZKOR MENYU</div><div class="sidebar-quick-actions"><button class="nav-item quick-action" id="sidebarImportBtn" type="button"><span class="nav-icon">⇧</span>Fayl import qilish</button><button class="nav-item quick-action" id="sidebarSettingsBtn" type="button"><span class="nav-icon">⚙</span>Sozlamalar</button><button class="nav-item quick-action" id="sidebarKeysBtn" type="button"><span class="nav-icon">⌁</span>API Keys</button></div><div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionLabel">Frontend tayyor</span><small>Gemini API orqali AI</small></div>
+      <div class="nav-label nav-label-tools">TEZKOR MENYU</div><div class="sidebar-quick-actions"><button class="nav-item quick-action" id="sidebarImportBtn" type="button"><span class="nav-icon">⇧</span>Fayl import qilish</button><button class="nav-item quick-action" id="sidebarSettingsBtn" type="button"><span class="nav-icon">⚙</span>Sozlamalar</button><button class="nav-item quick-action" id="sidebarKeysBtn" type="button"><span class="nav-icon">⌁</span>API Keys</button></div><div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionLabel">Frontend tayyor</span><small>15 ta AI provayder</small></div>
     </aside>
 
     <main class="main">
@@ -176,13 +176,13 @@
         </article>
         <article class="panel glass health-panel"><div class="panel-head"><div><span class="eyebrow">04 / PROJECT HEALTH</span><h3>Loyiha holati</h3></div><span class="health">● LOKAL</span></div>
           <div class="health-row"><span>HTML live preview</span><b>Faol</b></div><div class="health-row"><span>Fayllarni saqlash</span><b>Faol</b></div><div class="health-row"><span>Gemini API</span><b class="pending" id="backendHealth">Ulanmagan</b></div><div class="health-row"><span>AI fayl tahriri</span><b class="pending">Faol</b></div><div class="health-row"><span>APK build</span><b class="pending">GitHub Actions</b></div>
-          <button class="settings-link" id="healthSettings">Gemini API kalitlarini boshqarish <span>→</span></button>
+          <button class="settings-link" id="healthSettings">AI API kalitlarini boshqarish <span>→</span></button>
         </article>
       </section>
       <footer>DEVSTUDIO AI <span>·</span> V1.0 <span>·</span> DESIGNED TO BUILD</footer>
     </main>
   </div>
-<div class="drawer-scrim" id="drawerScrim" hidden></div><aside class="app-drawer glass" id="appDrawer" aria-label="Asosiy menyu" aria-hidden="true"><div class="drawer-head"><div class="brand"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>HAMMA BO‘LIMLAR</small></span></div><button id="drawerClose" class="drawer-close" type="button" aria-label="Yopish">×</button></div><button class="drawer-action primary" id="drawerNewProject" type="button">＋ Yangi loyiha</button><section class="chat-history-section" aria-label="Eski suhbatlar"><div class="chat-history-title">OLDINGI SUHBATLAR</div><div id="chatHistoryList" class="chat-history-list"></div></section><nav class="drawer-nav"><button class="app-menu-item active" data-view-target="home">⌂ <span>Asosiy sahifa</span></button><button class="app-menu-item" data-view-target="editor">⌘ <span>Kod muharriri</span></button><button class="app-menu-item" data-view-target="agents">✦ <span>AI agentlar</span></button><button class="app-menu-item" data-view-target="lab">▣ <span>Telefon / PC sinov</span></button><button class="app-menu-item" data-view-target="ai">◉ <span>AI yordamchi</span></button><button class="app-menu-item" data-view-target="game">🎮 <span>Game Studio</span></button><button class="app-menu-item" data-view-target="github">⌘ <span>GitHub diagnostika</span></button><button class="app-menu-item" data-view-target="profile">♙ <span>API kalitlarim</span></button></nav><div class="drawer-divider"></div><button class="app-menu-item" id="drawerImport">⇧ <span>Fayl import qilish</span></button><button class="app-menu-item" id="drawerSettings">⚙ <span>Gemini API kalitlari</span></button><div class="drawer-foot"><i></i> API kalitlari va vazifalar bir joyda</div></aside>
+<div class="drawer-scrim" id="drawerScrim" hidden></div><aside class="app-drawer glass" id="appDrawer" aria-label="Asosiy menyu" aria-hidden="true"><div class="drawer-head"><div class="brand"><span class="brand-mark">DS</span><span>DevStudio <b>AI</b><small>HAMMA BO‘LIMLAR</small></span></div><button id="drawerClose" class="drawer-close" type="button" aria-label="Yopish">×</button></div><button class="drawer-action primary" id="drawerNewProject" type="button">＋ Yangi loyiha</button><section class="chat-history-section" aria-label="Eski suhbatlar"><div class="chat-history-title">OLDINGI SUHBATLAR</div><div id="chatHistoryList" class="chat-history-list"></div></section><nav class="drawer-nav"><button class="app-menu-item active" data-view-target="home">⌂ <span>Asosiy sahifa</span></button><button class="app-menu-item" data-view-target="editor">⌘ <span>Kod muharriri</span></button><button class="app-menu-item" data-view-target="agents">✦ <span>AI agentlar</span></button><button class="app-menu-item" data-view-target="lab">▣ <span>Telefon / PC sinov</span></button><button class="app-menu-item" data-view-target="ai">◉ <span>AI yordamchi</span></button><button class="app-menu-item" data-view-target="game">🎮 <span>Game Studio</span></button><button class="app-menu-item" data-view-target="github">⌘ <span>GitHub diagnostika</span></button><button class="app-menu-item" data-view-target="profile">♙ <span>API kalitlarim</span></button></nav><div class="drawer-divider"></div><button class="app-menu-item" id="drawerImport">⇧ <span>Fayl import qilish</span></button><button class="app-menu-item" id="drawerSettings">⚙ <span>AI API kalitlari</span></button><div class="drawer-foot"><i></i> API kalitlari va vazifalar bir joyda</div></aside>
   <nav class="bottom-nav glass" aria-label="Asosiy navigatsiya">
     <button class="bottom-nav-item active" data-view-target="home"><span>⌂</span><small>Asosiy</small></button>
     <button class="bottom-nav-item" data-view-target="editor"><span>⌘</span><small>Muharrir</small></button>
@@ -254,7 +254,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=multi-vault-15x20-20270101-10"></script>
+  <script src="src/app.js?v=multi-vault-15x20-20270101-11"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js?v=drawer-close-fix-20270101-3"></script>
 </body>
