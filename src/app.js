@@ -269,7 +269,19 @@ async function requestBackendVaultAI(prompt,attachments=[]){
  if(!data.reply)throw Error('Backend AI javobi bo‘sh qaytdi.');
  return data;
 }
-async function sendAI(){
+async function collectLocalDiagnostics(){
+ const findings=[];
+ try{const doc=new DOMParser().parseFromString(String(files.html||''),'text/html');if(doc.querySelector('parsererror'))findings.push('HTML: parser xatosi aniqlandi.');if(!String(files.html||'').trim())findings.push('HTML: fayl bo‘sh.')}
+ catch(e){findings.push('HTML tekshiruvi: '+e.message)}
+ try{new Function(String(files.js||''))}catch(e){findings.push('JavaScript sintaksis xatosi: '+e.message)}
+ try{
+  const css=String(files.css||'');let depth=0,quote='',escaped=false,comment=false;
+  for(let i=0;i<css.length;i++){const c=css[i],n=css[i+1];if(comment){if(c==='*'&&n==='/'){comment=false;i++}continue}if(quote){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c===quote)quote='';continue}if(c==='/'&&n==='*'){comment=true;i++;continue}if(c==='"'||c==="'"){quote=c;continue}if(c==='{')depth++;if(c==='}')depth--;if(depth<0)throw Error('ortiqcha yopuvchi } belgisi')}
+  if(depth!==0)findings.push('CSS: { } qavslar muvozanati buzilgan.');if(quote)findings.push('CSS: yopilmagan qo‘shtirnoq.');if(comment)findings.push('CSS: yopilmagan kommentariya.')
+ }catch(e){findings.push('CSS sintaksis xatosi: '+e.message)}
+ return findings.length?findings:['Oddiy HTML/JS/CSS sintaksis tekshiruvida xato topilmadi. Bu to‘liq brauzer yoki qurilma testi o‘rnini bosmaydi.'];
+}
+function sendAI(){
  const attachments=[...(window.__devstudioAttachments||[])];
  const userText=$('#aiPrompt')?.value.trim()||'';
  const attachmentText=attachments.filter(x=>x.textContent).map(x=>'\n\nFAYL: '+x.name+'\n'+x.textContent.slice(0,30000)).join('');
@@ -289,9 +301,9 @@ async function sendAI(){
   const order=[...profiles.slice(active),...profiles.slice(0,active)];
   const needsCodeContext=/\b(kod|code|html|css|javascript|typescript|python|java|kotlin|c\+\+|sql|php|xato|error|bug|tuzat|yoz|yarat|loyiha|fayl|apk|build|debug)\b/i.test(prompt);
   const skillsContext=needsCodeContext?await loadCodingSkills():'';
-  const projectText=needsCodeContext?'\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js+'\n\nUZCODE (.uz):\n'+(files.uz||'Hozircha UZCODE fayli yo‘q'):'';
+  const projectText=needsCodeContext?'\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js+'\n\nUZCODE (.uz):\n'+(files.uz||'Hozircha UZCODE fayli yo‘q')+'\n\nAvtomatik dastlabki diagnostika:\n'+collectLocalDiagnostics().map((x,i)=>(i+1)+'. '+x).join('\n'):'';
   const appGuide="\n\nILOVANING HAQIQIY IMKONIYATLARI VA NAVIGATSIYA:\n- Asosiy sahifa: yangi loyiha boshlash, muharrirni ochish, namuna loyihani yuklash, ilovani o‘rnatish.\n- Kod muharriri (editor): HTML, CSS, JavaScript va UZCODE yozish/tahrirlash, avtomatik saqlash, preview ko‘rish va UZCODE ni ishga tushirish.\n- AI yordamchi (ai): lokal Gemini kalitlari yoki Cloud Backenddagi 15 ta AI provayder orqali savollarga javob, kod yozish, tahlil va xatolarni tuzatish.\n- AI agentlar (agents): agentlar holatini kuzatish.\n- Qurilma sinovi (lab): turli ekran o‘lchamlarida sinash; bu to‘liq Android Studio emulyatori emas.\n- Game Studio (game): o‘yin loyihasi ustida ishlash.\n- GitHub diagnostika (github): GitHub bilan bog‘liq tekshiruvlar.\n- Profil API (profile): 15 ta AI provayder kalitlarini shifrlab saqlash, tekshirish va boshqarish.\n- APK yaratish: muharrirdagi HTML/CSS/JS loyihasini Android APK paketiga tayyorlash; bu universal Android emulyator emas.\n- Ilovada “Emulyator” nomli alohida bo‘lim yo‘q; uning o‘rniga “Qurilma sinovi” mavjud. Menyuda “Kod muharriri” deb nomlangan bo‘lim bor.\n- Ilova imkoniyatlari haqida so‘ralsa, yuqoridagilarni sodda tushuntir. Foydalanuvchidan kod faylini ko‘rsatishni so‘rama, agar u aynan tashqi faylni tahrirlashni so‘ramagan bo‘lsa.\n";
-const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida, aniq va ortiqcha cho‘zmasdan javob ber. Biriktirilgan rasm, PDF va fayllarni ham diqqat bilan tahlil qil. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+appGuide+skillsContext+projectText+'\n\nVazifa: '+prompt;
+const instruction='Sen APK Studio ichidagi mustaqil dasturchi AI agentisan. Foydalanuvchiga o‘zbek tilida javob ber. Maqsading faqat maslahat berish emas: foydalanuvchi xatoni aniqlashni yoki tuzatishni so‘rasa, loyiha fayllarini tekshir, sababini top, tuzat va to‘liq yangilangan fayllarni qaytar. Yangi funksiya, dizayn yoki imkoniyat so‘ralsa, uni mavjud loyihaga amalda qo‘sh; faqat reja bilan cheklanma. Mavjud arxitektura va bog‘liqliklarni hisobga ol, ishlayotgan imkoniyatlarni saqla, kerakli fayllarni birgalikda yangila. Biriktirilgan rasm, PDF, video va fayllarni diqqat bilan tahlil qil. Diagnostika xatolarini ustuvorlik bo‘yicha ko‘rsat. Sintaksis tekshiruvi muvaffaqiyatli bo‘lsa ham runtime, UI, API yoki qurilma testlari bajarilmagan bo‘lsa, bajarildi deb da’vo qilma. GitHub, internet, emulyator yoki tashqi servisga haqiqiy ulanish bo‘lmasa, tekshirdim deb aytma. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+appGuide+skillsContext+projectText+'\n\nVazifa: '+prompt;
   const note=$('#aiNote');if(note)note.textContent='Gemini javob tayyorlamoqda…';renderAgents(agentRoster.map(a=>a[0]));
   let lastError=null,used=null,result=null;const apiErrors=[];
   for(let n=0;n<order.length;n++){
