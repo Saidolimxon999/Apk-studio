@@ -110,6 +110,8 @@
 
  // Add a consistent close control to every top-level Studio window.
  shell.querySelectorAll('.studio-v2-page').forEach(page=>{
+  // The AI page is the main screen; it must not show a close button.
+  if(page.dataset.pageView==='ai')return;
   page.style.position='relative';
   let close=page.querySelector('.studio-v2-window-close');
   if(!close){
