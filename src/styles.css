@@ -2478,3 +2478,81 @@ html body #drawerScrim{pointer-events:auto!important}
  html body #appDrawer{z-index:1002!important}
  html body #drawerScrim{z-index:1001!important}
 }
+
+
+/* 2027-01-01 FINAL: fit the full AI composer, recolor microphone, and restore left drawer. */
+@media(max-width:760px){
+ html,body{height:100%!important;min-height:0!important;overflow:hidden!important}
+ body .app-shell{height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:6px 8px 8px!important}
+ body #studioV2.studio-v2{height:100%!important;min-height:0!important;max-height:100%!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ body #studioV2 .studio-v2-header{display:flex!important;flex:0 0 48px!important;height:48px!important;min-height:48px!important;padding:2px 8px!important;overflow:visible!important}
+ body #studioV2 .studio-v2-page[data-page-view="ai"]{
+  display:none!important;flex:1 1 auto!important;height:calc(100% - 48px)!important;
+  min-height:0!important;max-height:calc(100% - 48px)!important;
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+  gap:0!important;padding:0!important;margin:0!important;overflow:hidden!important;
+ }
+ body #studioV2 .studio-v2-page[data-page-view="ai"].active{display:flex!important;flex-direction:column!important}
+ body #studioV2 .studio-v2-content{display:flex!important;flex:1 1 auto!important;min-height:0!important;height:100%!important;max-height:100%!important;overflow:hidden!important;padding:0!important;margin:0!important}
+ body #studioV2 .studio-v2-content .ai-panel{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  padding:8px 9px!important;margin:0!important;gap:5px!important;overflow:hidden!important;
+ }
+ body #studioV2 .studio-v2-content .ai-panel .ai-messages{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  overflow-y:auto!important;margin:0!important;padding:4px 2px!important;
+ }
+ body #studioV2 .studio-v2-content .ai-panel .ai-input{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;
+  margin:0!important;transform:none!important;padding:6px!important;gap:6px!important;
+ }
+ body #studioV2 .studio-v2-content .ai-panel .ai-input textarea{
+  min-width:0!important;min-height:38px!important;max-height:68px!important;height:38px!important;
+  font-size:13px!important;line-height:1.35!important;
+ }
+ body #studioV2 .studio-v2-content .ai-panel .ai-note{
+  flex:0 0 auto!important;max-height:28px!important;overflow:hidden!important;
+  margin:0!important;font-size:9px!important;line-height:1.3!important;
+ }
+ body #studioV2 .studio-v2-content .ai-panel #apiSwitchRetry{flex:0 0 auto!important;margin:0!important;padding:5px 8px!important;font-size:10px!important}
+}
+/* Microphone control: visible charcoal button with a silver outline glyph. */
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.voice-btn{
+ display:flex!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+ min-width:38px!important;min-height:38px!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;border:1px solid #626970!important;border-radius:12px!important;
+ background:#343a40!important;color:#c4c9ce!important;box-shadow:inset 0 1px #ffffff12!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput svg.voice-icon,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput svg.voice-icon *{
+ display:block!important;fill:none!important;stroke:#c4c9ce!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;opacity:1!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.recording{
+ background:#4a5056!important;border-color:#9aa1a8!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.recording svg.voice-icon *{stroke:#f0f2f4!important}
+/* One consistent left-side drawer on phones and desktop. */
+html body #appDrawer{
+ display:flex!important;position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:0!important;
+ width:min(320px,88vw)!important;height:100dvh!important;max-height:100dvh!important;
+ margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+ transform:translate3d(-110%,0,0)!important;visibility:hidden!important;opacity:0!important;
+ pointer-events:none!important;z-index:2002!important;border-radius:0 20px 20px 0!important;
+ transition:transform .3s ease,opacity .2s ease,visibility .3s ease!important;
+}
+html body #appDrawer.open{
+ transform:translate3d(0,0,0)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+html body #drawerScrim{
+ display:block!important;position:fixed!important;inset:0!important;z-index:2001!important;
+ background:#0009!important;backdrop-filter:blur(4px)!important;pointer-events:auto!important;
+}
+html body #drawerScrim[hidden]{display:none!important}
+html body #studioV2 .studio-v2-header>#menuToggle{
+ display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ position:relative!important;z-index:2003!important;flex:0 0 42px!important;width:42px!important;height:42px!important;
+ min-width:42px!important;min-height:42px!important;margin:0 8px 0 0!important;
+}
