@@ -261,20 +261,21 @@ function showTypingIndicator(){
  el.innerHTML='<span class="typing-dots"><i></i><i></i><i></i></span><span class="typing-label">Javob tayyorlanmoqda</span>';
  host.appendChild(el);host.scrollTop=host.scrollHeight;window.__devstudioTypingIndicator=el;return el;
 }
-async function requestBackendVaultAI(prompt){
+async function requestBackendVaultAI(prompt,attachments=[]){
  const code=backendAccessCode();if(!code)throw Error('Cloud Backend ulanish kodi kiritilmagan. Profil → Cloud Backend bo‘limida saqlang.');
  const needsCodeContext=/\b(kod|code|html|css|javascript|typescript|python|java|kotlin|c\+\+|sql|php|xato|error|bug|tuzat|yoz|yarat|loyiha|fayl|apk|build|debug)\b/i.test(prompt);
- const payload={message:prompt,language:$('#language')?.value||'HTML',project:needsCodeContext?{html:files.html,css:files.css,js:files.js,uz:files.uz||''}:{}};
+ const payload={message:prompt,language:$('#language')?.value||'HTML',project:needsCodeContext?{html:files.html,css:files.css,js:files.js,uz:files.uz||''}:{},attachments:(attachments||[]).filter(x=>x&&x.dataUrl&&(/^(image\/|application\/pdf|video\/)/i.test(x.type||''))).slice(0,4).map(x=>({name:x.name,type:x.type,dataUrl:x.dataUrl}))};
  const response=await fetch(backendBase()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+encodeURIComponent(code)},body:JSON.stringify(payload),cache:'no-store'});
  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('Backend HTTP '+response.status));
  if(!data.reply)throw Error('Backend AI javobi bo‘sh qaytdi.');
  return data;
 }
 async function sendAI(){
- const prompt=$('#aiPrompt')?.value.trim();if(!prompt||$('#aiSend')?.disabled)return;window.__lastAiPrompt=prompt;
- const sentMessage=addMessage(prompt,'user');document.querySelector('#studioV2 .studio-v2-chat-heading')?.classList.add('is-dismissed');if(typeof window.devstudioDissolveMessage==='function')window.devstudioDissolveMessage(sentMessage);
+ const attachments=[...(window.__devstudioAttachments||[])];const userText=$('#aiPrompt')?.value.trim()||'';const prompt=userText;if((!prompt&&!attachments.length)||$('#aiSend')?.disabled)return;window.__lastAiPrompt=prompt||'Biriktirilgan fayllarni tahlil qil.';
+ const sentMessage=addMessage(userText||'Biriktirilgan rasm yoki faylni ko‘rib chiq.','user');if(typeof window.devstudioRenderSentAttachments==='function')window.devstudioRenderSentAttachments(sentMessage,attachments);document.querySelector('#studioV2 .studio-v2-chat-heading')?.classList.add('is-dismissed');if(typeof window.devstudioDissolveMessage==='function')window.devstudioDissolveMessage(sentMessage);
  $('#aiPrompt').value='';setChatSending(true);const typing=showTypingIndicator();
- const finish=()=>setChatSending(false,typing);
+ const finish=()=>{setChatSending(false,typing);window.__clearDevstudioAttachments?.()};
+ const inlineParts=attachments.filter(x=>x.dataUrl&&(/^(image\/|application\/pdf|video\/)/i.test(x.type||''))).map(x=>({inlineData:{mimeType:x.type,data:x.dataUrl.split(',')[1]||''}}));
  let profiles=readApiProfiles().filter(x=>x.type==='gemini'&&x.key);
  if(profiles.length){
   let active=Math.max(0,Math.min(profiles.length-1,Number(localStorage.getItem('devstudio-active-gemini')||profiles.length-1)));
@@ -310,7 +311,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
     try{
      response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
       method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
-      body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{maxOutputTokens:needsCodeContext?8192:2048,temperature:0.6}}),
+      body:JSON.stringify({contents:[{parts:[{text:instruction},...inlineParts]}],generationConfig:{maxOutputTokens:needsCodeContext?8192:2048,temperature:0.6}}),
       cache:'no-store',signal:controller.signal
      });
      data=await response.json().catch(()=>({}));
@@ -365,7 +366,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
   const saved=readApiProfiles();writeApiProfiles(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x}));
   window.updateGeminiCount?.();
   if(!used){
-   try{if(note)note.textContent='Gemini kalitlari javob bermadi. Backenddagi zaxira provayderlar tekshirilmoqda…';result=await requestBackendVaultAI(prompt);used={name:'Cloud AI · '+(result.provider||'zaxira provayder'),model:'Avtomatik zaxira'};}
+   try{if(note)note.textContent='Gemini kalitlari javob bermadi. Backenddagi zaxira provayderlar tekshirilmoqda…';result=await requestBackendVaultAI(prompt,attachments);used={name:'Cloud AI · '+(result.provider||'zaxira provayder'),model:'Avtomatik zaxira'};}
    catch(backendError){apiErrors.push('Cloud Backend: '+backendError.message)}
   }
   if(!used){
