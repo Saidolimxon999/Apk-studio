@@ -2452,3 +2452,29 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-messages .ai-welcome{
   padding:6px 0!important;
   margin-top:5px!important;
 }
+
+
+/* 2027-01-01: restore the hidden hamburger and make the centered drawer clickable. */
+html body #studioV2 .studio-v2-header>#menuToggle{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;position:relative!important;z-index:1305!important;
+ flex:0 0 44px!important;width:44px!important;height:44px!important;
+ min-width:44px!important;min-height:44px!important;margin:0 10px 0 0!important;
+ padding:8px!important;border:1px solid #555c63!important;border-radius:12px!important;
+ background:#252a2f!important;cursor:pointer!important;
+}
+html body #studioV2 .studio-v2-header>#menuToggle span{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:20px!important;height:2px!important;min-height:2px!important;
+ border:0!important;border-radius:2px!important;background:#d0d4d8!important;
+}
+html body #studioV2 .studio-v2-header>:not(#menuToggle){pointer-events:auto}
+html body #appDrawer{display:flex!important;pointer-events:auto!important}
+html body #appDrawer.open{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html body #drawerScrim{pointer-events:auto!important}
+@media(max-width:760px){
+ html body #studioV2 .studio-v2-header{display:flex!important;align-items:center!important;gap:8px!important}
+ html body #studioV2 .studio-v2-header>#menuToggle{display:flex!important}
+ html body #appDrawer{z-index:1002!important}
+ html body #drawerScrim{z-index:1001!important}
+}
