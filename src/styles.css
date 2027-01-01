@@ -1848,3 +1848,13 @@ html body #appDrawer.open{
  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
 }
 html body #drawerScrim[hidden]{display:none!important;opacity:0!important;pointer-events:none!important;}
+
+
+/* 2027-01-01: route selection must show exactly one workspace page. */
+html body #studioV2 > .studio-v2-page{display:none!important;}
+html body #studioV2 > .studio-v2-page.active{display:grid!important;}
+html body #studioV2 > .studio-v2-page:not(.active){visibility:hidden!important;pointer-events:none!important;}
+html body #studioV2 > .studio-v2-page.active{visibility:visible!important;pointer-events:auto!important;}
+html body #studioV2 > .studio-v2-page[data-page-view="ai"].active{grid-template-columns:minmax(0,1fr)!important;}
+html body #studioV2 > .studio-v2-page[data-page-view="emulator"].active,
+html body #studioV2 > .studio-v2-page[data-page-view="profile"].active{grid-template-columns:minmax(0,1fr)!important;}
