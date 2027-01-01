@@ -136,7 +136,7 @@ $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const 
 const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');
 function closeAppDrawer(){drawer?.classList.remove('open');if(drawerScrim)drawerScrim.hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false');drawer?.setAttribute('aria-hidden','true')}
 function openAppDrawer(){if(!drawer)return;drawer.classList.add('open');if(drawerScrim)drawerScrim.hidden=false;$('#menuToggle')?.setAttribute('aria-expanded','true');drawer.setAttribute('aria-hidden','false');renderChatHistory()}
-$('#menuToggle')?.addEventListener('click',()=>drawer?.classList.contains('open')?closeAppDrawer():openAppDrawer());
+// Hamburger tugmasini faqat studio-v2.js boshqaradi; takroriy click handler yo‘q.
 $('#drawerClose')?.addEventListener('click',closeAppDrawer);
 drawerScrim?.addEventListener('click',closeAppDrawer);
 $('#drawerNewProject')?.addEventListener('click',startNewProjectChat);
