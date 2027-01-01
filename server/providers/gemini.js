@@ -1,7 +1,7 @@
 // Gemini adapter: supports up to 20 server-side keys with legacy env compatibility.
 // Keys must be configured as GEMINI_API_KEY_1 ... GEMINI_API_KEY_20 in Render.
 const keys=(options={})=>{
- const list=[...(options.apiKeys||[])];
+ const list=[...(options.apiKeys||[])];if(options.test)return list.slice(0,20);
  for(let i=1;i<=20;i++){const value=process.env['GEMINI_API_KEY_'+i];if(value&&value.trim())list.push(value.trim())}
  // Backward compatibility for the original unnumbered and _2 variables.
  for(const value of [process.env.GEMINI_API_KEY,process.env.GEMINI_API_KEY_2])if(value&&value.trim()&&!list.includes(value.trim()))list.push(value.trim());
