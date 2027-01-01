@@ -99,7 +99,7 @@
       <section class="panel glass profile-api-panel view-section" data-view="profile">
         <div class="panel-head"><div><span class="eyebrow">PROFILE / API</span><h3>Profil — AI API</h3></div><span class="soon" id="profileApiCount">API ulanmagan</span></div>
         <p class="muted">API Key ni kiriting, kerakli modelni tanlang va saqlang. API kaliti shu qurilmada saqlanadi.</p>
-        <div class="backend-config-card">
+        <div class="backend-config-card" hidden>
           <div class="panel-head"><div><span class="eyebrow">CLOUD BACKEND</span><h3>Build va GitHub diagnostika serveri</h3></div><span class="soon" id="backendConnectionBadge">TEKSHIRILMAGAN</span></div>
           <label>Backend URL<input class="settings-input" id="backendUrlInput" type="url" value="https://devstudio-access-code.onrender.com" placeholder="https://server.onrender.com"></label>
           <label>Maxfiy ulanish kodi<input class="settings-input" id="backendAccessCode" type="password" autocomplete="off" placeholder="Render’dagi DEVSTUDIO_ACCESS_CODE"></label>
@@ -108,12 +108,12 @@
           <p class="field-help" id="backendConfigStatus">APK yig‘ish va GitHub Auto-Diagnostika uchun server kerak. Ulanish kodi faqat shu brauzer seansida saqlanadi.</p>
         </div>
         <div class="vault-manager panel glass" id="multiProviderVault">
- <div class="panel-head"><div><span class="eyebrow">MULTI-PROVIDER KEY VAULT</span><h3>15 ta AI provayder boshqaruvi</h3></div><span class="soon">300 TAGACHA KALIT</span></div>
- <p class="muted">Har bir provayderga 20 tagacha API kaliti qo‘shing. Kalitlar backendda shifrlanadi; AI birinchi kalit javob bermasa keyingisini sinaydi.</p>
+ <div class="panel-head"><div><span class="eyebrow">MULTI-PROVIDER KEY VAULT</span><h3>16 ta AI provayder boshqaruvi</h3></div><span class="soon">300 TAGACHA KALIT</span></div>
+ <p class="muted">Provayderni tanlang, API kalitini kiriting va tekshiring. Mavjud modellar avtomatik yuklanadi. Kalitlar serverda shifrlanadi.</p>
  <div class="vault-form-grid">
   <label>AI provayder
    <select id="vaultProvider">
-    <option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="deepseek">DeepSeek</option><option value="mistral">Mistral</option><option value="xai">xAI / Grok</option><option value="together">Together AI</option><option value="fireworks">Fireworks AI</option><option value="cerebras">Cerebras</option><option value="sambanova">SambaNova</option><option value="perplexity">Perplexity</option><option value="huggingface">Hugging Face</option><option value="siliconflow">SiliconFlow</option>
+    <option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="deepseek">DeepSeek</option><option value="mistral">Mistral</option><option value="xai">xAI / Grok</option><option value="together">Together AI</option><option value="fireworks">Fireworks AI</option><option value="cerebras">Cerebras</option><option value="sambanova">SambaNova</option><option value="perplexity">Perplexity</option><option value="huggingface">Hugging Face</option><option value="siliconflow">SiliconFlow</option><option value="nvidia">NVIDIA NIM</option>
    </select>
   </label>
   <label>Model nomi (ixtiyoriy)<input id="vaultModel" type="text" autocomplete="off" placeholder="Masalan: gemini-2.5-flash"></label>
