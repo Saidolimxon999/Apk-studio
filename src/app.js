@@ -281,7 +281,7 @@ async function collectLocalDiagnostics(){
  }catch(e){findings.push('CSS sintaksis xatosi: '+e.message)}
  return findings.length?findings:['Oddiy HTML/JS/CSS sintaksis tekshiruvida xato topilmadi. Bu to‘liq brauzer yoki qurilma testi o‘rnini bosmaydi.'];
 }
-function sendAI(){
+async function sendAI(){
  const attachments=[...(window.__devstudioAttachments||[])];
  const userText=$('#aiPrompt')?.value.trim()||'';
  const attachmentText=attachments.filter(x=>x.textContent).map(x=>'\n\nFAYL: '+x.name+'\n'+x.textContent.slice(0,30000)).join('');
