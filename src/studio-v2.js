@@ -68,6 +68,14 @@
   document.addEventListener('click',event=>{const trigger=event.target.closest?.('#menuToggle');if(!trigger)return;event.preventDefault();event.stopImmediatePropagation();setDrawer(!drawer?.classList.contains('open'));},true);
   const drawerClose=$('#drawerClose');if(drawerClose)drawerClose.onclick=(event)=>{event.preventDefault();event.stopPropagation();setDrawer(false);};scrim?.addEventListener('click',()=>setDrawer(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawer(false)});
+  // Reliable mobile/desktop dismissal: selecting any drawer item or tapping outside closes it.
+  document.addEventListener('click',event=>{
+   if(!drawer?.classList.contains('open'))return;
+   if(event.target.closest?.('#menuToggle'))return;
+   if(event.target.closest?.('#appDrawer')){if(event.target.closest?.('.app-menu-item'))setDrawer(false);return;}
+   setDrawer(false);
+  },true);
+  drawer?.addEventListener('click',event=>{if(event.target.closest?.('.app-menu-item'))setDrawer(false)});
  const drawerNav=document.createElement('div');drawerNav.className='drawer-studio-nav';drawerNav.innerHTML='<div class="drawer-studio-label">ISH MAYDONI</div><button class="app-menu-item" data-page="ai"><span class="drawer-icon" aria-hidden="true">✦</span><span>AI Studio</span></button><button class="app-menu-item" data-page="emulator"><span class="drawer-icon" aria-hidden="true">▣</span><span>Emulyator</span></button><button class="app-menu-item" data-page="profile"><span class="drawer-icon" aria-hidden="true">◉</span><span>Profil va API</span></button>';$('#appDrawer .drawer-nav')?.prepend(drawerNav);
  function move(selector,target){const el=$(selector);if(!el||!target)return;target.appendChild(el);el.hidden=false;el.classList.remove('view-section');el.removeAttribute('data-view');}
  const installButton=$('#installAppBtn');
