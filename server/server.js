@@ -91,7 +91,7 @@ const server=http.createServer(async(req,res)=>{
    const prompt='Create a polished Android launcher app icon as pure SVG markup only. App name: '+appName+'. Visual description: '+description+'. Requirements: square 512x512 viewBox, rounded-square background, strong simple central symbol, attractive gradient, clean professional icon, no text outside SVG, no markdown fences, no scripts, no external URLs, no foreignObject, no embedded images. Return exactly one complete <svg> element.';
    let svg='';
    const vault=await getVaultKeys(req),activeProviders=ORDER.map(n=>providers.find(p=>p.name===n)).filter(p=>p&&(p.configured()||vault.map[p.name]?.length));
-   for(const provider of activeProviders){try{const raw=String(await provider.generate(prompt,{format:'svg',apiKeys:[...(vault.map[provider.name]||[]).map(x=>x.key)]}));svg=(raw.match(/<svg[\s\S]*?<\/svg>/i)||[])[0]||'';if(svg)break}catch{}}
+   for(const provider of activeProviders){try{const raw=String(await provider.generate(prompt,{format:'svg',apiKeys:[...(vault.map[provider.name]||[]).map(x=>x.key)],model:vault.map[provider.name]?.find(x=>x.model)?.model,onKeyUsed:key=>recordVaultKeyUse(vault.owner,provider.name,key)}));svg=(raw.match(/<svg[\s\S]*?<\/svg>/i)||[])[0]||'';if(svg)break}catch{}}
    if(!svg)return send(res,503,{error:'AI ikonka yaratolmadi. Tavsifni qisqartirib qayta urinib ko‘ring.'},origin);
    svg=svg.replace(/<!--[\s\S]*?-->/g,'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,'').replace(/\son[a-z]+\s*=\s*(['"]).*?\1/gi,'').replace(/\s(?:href|xlink:href)\s*=\s*(['"])(?!#).*?\1/gi,'').replace(/<image[\s\S]*?>/gi,'').replace(/<use[\s\S]*?>/gi,'');
    if(svg.length>12000)return send(res,400,{error:'AI ikonka hajmi juda katta'},origin);
@@ -290,7 +290,7 @@ const server=http.createServer(async(req,res)=>{
   const runAgent=async agent=>{
    const agentPrompt=prompt+'\n\nSENING AGENT ROLING: '+agent.name+'. Vazifa: '+agent.task+'. '+(codingIntent&&['frontend','backend'].includes(agent.id)?'MUHIM: bu so‘rov kod yaratish/tahrirlash vazifasi. Bu vazifani bajarish aynan sening roling. Hech qachon “mening rolim emas” deb rad etma. Kerakli HTML/CSS/JS fayllarining TO‘LIQ ishlaydigan kodini changes massivida qaytar. Javobni JSON formatida ber: {"reply":"...","changes":[{"file":"html|css|js","content":"..."}]}.':'Bu yordamchi mutaxassis roli. Kod yozish vazifasini frontend/backend agenti bajaradi; sen o‘z tahlilingni ber.');
    for(const provider of ps){try{
-    const raw=await provider.generate(agentPrompt,{apiKeys:[...(vault.map[provider.name]||[]).map(x=>x.key)]});let data;
+    const raw=await provider.generate(agentPrompt,{apiKeys:[...(vault.map[provider.name]||[]).map(x=>x.key)],model:vault.map[provider.name]?.find(x=>x.model)?.model,onKeyUsed:key=>recordVaultKeyUse(vault.owner,provider.name,key)});let data;
     try{data=JSON.parse(String(raw).replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'').trim())}catch{data={reply:String(raw),changes:[]}}
     const changes=Array.isArray(data.changes)?data.changes.filter(x=>x&&['html','css','js'].includes(x.file)&&typeof x.content==='string').slice(0,3):[];
     return {agent,provider:provider.name,reply:String(data.reply||'Tahlil yakunlandi').slice(0,6000),changes};
