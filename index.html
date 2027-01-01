@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles.css?v=drawer-close-sync-20270101-6">
+  <link rel="stylesheet" href="src/styles.css?v=multi-vault-15x20-20270101-7">
   <style id="studio-v2-first-paint">
     /* Prevent the legacy dashboard from flashing behind the new app during reload. */
     .main > :not(#studioV2) { display: none !important; }
@@ -107,7 +107,24 @@
           <div class="api-save-actions"><button class="primary" id="backendRepoDiagnose" type="button">GitHub kodini diagnostika qilish</button><button class="secondary" id="backendRepoAutoFix" type="button">AI bilan tuzatish (Pull Request)</button></div>
           <p class="field-help" id="backendConfigStatus">APK yig‘ish va GitHub Auto-Diagnostika uchun server kerak. Ulanish kodi faqat shu brauzer seansida saqlanadi.</p>
         </div>
-        <form id="profileApiForm" class="profile-api-form">
+        <div class="vault-manager panel glass" id="multiProviderVault">
+ <div class="panel-head"><div><span class="eyebrow">MULTI-PROVIDER KEY VAULT</span><h3>15 ta AI provayder boshqaruvi</h3></div><span class="soon">300 TAGACHA KALIT</span></div>
+ <p class="muted">Har bir provayderga 20 tagacha API kaliti qo‘shing. Kalitlar backendda shifrlanadi; AI birinchi kalit javob bermasa keyingisini sinaydi.</p>
+ <div class="vault-form-grid">
+  <label>AI provayder
+   <select id="vaultProvider">
+    <option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="deepseek">DeepSeek</option><option value="mistral">Mistral</option><option value="xai">xAI / Grok</option><option value="together">Together AI</option><option value="fireworks">Fireworks AI</option><option value="cerebras">Cerebras</option><option value="sambanova">SambaNova</option><option value="perplexity">Perplexity</option><option value="huggingface">Hugging Face</option><option value="siliconflow">SiliconFlow</option>
+   </select>
+  </label>
+  <label>Model nomi (ixtiyoriy)<input id="vaultModel" type="text" autocomplete="off" placeholder="Masalan: gemini-2.5-flash"></label>
+  <label class="vault-key-field">API kalit<input id="vaultKey" type="password" autocomplete="off" placeholder="Tanlangan provayder API kaliti"></label>
+ </div>
+ <div class="repo-actions vault-actions"><button class="primary" id="vaultSaveKey" type="button">☁ Shifrlab saqlash</button><button class="secondary" id="vaultTestKey" type="button">Kalitni tekshirish</button><button class="secondary" id="vaultRefresh" type="button">Ro‘yxatni yangilash</button></div>
+ <div class="repo-status" id="vaultStatus" role="status">Provayderni tanlang, API kalitini kiriting va tekshiring.</div>
+ <div class="vault-provider-counts" id="vaultProviderCounts"></div>
+ <div class="vault-keys-list" id="vaultKeysList" aria-live="polite"></div>
+</div>
+<form id="profileApiForm" class="profile-api-form">
           <label>API Key
             <input id="profileApiKey" type="password" required autocomplete="off" placeholder="API kalitingizni yozing">
             <span class="api-key-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -238,7 +255,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=drawer-close-sync-20270101-6"></script>
+  <script src="src/app.js?v=multi-vault-15x20-20270101-7"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js?v=drawer-close-fix-20270101-3"></script>
 </body>
