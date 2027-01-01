@@ -7,11 +7,12 @@ const AdmZip=require('adm-zip');
 
 const PORT=Number(process.env.PORT||8787);
 const ACCESS=process.env.DEVSTUDIO_ACCESS_CODE||'';
+function requestAccessCode(req){const token=StringrequestAccessCode(req);try{return decodeURIComponent(token)}catch{return token}}
 const KEY_VAULT_SECRET=process.env.API_KEYS_ENCRYPTION_KEY||'';
 const dbPool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:4}):null;
 let vaultReady=null;
 async function ensureVault(){if(!dbPool)throw Error('DATABASE_URL sozlanmagan');if(!/^[a-f0-9]{64}$/i.test(KEY_VAULT_SECRET))throw Error('API_KEYS_ENCRYPTION_KEY 64 belgili hex kalit bo‘lishi kerak');if(!vaultReady)vaultReady=dbPool.query('CREATE TABLE IF NOT EXISTS user_api_keys (id UUID PRIMARY KEY, owner_hash CHAR(64) NOT NULL, provider VARCHAR(32) NOT NULL, model VARCHAR(120) NOT NULL DEFAULT \'\', label VARCHAR(80) NOT NULL, key_cipher TEXT NOT NULL, key_iv TEXT NOT NULL, key_tag TEXT NOT NULL, key_fingerprint CHAR(64) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(owner_hash, provider, key_fingerprint))');await vaultReady;}
-function vaultOwner(req){return createHmac('sha256',KEY_VAULT_SECRET).update(String((req.headers.authorization||'').replace(/^Bearer\s+/i,''))).digest('hex');}
+function vaultOwner(req){return createHmac('sha256',KEY_VAULT_SECRET).update(String(requestAccessCode(req))).digest('hex');}
 function encryptApiKey(value){const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',Buffer.from(KEY_VAULT_SECRET,'hex'),iv);const encrypted=Buffer.concat([cipher.update(value,'utf8'),cipher.final()]);return {cipher:encrypted.toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),fingerprint:createHmac('sha256',KEY_VAULT_SECRET).update(value).digest('hex')};}
 const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||process.env.ALLOWED_ORIGIN||'https://saidolimxon999.github.io').split(',').map(x=>x.trim()).filter(Boolean));
 allowedOrigins.add('https://localhost');
@@ -77,7 +78,7 @@ const server=http.createServer(async(req,res)=>{
 
 
  if(req.method==='POST'&&pathname==='/api/generate-icon'){
-  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   if(!allowed(clientIp(req)))return send(res,429,{error:'AI so‘rovlari limiti tugadi'},origin);
   try{
    const b=await body(req),appName=String(b.appName||'My App').slice(0,40),description=String(b.prompt||'modern app icon').slice(0,500);
@@ -93,7 +94,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.method==='POST'&&pathname==='/api/build-apk'){
   if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
-  if(!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati hali sozlanmagan: Render backendiga GITHUB_TOKEN maxfiy o‘zgaruvchisini qo‘shish kerak.'},origin);
   try{
    const b=await body(req),appName=String(b.appName||'').trim().slice(0,40),appId=String(b.appId||'').trim(),html=String(b.html||''),css=String(b.css||''),js=String(b.js||''),iconSvg=String(b.iconSvg||'');
@@ -108,7 +109,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.method==='GET'&&pathname==='/api/build-apk/status'){
   if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
-  if(!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
   const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
   if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
@@ -123,7 +124,7 @@ const server=http.createServer(async(req,res)=>{
  }
 
  if(req.method==='GET'&&pathname==='/api/build-apk/download'){
-  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
   const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
   if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
@@ -155,7 +156,7 @@ const server=http.createServer(async(req,res)=>{
 
  // GitHub repository diagnosis and safe AI repair. Never writes directly to main.
  if(req.method==='POST'&&(pathname==='/api/repo/diagnose'||pathname==='/api/repo/auto-fix')){
-  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'GitHub ulanishi sozlanmagan: Render’da GITHUB_TOKEN kerak.'},origin);
   if(!allowed(clientIp(req)))return send(res,429,{error:'So‘rovlar limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
   try{
@@ -189,7 +190,7 @@ const server=http.createServer(async(req,res)=>{
 
  // Encrypted per-access-code API key vault. Raw keys are never returned or logged.
  if(pathname==='/api/user-keys'){
-  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   try{
    await ensureVault();const owner=vaultOwner(req);
    if(req.method==='GET'){
@@ -214,7 +215,7 @@ const server=http.createServer(async(req,res)=>{
  }
 
  if(req.method==='GET'&&pathname==='/api/keys/status'){
-  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
   const list=providers.map(p=>{
    const state=providerActivity.get(p.name)||{active:0,calls:0,lastStatus:'idle'};
    return {name:p.name,label:providerLabels[p.name]||p.name,configured:p.configured(),keyCount:providerKeyCount(p.name),active:state.active>0,lastStatus:state.lastStatus,lastTask:state.lastTask||'',lastUsedAt:state.lastUsedAt||null,lastError:state.lastError||'',calls:state.calls||0};
@@ -227,7 +228,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.method!=='POST'||pathname!=='/api/chat')return send(res,404,{error:'Endpoint topilmadi'},origin);
  if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
- if(!equal((req.headers.authorization||'').replace(/^Bearer\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+ if(!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
  if(!allowed(clientIp(req)))return send(res,429,{error:'So‘rovlar limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
  try{
   const b=await body(req),p=b.project||{},message=String(b.message||'').trim().slice(0,5000);
