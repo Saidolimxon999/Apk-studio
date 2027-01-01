@@ -2279,3 +2279,25 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input #voiceInput svg{
  from{opacity:0;transform:translate(-50%,-46%) scale(.96)}
  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
+
+
+/* LAST OVERRIDE: microphone must match the send arrow's muted silver, not white. */
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput .voice-icon,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput .voice-icon *,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.recording,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.recording .voice-icon,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.recording .voice-icon *{
+ color:#aeb4ba!important;
+ stroke:#aeb4ba!important;
+ fill:none!important;
+ filter:grayscale(1)!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput{
+ background:linear-gradient(145deg,#303438,#202427)!important;
+ border-color:rgba(174,180,186,.28)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 9px rgba(0,0,0,.28)!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput .voice-icon{
+ width:23px!important;height:23px!important;stroke-width:1.45!important;
+}
