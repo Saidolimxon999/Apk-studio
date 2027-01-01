@@ -111,8 +111,7 @@ const server=http.createServer(async(req,res)=>{
   }catch{return send(res,500,{error:'AI ikonka yaratishda xatolik'},origin)}
  }
  if(req.method==='POST'&&pathname==='/api/build-apk'){
-  if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
-  if(!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati hali sozlanmagan: Render backendiga GITHUB_TOKEN maxfiy o‘zgaruvchisini qo‘shish kerak.'},origin);
   try{
    const b=await body(req),appName=String(b.appName||'').trim().slice(0,40),appId=String(b.appId||'').trim(),html=String(b.html||''),css=String(b.css||''),js=String(b.js||''),iconSvg=String(b.iconSvg||'');
@@ -126,8 +125,7 @@ const server=http.createServer(async(req,res)=>{
   }catch(e){return send(res,e.status||500,{error:e.status===413?'So‘rov hajmi juda katta':'APK build so‘rovini yuborib bo‘lmadi'},origin)}
  }
  if(req.method==='GET'&&pathname==='/api/build-apk/status'){
-  if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
-  if(!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
   const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
   if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
@@ -142,7 +140,7 @@ const server=http.createServer(async(req,res)=>{
  }
 
  if(req.method==='GET'&&pathname==='/api/build-apk/download'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
   const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
   if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
@@ -251,7 +249,7 @@ const server=http.createServer(async(req,res)=>{
  }
 
  if(req.method==='GET'&&pathname==='/api/keys/status'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   const list=providers.map(p=>{
    const state=providerActivity.get(p.name)||{active:0,calls:0,lastStatus:'idle'};
    return {name:p.name,label:providerLabels[p.name]||p.name,configured:p.configured(),keyCount:providerKeyCount(p.name),active:state.active>0,lastStatus:state.lastStatus,lastTask:state.lastTask||'',lastUsedAt:state.lastUsedAt||null,lastError:state.lastError||'',calls:state.calls||0};
