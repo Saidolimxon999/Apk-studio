@@ -230,14 +230,14 @@ const server=http.createServer(async(req,res)=>{
   }catch(e){console.error('API key vault error:',String(e.message||e).slice(0,160));return send(res,503,{error:'Backend ombori tayyor emas. DATABASE_URL va shifrlash sozlamalarini tekshiring.'},origin)}
  }
  if(req.method==='POST'&&pathname==='/api/user-keys/test'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   try{
    await ensureVault();const b=await body(req),providerName=String(b.provider||'').toLowerCase(),id=String(b.id||''),provider=providers.find(p=>p.name===providerName);
    if(!VAULT_PROVIDERS.includes(providerName)||!provider)return send(res,400,{error:'Provayder tanlanmagan'},origin);
    let key=String(b.key||'').trim(),model=String(b.model||'').slice(0,120),row=null;
    if(id){const found=await dbPool.query('SELECT * FROM user_api_keys WHERE id=$1 AND owner_hash=$2',[id,vaultOwnerFor(req)]);row=found.rows[0];if(!row)return send(res,404,{error:'Kalit topilmadi'},origin);key=decryptApiKey(row);model=row.model||model;}
    if(key.length<10)return send(res,400,{error:'Tekshirish uchun API kaliti kerak'},origin);
-   try{const models=typeof provider.listModels==='function'?await provider.listModels(key):[];const response=await provider.generate('Reply with exactly: OK',{apiKeys:[key],model:model||(models[0]||''),test:true});if(!String(response||'').trim())throw Error('Provayder bo‘sh javob qaytardi');
+   try{let models=[];try{if(typeof provider.listModels==='function')models=await provider.listModels(key)}catch{}const response=await provider.generate('Reply with exactly: OK',{apiKeys:[key],model:model||(models[0]||''),test:true});if(!String(response||'').trim())throw Error('Provayder bo‘sh javob qaytardi');
     if(row)await dbPool.query("UPDATE user_api_keys SET last_status='ok',last_error='',last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwnerFor(req)]);
     return send(res,200,{status:'ok',provider:providerName,model:row?.model||model||'',message:'API kaliti ishlayapti.',models},origin);
    }catch(error){const message=String(error.message||'API tekshiruvi xatosi').slice(0,220);if(row)await dbPool.query("UPDATE user_api_keys SET last_status='error',last_error=$3,last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwnerFor(req),message]);return send(res,422,{status:'error',provider:providerName,error:message},origin)}
