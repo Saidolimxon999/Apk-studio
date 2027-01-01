@@ -134,7 +134,7 @@ $('#sidebarKeysBtn')?.addEventListener('click',()=>switchView('keys'));
 
 $('#fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();active=ext==='css'?'css':ext==='js'?'js':'html';files[active]=await f.text();setEditor();preview();e.target.value=''};
 const drawer=$('#appDrawer'),drawerScrim=$('#drawerScrim');
-function closeAppDrawer(){drawer?.classList.remove('open');if(drawerScrim)drawerScrim.hidden=true;$('#menuToggle')?.setAttribute('aria-expanded','false');drawer?.setAttribute('aria-hidden','true')}
+function closeAppDrawer(){if(typeof window.setDevStudioDrawer==='function'){window.setDevStudioDrawer(false);return}drawer?.classList.remove('open');if(drawerScrim){drawerScrim.hidden=true;drawerScrim.classList.remove('visible')}$('#menuToggle')?.setAttribute('aria-expanded','false');drawer?.setAttribute('aria-hidden','true')}
 function openAppDrawer(){if(!drawer)return;drawer.classList.add('open');if(drawerScrim)drawerScrim.hidden=false;$('#menuToggle')?.setAttribute('aria-expanded','true');drawer.setAttribute('aria-hidden','false');renderChatHistory()}
 // Hamburger tugmasini faqat studio-v2.js boshqaradi; takroriy click handler yo‘q.
 $('#drawerClose')?.addEventListener('click',closeAppDrawer);
