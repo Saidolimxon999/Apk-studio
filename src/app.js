@@ -335,7 +335,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
         try{
          retryResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(alternative)+':generateContent',{
           method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':profile.key},
-          body:JSON.stringify({contents:[{parts:[{text:instruction}]}],generationConfig:{maxOutputTokens:needsCodeContext?8192:2048,temperature:0.6}}),
+          body:JSON.stringify({contents:[{parts:[{text:instruction},...inlineParts]}],generationConfig:{maxOutputTokens:needsCodeContext?8192:2048,temperature:0.6}}),
           cache:'no-store',signal:retryController.signal
          });
          retryData=await retryResponse.json().catch(()=>({}));
