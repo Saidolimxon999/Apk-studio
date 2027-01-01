@@ -2073,3 +2073,24 @@ html body #appDrawer .drawer-studio-nav .app-menu-item{width:100%!important;just
 html body #drawerScrim{position:fixed!important;inset:0!important;z-index:2000!important;}
 html body #drawerScrim[hidden]{display:none!important;}
 html body #drawerScrim.visible{display:block!important;}
+
+
+/* Microphone: final high-specificity redraw and sizing override. */
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.voice-btn{
+ width:44px!important;min-width:44px!important;height:44px!important;
+ flex:0 0 44px!important;padding:0!important;
+ display:grid!important;place-items:center!important;
+ color:#f4f5f6!important;overflow:visible!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.voice-btn svg.voice-icon{
+ width:27px!important;height:27px!important;min-width:27px!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ overflow:visible!important;fill:none!important;
+ stroke:#f4f5f6!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.voice-btn svg.voice-icon rect,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput.voice-btn svg.voice-icon path{
+ fill:none!important;stroke:#f4f5f6!important;
+ stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
