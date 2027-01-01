@@ -2640,3 +2640,25 @@ html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon *{
 .vault-key-actions{display:flex;gap:6px;flex-wrap:wrap}
 .vault-key-actions button{font-size:10px;padding:8px 10px}
 @media(max-width:600px){.vault-form-grid{grid-template-columns:1fr}.vault-provider-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.vault-key-row{align-items:flex-start;flex-direction:column}.vault-key-actions{width:100%}.vault-key-actions button{flex:1}}
+
+/* Landscape phones: keep the navigation drawer fixed to the left edge. */
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+  .app-shell { display:block!important; margin:0!important; padding:8px 8px 16px!important; }
+  .app-shell>.sidebar { display:none!important; }
+  .menu-toggle { display:flex!important; position:relative!important; z-index:1003!important; }
+  .app-drawer {
+    display:flex!important; flex-direction:column!important;
+    position:fixed!important; top:0!important; left:0!important; right:auto!important; bottom:0!important;
+    width:min(310px,82vw)!important; height:100vh!important; height:100dvh!important;
+    max-height:100vh!important; max-height:100dvh!important;
+    overflow-y:auto!important; overscroll-behavior:contain!important;
+    transform:translate3d(-105%,0,0)!important;
+    border-radius:0 18px 18px 0!important;
+    z-index:10002!important; padding:12px 14px calc(12px + env(safe-area-inset-bottom))!important;
+  }
+  .app-drawer.open { transform:translate3d(0,0,0)!important; }
+  .drawer-scrim { position:fixed!important; inset:0!important; z-index:10001!important; }
+  .drawer-scrim[hidden] { display:none!important; }
+  .app-drawer .drawer-head { flex:0 0 auto!important; }
+  .app-drawer .drawer-nav { flex:0 0 auto!important; }
+}
