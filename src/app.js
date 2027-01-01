@@ -565,9 +565,9 @@ $('#startApkBuild').onclick=async()=>{
  if(size>58000){apkFeedback.textContent='Loyiha juda katta ('+(size/1024).toFixed(1)+' KB). Build uchun kod hajmini 58 KB dan kamaytiring.';return}
  if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
  button.disabled=true;apkFeedback.textContent='Android APK build navbatiga yuborilmoqda…';
+ try{
   const token=await backendDeviceToken();
   const headers={'Content-Type':'application/json','Authorization':'Bearer '+token};
- try{
   const response=await fetch(base+'/api/build-apk',{method:'POST',headers,body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'HTTP '+response.status);
   apkFeedback.textContent='Build boshlandi. APK tayyorlanmoqda…';
