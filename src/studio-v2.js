@@ -74,7 +74,7 @@
  if(installButton)$('#studioV2ProfileCard')?.append(installButton);
 
  move('.bottom-grid .ai-panel',$('#studioV2AiMount'));
- const aiPanel=$('#studioV2AiMount .ai-panel');aiPanel?.querySelector('.panel-head')?.remove();aiPanel?.querySelector('.ai-note')?.remove();aiPanel?.querySelector(':scope > .muted')?.remove();
+ const aiPanel=$('#studioV2AiMount .ai-panel');aiPanel?.querySelector('.panel-head')?.remove();/* Keep #aiNote mounted: sendAI updates it while checking and calling Gemini. */aiPanel?.querySelector(':scope > .muted')?.remove();
  $('.agents-panel')?.remove();
  move('#workspace',$('#studioV2EditorMount'));
  move('.simulator-panel',$('#studioV2SimulatorMount'));
