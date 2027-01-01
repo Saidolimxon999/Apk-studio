@@ -2612,3 +2612,12 @@ html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon *{
 #studioV2 #voiceInput .voice-icon{display:block!important;width:22px!important;height:22px!important;overflow:visible!important;}
 #studioV2 #voiceInput .voice-icon path,#studioV2 #voiceInput .voice-icon rect,#studioV2 #voiceInput .voice-icon *{stroke:#92999f!important;fill:none!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;}
 #studioV2 #voiceInput.recording .voice-icon path,#studioV2 #voiceInput.recording .voice-icon rect,#studioV2 #voiceInput.recording .voice-icon *{stroke:#92999f!important;fill:none!important;}
+
+
+/* Drawer close controls: keep X above overlay and close consistently on mobile. */
+@media(max-width:760px){
+ html body #drawerScrim{z-index:1490!important;pointer-events:auto!important;}
+ html body #appDrawer{z-index:1500!important;pointer-events:auto!important;}
+ html body #appDrawer .drawer-head{position:relative!important;z-index:1501!important;}
+ html body #appDrawer .drawer-head #drawerClose{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:1502!important;}
+}
