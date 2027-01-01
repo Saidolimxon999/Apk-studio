@@ -2063,3 +2063,13 @@ html body #studioV2 .studio-v2-content .ai-input #voiceInput.recording{
   padding-bottom:0!important;
  }
 }
+
+
+/* Navigation drawer: horizontal slide-in from the left, never from bottom. */
+html body #appDrawer{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:min(310px,84vw)!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;display:flex!important;flex-direction:column!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:2001!important;transform:translate3d(-110%,0,0)!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:transform .32s cubic-bezier(.22,.8,.22,1),opacity .22s ease,visibility .32s!important;border-radius:0 22px 22px 0!important;}
+html body #appDrawer.open{top:0!important;bottom:0!important;left:0!important;right:auto!important;transform:translate3d(0,0,0)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;}
+html body #appDrawer .drawer-nav,html body #appDrawer .drawer-studio-nav{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;height:auto!important;position:relative!important;inset:auto!important;transform:none!important;}
+html body #appDrawer .drawer-studio-nav .app-menu-item{width:100%!important;justify-content:flex-start!important;}
+html body #drawerScrim{position:fixed!important;inset:0!important;z-index:2000!important;}
+html body #drawerScrim[hidden]{display:none!important;}
+html body #drawerScrim.visible{display:block!important;}
