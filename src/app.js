@@ -1,5 +1,17 @@
 const $=s=>document.querySelector(s);
 window.__devstudioAppNavigation=true;
+const codingSkillFiles=['src/skills/code-review/SKILL.md','src/skills/workflow-design/SKILL.md','src/skills/llm-development/SKILL.md'];
+let codingSkillsPromise=null;
+async function loadCodingSkills(){
+ if(!codingSkillsPromise){
+  codingSkillsPromise=Promise.all(codingSkillFiles.map(async path=>{
+   try{const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw Error('Skill yuklanmadi: '+path);return await response.text()}
+   catch{return ''}
+  })).then(parts=>parts.filter(Boolean).join('\n\n'));
+ }
+ const loaded=await codingSkillsPromise;
+ return loaded||'\n\nKODLASH SKILL QOIDALARI: mavjud arxitekturani tekshir; eng kichik xavfsiz o‘zgarishni qil; mavjud funksiyalarni saqla; JSON natijani tekshir; xatolar va chekka holatlarni sinab ko‘r; bajarilmagan test yoki buildni bajarildi deb aytma.';
+}
 
 // Animated page navigation: a black interstitial where particles gather into icons.
 let currentView=null;
@@ -174,8 +186,9 @@ async function sendAI(){
   let active=Math.max(0,Math.min(profiles.length-1,Number(localStorage.getItem('devstudio-active-gemini')||profiles.length-1)));
   const order=[...profiles.slice(active),...profiles.slice(0,active)];
   const needsCodeContext=/\b(kod|code|html|css|javascript|typescript|python|java|kotlin|c\+\+|sql|php|xato|error|bug|tuzat|yoz|yarat|loyiha|fayl|apk|build|debug)\b/i.test(prompt);
+  const skillsContext=needsCodeContext?await loadCodingSkills():'';
   const projectText=needsCodeContext?'\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js+'\n\nUZCODE (.uz):\n'+(files.uz||'Hozircha UZCODE fayli yo‘q'):'';
-  const appGuide='\n\nILOVANING HAQIQIY IMKONIYATLARI VA NAVIGATSIYA:\n- Asosiy sahifa: yangi loyiha boshlash, muharrirni ochish, namuna loyihani yuklash, ilovani o‘rnatish.\n- Kod muharriri (editor): HTML, CSS, JavaScript va UZCODE yozish/tahrirlash, avtomatik saqlash, preview ko‘rish va UZCODE ni ishga tushirish.\n- AI yordamchi (ai): Gemini orqali savollarga javob, kod yozish, tahlil va xatolarni tuzatish.\n- AI agentlar (agents): agentlar holatini kuzatish.\n- Qurilma sinovi (lab): turli ekran o‘lchamlarida sinash; bu to‘liq Android Studio emulyatori emas.\n- Game Studio (game): o‘yin loyihasi ustida ishlash.\n- GitHub diagnostika (github): GitHub bilan bog‘liq tekshiruvlar.\n- Profil API (profile): Gemini kalitlarini ulash, saqlash va tekshirish.\n- APK yaratish: muharrirdagi HTML/CSS/JS loyihasini Android APK paketiga tayyorlash; bu universal Android emulyator emas.\n- Ilovada “Emulyator” nomli alohida bo‘lim yo‘q; uning o‘rniga “Qurilma sinovi” mavjud. Menyuda “Kod muharriri” deb nomlangan bo‘lim bor.\n- Ilova imkoniyatlari haqida so‘ralsa, yuqoridagilarni sodda tushuntir. Foydalanuvchidan kod faylini ko‘rsatishni so‘rama, agar u aynan tashqi faylni tahrirlashni so‘ramagan bo‘lsa.\n';\nconst instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida, aniq va ortiqcha cho‘zmasdan javob ber. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+appGuide+projectText+'\n\nVazifa: '+prompt;
+  const appGuide='\n\nILOVANING HAQIQIY IMKONIYATLARI VA NAVIGATSIYA:\n- Asosiy sahifa: yangi loyiha boshlash, muharrirni ochish, namuna loyihani yuklash, ilovani o‘rnatish.\n- Kod muharriri (editor): HTML, CSS, JavaScript va UZCODE yozish/tahrirlash, avtomatik saqlash, preview ko‘rish va UZCODE ni ishga tushirish.\n- AI yordamchi (ai): Gemini orqali savollarga javob, kod yozish, tahlil va xatolarni tuzatish.\n- AI agentlar (agents): agentlar holatini kuzatish.\n- Qurilma sinovi (lab): turli ekran o‘lchamlarida sinash; bu to‘liq Android Studio emulyatori emas.\n- Game Studio (game): o‘yin loyihasi ustida ishlash.\n- GitHub diagnostika (github): GitHub bilan bog‘liq tekshiruvlar.\n- Profil API (profile): Gemini kalitlarini ulash, saqlash va tekshirish.\n- APK yaratish: muharrirdagi HTML/CSS/JS loyihasini Android APK paketiga tayyorlash; bu universal Android emulyator emas.\n- Ilovada “Emulyator” nomli alohida bo‘lim yo‘q; uning o‘rniga “Qurilma sinovi” mavjud. Menyuda “Kod muharriri” deb nomlangan bo‘lim bor.\n- Ilova imkoniyatlari haqida so‘ralsa, yuqoridagilarni sodda tushuntir. Foydalanuvchidan kod faylini ko‘rsatishni so‘rama, agar u aynan tashqi faylni tahrirlashni so‘ramagan bo‘lsa.\n';\nconst instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida, aniq va ortiqcha cho‘zmasdan javob ber. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+appGuide+skillsContext+projectText+'\n\nVazifa: '+prompt;
   const note=$('#aiNote');if(note)note.textContent='Gemini javob tayyorlamoqda…';renderAgents(agentRoster.map(a=>a[0]));
   let lastError=null,used=null,result=null;const apiErrors=[];
   for(let n=0;n<order.length;n++){
