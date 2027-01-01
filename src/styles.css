@@ -2621,3 +2621,22 @@ html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon *{
  html body #appDrawer .drawer-head{position:relative!important;z-index:1501!important;}
  html body #appDrawer .drawer-head #drawerClose{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:1502!important;}
 }
+
+/* Multi-provider API vault */
+.vault-manager{margin:18px 0;padding:18px!important;border-radius:18px!important}
+.vault-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.vault-form-grid label{display:grid;gap:7px;color:#c3c9cf;font-size:12px;font-weight:700}
+.vault-form-grid input,.vault-form-grid select{width:100%;min-width:0;padding:12px;border-radius:11px;border:1px solid #41484f;background:#111518;color:#e0e4e8}
+.vault-key-field{grid-column:1/-1}
+.vault-actions{display:flex;gap:8px;flex-wrap:wrap}
+.vault-provider-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+.vault-provider-count{display:flex;justify-content:space-between;gap:6px;padding:9px;border:1px solid #343b41;border-radius:10px;background:#15191d;color:#bfc5ca;font-size:10px}
+.vault-provider-count span{color:#d8dde1;font-weight:800;font-variant-numeric:tabular-nums}
+.vault-keys-list{display:grid;gap:8px;margin-top:12px}
+.vault-key-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid #343b41;border-radius:12px;background:#111518}
+.vault-key-info{display:grid;gap:4px;min-width:0}
+.vault-key-info b{font-size:12px;color:#dce1e5}
+.vault-key-info span{font-size:10px;color:#929ba3;overflow-wrap:anywhere}
+.vault-key-actions{display:flex;gap:6px;flex-wrap:wrap}
+.vault-key-actions button{font-size:10px;padding:8px 10px}
+@media(max-width:600px){.vault-form-grid{grid-template-columns:1fr}.vault-provider-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.vault-key-row{align-items:flex-start;flex-direction:column}.vault-key-actions{width:100%}.vault-key-actions button{flex:1}}
