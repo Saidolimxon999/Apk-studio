@@ -2606,3 +2606,9 @@ html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon rect,
 html body #studioV2 .ai-panel .ai-input #voiceInput svg.voice-icon *{
  color:#92999f!important;stroke:#92999f!important;fill:none!important;opacity:1!important;
 }
+
+
+/* Preserve the original microphone SVG during all voice states. */
+#studioV2 #voiceInput .voice-icon{display:block!important;width:22px!important;height:22px!important;overflow:visible!important;}
+#studioV2 #voiceInput .voice-icon path,#studioV2 #voiceInput .voice-icon rect,#studioV2 #voiceInput .voice-icon *{stroke:#92999f!important;fill:none!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;}
+#studioV2 #voiceInput.recording .voice-icon path,#studioV2 #voiceInput.recording .voice-icon rect,#studioV2 #voiceInput.recording .voice-icon *{stroke:#92999f!important;fill:none!important;}
