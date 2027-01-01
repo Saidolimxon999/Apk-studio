@@ -373,18 +373,49 @@ function speakReply(text){
 }
 if(voiceOutputButton)voiceOutputButton.onclick=()=>{voiceEnabled=!voiceEnabled;localStorage.setItem('devstudio-voice-output',voiceEnabled?'on':'off');if(!voiceEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();updateVoiceOutput();if(voiceEnabled)speakReply('Ovozli javob yoqildi.');else $('#aiNote').textContent='Ovozli javob o‘chirildi.'};
 updateVoiceOutput();
-function stopVoiceInput(){if(recognition){voiceAutoSend=false;recognition.stop()}voiceButton.classList.remove('recording');voiceButton.innerHTML=micIcon;voiceButton.title='Ovoz bilan gapirish'}
+let voiceListening=false;
+function resetVoiceButton(){voiceButton.classList.remove('recording');voiceButton.innerHTML=micIcon;voiceButton.title='Ovoz bilan gapirish';voiceButton.setAttribute('aria-pressed','false')}
+function stopVoiceInput(){
+ voiceListening=false;voiceAutoSend=false;
+ const active=recognition;
+ recognition=null;
+ if(active){try{active.onend=null;active.stop()}catch{}}
+ resetVoiceButton();
+}
 voiceButton.onclick=()=>{
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SpeechRecognition){addMessage('Bu brauzer ovozdan matnga funksiyasini qo‘llamaydi. Chrome brauzerida sinab ko‘ring.','assistant');return}
- if(recognition){stopVoiceInput();return}
- recognition=new SpeechRecognition();recognition.lang='uz-UZ';recognition.continuous=false;recognition.interimResults=true;
+ if(voiceListening){stopVoiceInput();$('#aiNote').textContent='Mikrofon o‘chirildi.';return}
+ voiceListening=true;voiceAutoSend=false;
+ recognition=new SpeechRecognition();
+ recognition.lang='uz-UZ';recognition.continuous=true;recognition.interimResults=true;
  let finalText='';
- recognition.onstart=()=>{voiceButton.classList.add('recording');voiceButton.innerHTML=stopIcon;voiceButton.title='Tinglayapti — to‘xtatish uchun bosing';$('#aiNote').textContent='Gapiring… ovozingiz matnga aylantirilmoqda.'};
- recognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=part+' ';else interim+=part}$('#aiPrompt').value=(finalText+interim).trim()};
- recognition.onerror=e=>{$('#aiNote').textContent=e.error==='not-allowed'?'Mikrofonga ruxsat bering.':'Ovoz tanishda xatolik: '+e.error;voiceAutoSend=false};
- recognition.onend=()=>{const shouldSend=voiceAutoSend;voiceAutoSend=false;recognition=null;voiceButton.classList.remove('recording');voiceButton.innerHTML=micIcon;voiceButton.title='Ovoz bilan gapirish';if($('#aiPrompt').value.trim()){if(shouldSend)sendAI();else $('#aiNote').textContent='Matn tayyor. Yuborish tugmasini bosing.'}else $('#aiNote').textContent='Ovoz aniqlanmadi. Qayta urinib ko‘ring.'};
- voiceAutoSend=true;try{recognition.start()}catch{recognition=null;voiceAutoSend=false;voiceButton.classList.remove('recording');voiceButton.innerHTML=micIcon;$('#aiNote').textContent='Mikrofonni ishga tushirib bo‘lmadi.'}
+ recognition.onstart=()=>{voiceButton.classList.add('recording');voiceButton.innerHTML=stopIcon;voiceButton.title='Mikrofon yoqilgan — o‘chirish uchun bosing';voiceButton.setAttribute('aria-pressed','true');$('#aiNote').textContent='Mikrofon yoqilgan. Gapiring; to‘xtatish uchun mikrofonni yana bosing.'};
+ recognition.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const part=e.results[i][0].transcript;
+   if(e.results[i].isFinal)finalText+=part+' ';else interim+=part;
+  }
+  $('#aiPrompt').value=(finalText+interim).trim();
+ };
+ recognition.onerror=e=>{
+  $('#aiNote').textContent=e.error==='not-allowed'?'Mikrofonga ruxsat bering.':'Ovoz tanishda xatolik: '+e.error;
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceListening=false;recognition=null;resetVoiceButton()}
+ };
+ recognition.onend=()=>{
+  if(!voiceListening)return;
+  // Some mobile browsers end a recognition session after silence; restart while the mic is still enabled.
+  $('#aiNote').textContent='Mikrofon yoqilgan. Gapirishni davom ettiring…';
+  setTimeout(()=>{
+   if(!voiceListening||!recognition)return;
+   try{recognition.start()}catch{}
+  },250);
+ };
+ try{recognition.start()}catch{
+  voiceListening=false;recognition=null;resetVoiceButton();
+  $('#aiNote').textContent='Mikrofonni ishga tushirib bo‘lmadi.';
+ }
 };
 // Android APK builder: build the current editor project, not DevStudio itself.
 function makeIconSvg(label,prompt){
