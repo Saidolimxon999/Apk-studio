@@ -503,7 +503,6 @@ document.addEventListener('click',event=>{
 },true);
 
 // Backend-backed GitHub diagnosis and safe Auto-Fix.
-const repoStatus=document.querySelector('#repoStatus'),repoReport=document.querySelector('#repoReport');
 async function runRepoTask(mode='diagnose'){
  const base=backendBase(),code=backendAccessCode(),status=$('#backendConfigStatus'),badge=$('#backendConnectionBadge');
  if(!code){if(status)status.textContent='Maxfiy ulanish kodi kiritilmagan. Render Dashboard’dagi DEVSTUDIO_ACCESS_CODE qiymatini kiriting.';return}
