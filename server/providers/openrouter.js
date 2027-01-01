@@ -1,5 +1,5 @@
 // OpenRouter adapter with primary and permitted backup key.
-const keys=(options={})=>[...(options.apiKeys||[]),process.env.OPENROUTER_API_KEY,process.env.OPENROUTER_API_KEY_2].filter(Boolean);
+const keys=(options={})=>options.test?[...(options.apiKeys||[])]:[...(options.apiKeys||[]),process.env.OPENROUTER_API_KEY,process.env.OPENROUTER_API_KEY_2].filter(Boolean);
 module.exports={name:'openrouter',configured:()=>keys().length>0,async generate(prompt,options={}){
  const iconMode=options.format==='svg';
  const systemText=iconMode
