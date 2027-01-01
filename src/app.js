@@ -399,11 +399,48 @@ document.querySelector('#reloadGamePreview')?.addEventListener('click', () => { 
 document.querySelector('#createGameTemplate')?.addEventListener('click', () => { files.html=gameStarter; files.css=''; files.js=''; active='html'; setEditor(); save(); preview(); switchView('editor'); });
 
 
+// Browser-local project and DevStudio UI diagnostics. This does not claim to run a native Android build.
+function runLocalDiagnostics(){
+ const issues=[],passed=[];
+ const check=(ok,label,detail='')=>{(ok?passed:issues).push((ok?'✓ ':'✕ ')+label+(detail?' — '+detail:''))};
+ const required=['#codeEditor','#aiSend','#aiPrompt','#buildApk','#startApkBuild','#preview','#profileApiVerify'];
+ required.forEach(selector=>check(Boolean(document.querySelector(selector)),'Interfeys elementi '+selector,document.querySelector(selector)?'topildi':'topilmadi'));
+ check(Boolean(window.__devstudioAppNavigation),'Asosiy navigatsiya',window.__devstudioAppNavigation?'ishga tushgan':'ishga tushmagan');
+ const html=String(files.html||'').trim(),css=String(files.css||''),js=String(files.js||'');
+ check(Boolean(html),'HTML fayli',html?'bo‘sh emas':'bo‘sh');
+ if(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  check(Boolean(doc.documentElement&&doc.body),'HTML tuzilishi','html/body mavjud');
+  const ids=[...doc.querySelectorAll('[id]')].map(el=>el.id),duplicates=ids.filter((id,i)=>ids.indexOf(id)!==i);
+  check(!duplicates.length,'HTML ID takrorlanishi',duplicates.length?'Takroriy ID: '+[...new Set(duplicates)].join(', '):'takroriy ID yo‘q');
+  const missing=[...doc.querySelectorAll('script[src],link[rel="stylesheet"][href]')].map(el=>el.getAttribute('src')||el.getAttribute('href')).filter(Boolean).filter(url=>!/^https?:|^data:|^\/\//i.test(url)&&!url.startsWith('#'));
+  check(!missing.length,'Tashqi JS/CSS havolalari',missing.length?'Tekshirish kerak: '+missing.join(', '):'nisbiy tashqi havola yo‘q');
+ }else check(false,'HTML tahlili','HTML faylini to‘ldiring');
+ if(css.trim()){
+  let depth=0,quote='',escaped=false;
+  for(const ch of css){if(escaped){escaped=false;continue}if(ch==='\\'){escaped=true;continue}if(quote){if(ch===quote)quote='';continue}if(ch==='"'||ch==="'"){quote=ch;continue}if(ch==='{')depth++;if(ch==='}')depth--;}
+  check(depth===0&&depth>=0&&!quote,'CSS qavs va qo‘shtirnoqlari',depth===0&&!quote?'muvozanatli':'yopilmagan yoki ortiqcha qavs/qo‘shtirnoq');
+ }else passed.push('✓ CSS fayli — bo‘sh (xato emas)');
+ if(js.trim()){
+  try{new Function(js);check(true,'JavaScript sintaksisi','parse bo‘ldi')}
+  catch(e){check(false,'JavaScript sintaksisi',e.message)}
+ }else passed.push('✓ JavaScript fayli — bo‘sh (xato emas)');
+ const report='Mahalliy diagnostika natijasi\\n'+passed.join('\\n')+(issues.length?'\\n\\nTopilgan muammolar ('+issues.length+'):\\n'+issues.join('\\n'):'\\n\\nJiddiy statik xato topilmadi.')+'\\n\\nEslatma: bu tekshiruv haqiqiy Android APK buildi, barcha runtime xatolari yoki serverni sinamaydi.';
+ const note=document.querySelector('#aiNote');if(note)note.textContent=issues.length?issues.length+' ta muammo topildi.':'Mahalliy tekshiruv tugadi: statik xato topilmadi.';
+ if(typeof addMessage==='function')addMessage(report,'assistant');
+ return {issues,passed,report};
+}
+window.runDevStudioDiagnostics=runLocalDiagnostics;
+document.addEventListener('click',event=>{
+ const action=event.target.closest('[data-plus-action="analyze"]');
+ if(action)runLocalDiagnostics();
+},true);
+
 // Backend talab qiladigan GitHub auto-diagnostika olib tashlandi.
 const repoStatus=document.querySelector('#repoStatus');
-async function runRepoTask(){if(repoStatus)repoStatus.textContent='GitHub server diagnostikasi ushbu backend-siz versiyada mavjud emas.'}
+async function runRepoTask(){const result=runLocalDiagnostics();if(repoStatus)repoStatus.textContent=result.issues.length?result.issues.length+' ta muammo topildi.':'Mahalliy tekshiruv tugadi. Server/GitHub diagnostikasi uchun backend kerak.'}
 $('#repoDiagnose')?.addEventListener('click',runRepoTask);
-$('#repoAutoFix')?.addEventListener('click',runRepoTask);
+$('#repoAutoFix')?.addEventListener('click',()=>{const result=runLocalDiagnostics();const input=$('#aiPrompt');if(input){input.value='Quyidagi diagnostika natijasidagi muammolarni joriy HTML/CSS/JavaScript fayllarimda tuzat. Avval sababini tekshir, faqat kerakli fayllarni o‘zgartir.\\n\\n'+result.report;input.focus();$('#aiNote').textContent='Diagnostika natijasi AI ga tayyorlandi. Yuborish tugmasini bosing.';}});
 
 // Server API monitoring olib tashlandi; Gemini kalitlari Profil bo‘limida boshqariladi.
 // Server API monitoring olib tashlandi; Gemini kalitlari Profil bo‘limida boshqariladi.
