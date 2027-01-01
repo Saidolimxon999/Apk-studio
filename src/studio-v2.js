@@ -119,7 +119,8 @@
    close.type='button';close.className='studio-v2-window-close';
    close.textContent='×';close.setAttribute('aria-label','Oynani yopish');
    close.title='Oynani yopish';
-   Object.assign(close.style,{position:'absolute',top:'8px',right:'8px',zIndex:'50',width:'42px',height:'42px',border:'1px solid #737b83',borderRadius:'50%',background:'#292d31',color:'#fff',fontSize:'27px',lineHeight:'1',cursor:'pointer',display:'grid',placeItems:'center'});
+   Object.assign(close.style,{position:'absolute',top:'8px',right:'8px',zIndex:'9999',width:'44px',height:'44px',border:'1px solid #737b83',borderRadius:'50%',background:'#292d31',color:'#fff',fontSize:'27px',lineHeight:'1',cursor:'pointer',display:'grid',placeItems:'center',pointerEvents:'auto',touchAction:'manipulation'});
+   close.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showPage('ai');});
    page.appendChild(close);
   }
  });
