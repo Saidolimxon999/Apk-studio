@@ -155,7 +155,7 @@
   menu.addEventListener('click',e=>{const action=e.target.closest('[data-plus-action]')?.dataset.plusAction;if(!action)return;menu.hidden=true;attach.setAttribute('aria-expanded','false');if(action==='file'){media.accept='*/*';media.click()}else if(action==='media'){media.accept='image/*,video/*';media.click()}else if(action==='code'){media.accept='.js,.ts,.jsx,.tsx,.py,.html,.css,.json,.java,.kt,.cpp,.c,.h,.sql,.php,.md,.txt';media.click()}else if(action==='camera'){cameraMedia.click()}else{const prompt=$('#aiPrompt');if(prompt){prompt.value=action==='analyze'?'Loyihamni to‘liq tahlil qil: fayllar tuzilmasi, xatolar, xavfsizlik va ishlash holatini tekshir. Avval mavjud kodni o‘rgan, keyin aniq taklif ber.':'Yangi loyiha yaratishga yordam ber. Avval talablarimni aniqlashtir, keyin loyiha tuzilmasi va kerakli fayllarni rejalashtir.';prompt.focus();prompt.dispatchEvent(new Event('input',{bubbles:true}))}}});
   document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!attach.contains(e.target)){menu.hidden=true;attach.setAttribute('aria-expanded','false')}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;attach.setAttribute('aria-expanded','false')}});
-  const list=document.createElement('div');list.id='studioV2Attachments';list.className='studio-v2-attachments';list.setAttribute('aria-live','polite');aiInput.insertAdjacentElement('afterend',list);
+  const list=document.createElement('div');list.id='studioV2Attachments';list.className='studio-v2-attachments';list.setAttribute('aria-live','polite');aiInput.insertAdjacentElement('beforebegin',list);
   const renderAttachments=()=>{
    list.replaceChildren();
    attachments.forEach((item,index)=>{
