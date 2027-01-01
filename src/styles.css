@@ -2149,3 +2149,16 @@ html body #studioV2 .ai-panel .ai-input button#voiceInput svg.voice-icon path{
  fill:none!important;stroke:#f5f6f7!important;stroke-width:1.7!important;
  stroke-linecap:round!important;stroke-linejoin:round!important;
 }
+
+
+/* Match microphone glyph to the muted white-gray neighboring controls. */
+html body #studioV2 .ai-panel .ai-input button#voiceInput svg.voice-icon,
+html body #studioV2 .ai-panel .ai-input button#voiceInput svg.voice-icon path,
+html body #studioV2 .ai-panel .ai-input button#voiceInput svg.voice-icon rect{
+ stroke:#b9bbbf!important;fill:none!important;
+}
+html body #studioV2 .ai-panel .ai-input button#voiceInput.recording svg.voice-icon,
+html body #studioV2 .ai-panel .ai-input button#voiceInput.recording svg.voice-icon path,
+html body #studioV2 .ai-panel .ai-input button#voiceInput.recording svg.voice-icon rect{
+ stroke:#b9bbbf!important;
+}
