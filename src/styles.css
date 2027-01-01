@@ -2406,3 +2406,28 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput .vo
 .chat-history-item{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:10px 11px;border:1px solid transparent;border-radius:10px;background:#ffffff08;color:#d6dadd;font:500 12px Manrope,sans-serif;cursor:pointer}
 .chat-history-item:hover,.chat-history-item.active{background:#ffffff13;border-color:#747c84;color:#fff}
 .chat-history-empty{margin:4px 8px;color:#92999f;font-size:11px}
+
+
+/* Final mobile composer position: lift it by about 2 cm and remove the
+   extra bottom spacing from its containing chat panel. */
+@media(max-width:760px){
+ html body #studioV2 .studio-v2-content .ai-panel{
+  padding-bottom:88px!important;
+  margin-bottom:0!important;
+ }
+ html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+  position:fixed!important;
+  left:14px!important;right:14px!important;
+  bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
+  top:auto!important;
+  margin:0!important;
+  transform:none!important;
+  padding-bottom:7px!important;
+  z-index:999!important;
+ }
+ html body #studioV2 .studio-v2-page[data-page-view="ai"],
+ html body #studioV2 .studio-v2-content{
+  margin-bottom:0!important;
+  padding-bottom:0!important;
+ }
+}
