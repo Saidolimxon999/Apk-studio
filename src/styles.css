@@ -1882,3 +1882,117 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input{
   left:auto!important;right:auto!important;transform:none!important;
  }
 }
+
+
+/* 2027-01-01: neutral touch feedback and stable composer / drawer panels. */
+html,body,#studioV2,#appDrawer,#studioV2PlusMenu,
+html body #studioV2 .studio-v2-content .ai-panel,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+ -webkit-tap-highlight-color:transparent!important;
+}
+html body #studioV2 button,
+html body #appDrawer button,
+html body #studioV2PlusMenu button{
+ -webkit-tap-highlight-color:transparent!important;
+ touch-action:manipulation;
+}
+html body #studioV2 button:focus,
+html body #appDrawer button:focus,
+html body #studioV2PlusMenu button:focus{
+ outline:none!important;
+}
+html body #studioV2 button:focus-visible,
+html body #appDrawer button:focus-visible,
+html body #studioV2PlusMenu button:focus-visible{
+ outline:1px solid rgba(235,240,245,.55)!important;
+ outline-offset:2px!important;
+}
+html body #studioV2 button:active,
+html body #appDrawer .app-menu-item:active,
+html body #studioV2PlusMenu button:active{
+ background-color:rgba(255,255,255,.12)!important;
+ color:#fff!important;
+}
+#studioV2 .studio-v2-plus-menu{
+ position:absolute!important;
+ left:0!important;right:auto!important;
+ bottom:calc(100% + 12px)!important;top:auto!important;
+ width:min(330px,calc(100vw - 32px))!important;
+ max-width:calc(100vw - 32px)!important;
+ max-height:min(56dvh,470px)!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+ z-index:1500!important;
+ padding:8px!important;
+ background:rgba(31,34,38,.97)!important;
+ border:1px solid rgba(235,240,245,.22)!important;
+ box-shadow:0 16px 48px rgba(0,0,0,.62)!important;
+}
+#studioV2 .studio-v2-plus-menu button{
+ min-height:58px!important;
+ background:transparent!important;
+ color:#f3f4f5!important;
+ border:1px solid transparent!important;
+}
+#studioV2 .studio-v2-plus-menu button:hover,
+#studioV2 .studio-v2-plus-menu button:focus-visible{
+ background:rgba(255,255,255,.09)!important;
+ border-color:rgba(255,255,255,.12)!important;
+}
+#studioV2 .studio-v2-plus-menu button>span.plus-line-icon{
+ width:42px!important;height:42px!important;
+ display:grid!important;place-items:center!important;
+ flex:none!important;border-radius:12px!important;
+ color:#f5f6f7!important;background:rgba(255,255,255,.075)!important;
+}
+#studioV2 .studio-v2-plus-menu .plus-line-icon svg{
+ display:block!important;width:23px!important;height:23px!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#studioV2 .studio-v2-plus-menu b{color:#f4f5f6!important}
+#studioV2 .studio-v2-plus-menu small{color:#aeb4ba!important}
+#studioV2 .studio-v2-attach[aria-expanded=true]{color:#fff!important;background:rgba(255,255,255,.13)!important}
+html body #studioV2 .studio-v2-content .ai-panel{
+ position:relative!important;overflow:visible!important;
+ display:flex!important;flex-direction:column!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages{
+ flex:1 1 auto!important;min-height:0!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+ position:relative!important;inset:auto!important;
+ left:auto!important;right:auto!important;bottom:auto!important;
+ width:100%!important;max-width:none!important;
+ flex:0 0 auto!important;align-self:stretch!important;
+ margin-top:auto!important;margin-bottom:22px!important;
+ transform:none!important;z-index:60!important;
+}
+html body #appDrawer{
+ background:rgba(18,20,23,.98)!important;
+ border:1px solid rgba(255,255,255,.13)!important;
+ box-shadow:18px 0 60px rgba(0,0,0,.55)!important;
+ -webkit-tap-highlight-color:transparent!important;
+}
+html body #drawerScrim{
+ background:rgba(0,0,0,.58)!important;
+ backdrop-filter:blur(4px)!important;
+ -webkit-backdrop-filter:blur(4px)!important;
+}
+html body #appDrawer .app-menu-item,
+html body #appDrawer .app-menu-item:active,
+html body #appDrawer .app-menu-item:focus{
+ color:#f2f3f4!important;
+ background:rgba(255,255,255,.045)!important;
+ border-color:rgba(255,255,255,.12)!important;
+}
+@media(max-width:760px){
+ #studioV2 .studio-v2-plus-menu{
+  left:0!important;right:auto!important;
+  width:min(330px,calc(100vw - 32px))!important;
+  max-height:54dvh!important;
+ }
+ html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+  margin-bottom:22px!important;
+ }
+}
