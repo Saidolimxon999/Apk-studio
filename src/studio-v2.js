@@ -107,7 +107,24 @@
   if(name==='profile')renderHistory();
  }
  document.querySelectorAll('#studioV2 [data-page],#appDrawer [data-page]').forEach(b=>b.addEventListener('click',()=>{showPage(b.dataset.page);setDrawer(false)}));
- $('#studioV2CloseEmulator')?.addEventListener('click',()=>showPage('ai'));
+
+ // Add a consistent close control to every top-level Studio window.
+ shell.querySelectorAll('.studio-v2-page').forEach(page=>{
+  page.style.position='relative';
+  let close=page.querySelector('.studio-v2-window-close');
+  if(!close){
+   close=document.createElement('button');
+   close.type='button';close.className='studio-v2-window-close';
+   close.textContent='×';close.setAttribute('aria-label','Oynani yopish');
+   close.title='Oynani yopish';
+   Object.assign(close.style,{position:'absolute',top:'8px',right:'8px',zIndex:'50',width:'42px',height:'42px',border:'1px solid #737b83',borderRadius:'50%',background:'#292d31',color:'#fff',fontSize:'27px',lineHeight:'1',cursor:'pointer',display:'grid',placeItems:'center'});
+   page.appendChild(close);
+  }
+ });
+ shell.addEventListener('click',event=>{
+  if(event.target.closest('.studio-v2-window-close')){event.preventDefault();event.stopPropagation();showPage('ai');}
+ });
+
  shell.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{const input=$('#aiPrompt');if(input){input.value=b.dataset.prompt;showPage('ai');input.focus()}}));
   $('#studioV2OpenSettings').addEventListener('click',()=>{showPage('profile');$('#profileApiKey')?.focus()});
   $('#v2DrawerSettings')?.addEventListener('click',()=>{setDrawer(false);showPage('profile');$('#profileApiKey')?.focus()});
