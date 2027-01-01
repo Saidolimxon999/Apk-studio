@@ -182,16 +182,19 @@ async function sendAI(){
    const profile=order[n],originalIndex=profiles.indexOf(profile);
    try{
     if(note)note.textContent='API '+(n+1)+'/'+order.length+' · Gemini ulanmoqda…';
-    const listController=new AbortController(),listTimer=setTimeout(()=>listController.abort(),10000);
-    let listResponse,listData;
-    try{
-     listResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':profile.key},cache:'no-store',signal:listController.signal});
-     listData=await listResponse.json().catch(()=>({}));
-    }finally{clearTimeout(listTimer)}
-    if(!listResponse.ok)throw Error(listData.error?.message||('Model ro‘yxati HTTP '+listResponse.status));
-    const available=(listData.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>{const name=m.name||'';return name.startsWith('models/')?name.slice(7):name}).filter(Boolean);
-    const preferred=[profile.model,'gemini-3.8-flash','gemini-3.5-flash-lite'].filter(Boolean);
-    const model=preferred.find(id=>available.includes(id))||available.find(id=>/flash/i.test(id))||available[0];
+    let model=profile.model||'';
+    if(!model){
+     const listController=new AbortController(),listTimer=setTimeout(()=>listController.abort(),10000);
+     let listResponse,listData;
+     try{
+      listResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':profile.key},cache:'no-store',signal:listController.signal});
+      listData=await listResponse.json().catch(()=>({}));
+     }finally{clearTimeout(listTimer)}
+     if(!listResponse.ok)throw Error(listData.error?.message||('Model ro‘yxati HTTP '+listResponse.status));
+     const available=(listData.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>{const name=m.name||'';return name.startsWith('models/')?name.slice(7):name}).filter(Boolean);
+     const preferred=['gemini-3.8-flash','gemini-3.5-flash-lite'].filter(Boolean);
+     model=preferred.find(id=>available.includes(id))||available.find(id=>/flash/i.test(id))||available[0]||'';
+    }
     if(!model)throw Error('Bu API kalitida generateContent qo‘llaydigan Gemini modeli topilmadi.');
     if(note)note.textContent='Gemini javob yozmoqda…';
     const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),45000);
