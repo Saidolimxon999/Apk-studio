@@ -122,6 +122,8 @@
           <div class="api-save-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="submit" id="profileApiAdd">Saqlash</button><button class="secondary" type="button" id="profileApiVerify">Kalitni tekshirish</button></div>
         </form>
         <div class="repo-status" id="profileApiStatus" role="status">API Key va model tanlang.</div>
+        <div class="api-save-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary" id="saveApiToBackend" type="button">☁ Backendga saqlash</button><button class="secondary" id="refreshBackendKeys" type="button">Saqlangan kalitlarni ko‘rish</button></div>
+        <div class="repo-status" id="backendKeysStatus" role="status">Backend ombori bilan sinxronlash hali boshlanmagan.</div><div id="backendKeysList" class="backend-keys-list" aria-live="polite"></div>
         <p class="game-note">Kalit brauzer xotirasida saqlanadi. Shu qurilmaga kirish huquqi bor odam kalitni topishi mumkin.</p>
       </section>
       <section class="panel glass repo-health-panel view-section" data-view="github">
@@ -236,7 +238,7 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=backend-reconnect-20270101-55"></script>
+  <script src="src/app.js?v=backend-key-vault-20270101-56"></script>
   <script src="src/freefall-companion.js"></script>
   <script src="src/studio-v2.js?v=plus-menu-20270101-48"></script>
 </body>
