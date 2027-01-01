@@ -907,13 +907,13 @@ $('#addFeatureShortcut')?.addEventListener('click',()=>{switchView('ai');$('#aiP
  async function detectCurrentModel(secret=key.value.trim()){
   if(!secret)throw Error('Avval API kalitini kiriting.');
   status.textContent=label(provider.value)+' uchun mavjud model aniqlanmoqda…';
-  const r=await request('/api/user-keys/test',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:''})});
-  if(r.model){model.value=r.model;model.placeholder='Avtomatik: '+r.model;}
-  return r;
+  const r=await request('/api/user-keys/test',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:model.value.trim()})});
+  const models=Array.isArray(r.models)?r.models:[];let picker=document.getElementById('vaultModelChoices');if(!picker){picker=document.createElement('datalist');picker.id='vaultModelChoices';model.setAttribute('list',picker.id);model.insertAdjacentElement('afterend',picker)}picker.replaceChildren();for(const name of models){const option=document.createElement('option');option.value=name;picker.append(option)}
+  if(!model.value&&models.length)model.value=models[0];if(models.length)model.placeholder=models.length+' ta model topildi';return r;
  }
  async function testCurrent(){
   const secret=key.value.trim();if(!secret){status.textContent='Avval API kalitini kiriting.';key.focus();return}
-  try{const r=await detectCurrentModel(secret);status.textContent='✓ '+label(provider.value)+' kaliti ishlayapti. Tanlangan model: '+(r.model||'provayder standart modeli')+'. Model nomini xohlasangiz qo‘lda o‘zgartiring.';}
+  try{const r=await detectCurrentModel(secret);status.textContent='✓ '+label(provider.value)+' kaliti ishlayapti. Tanlangan model: '+(model.value||'provayder standart modeli')+'. Model nomini xohlasangiz qo‘lda o‘zgartiring.';}
   catch(e){status.textContent='✕ Tekshiruv/model aniqlash xatosi: '+e.message}
  }
  async function saveCurrent(){
