@@ -2162,3 +2162,29 @@ html body #studioV2 .ai-panel .ai-input button#voiceInput.recording svg.voice-ic
 html body #studioV2 .ai-panel .ai-input button#voiceInput.recording svg.voice-icon rect{
  stroke:#b9bbbf!important;
 }
+
+
+/* Final mobile composer placement: pin it just above the system navigation bar. */
+@media(max-width:760px){
+ html,body{min-height:100%!important;height:100%!important;}
+ html body #studioV2 .studio-v2-page[data-page-view="ai"]{
+  height:100dvh!important;min-height:100dvh!important;
+  padding-bottom:0!important;margin-bottom:0!important;
+  overflow:visible!important;
+ }
+ html body #studioV2 .studio-v2-content,
+ html body #studioV2 .studio-v2-content .ai-panel{
+  min-height:0!important;max-height:none!important;
+  padding-bottom:0!important;margin-bottom:0!important;
+ }
+ html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+  position:fixed!important;
+  left:14px!important;right:14px!important;
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  top:auto!important;
+  width:auto!important;max-width:none!important;
+  margin:0!important;padding-bottom:0!important;
+  transform:none!important;
+  z-index:100!important;
+ }
+}
