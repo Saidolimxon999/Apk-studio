@@ -1814,3 +1814,37 @@ html,body,.app-shell,.main,#studioV2{background:#111315!important;background-ima
 @media(prefers-reduced-motion:reduce){
  #appDrawer,#appDrawer .drawer-studio-nav .app-menu-item,#drawerScrim{transition:none!important;}
 }
+
+
+/* 2027-01-01: remove stray empty icon shells and clipped drawer edge. */
+html,body,#studioV2,.app-shell{overflow-x:clip!important;}
+html body #studioV2 .studio-v2-header::before,
+html body #studioV2 .studio-v2-header::after,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input::before,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input::after{
+ content:none!important;display:none!important;width:0!important;height:0!important;
+}
+html body #studioV2 .studio-v2-header :empty:not(#menuToggle):not(span),
+html body #studioV2 .studio-v2-content .ai-panel .ai-input :empty:not(input):not(textarea):not(button):not(svg):not(path),
+html body #studioV2 .studio-v2-content .ai-panel .ai-input button:empty,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input [class*="icon"]:empty{
+ display:none!important;visibility:hidden!important;opacity:0!important;
+ width:0!important;height:0!important;min-width:0!important;min-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input svg:empty,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input svg:not(:has(path, line, polyline, circle, rect)){
+ display:none!important;width:0!important;height:0!important;
+}
+/* The drawer is fully outside the viewport when closed; no sliver may remain. */
+html body #appDrawer:not(.open){
+ left:10px!important;right:auto!important;
+ transform:translate3d(calc(-100% - 60px),0,0)!important;
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+html body #appDrawer.open{
+ left:10px!important;right:auto!important;
+ transform:translate3d(0,0,0)!important;
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+html body #drawerScrim[hidden]{display:none!important;opacity:0!important;pointer-events:none!important;}
