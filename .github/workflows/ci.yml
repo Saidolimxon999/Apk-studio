@@ -16,6 +16,10 @@ jobs:
         run: npm install
       - name: Dependency security audit
         run: npm audit --audit-level=high
+      - name: Backend JavaScript syntax checks
+        run: |
+          node --check server/server.js
+          for file in server/providers/*.js; do node --check "$file"; done
       - name: Frontend tests
         run: npm test
       - name: Production frontend build
