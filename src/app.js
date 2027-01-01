@@ -539,10 +539,6 @@ $('#localAutoFix')?.addEventListener('click',()=>{
 $('#addFeatureShortcut')?.addEventListener('click',()=>{switchView('ai');$('#aiPrompt').value='Loyihamga yangi imkoniyat qo‘shishga yordam ber. Avval talablarimni so‘ra.';$('#aiPrompt').focus()});
 
 
-const repoStatus=document.querySelector('#repoStatus');
-async function runRepoTask(){const result=runLocalDiagnostics();if(repoStatus)repoStatus.textContent=result.issues.length?result.issues.length+' ta muammo topildi.':'Mahalliy tekshiruv tugadi. Server/GitHub diagnostikasi uchun backend kerak.'}
-$('#repoDiagnose')?.addEventListener('click',runRepoTask);
-$('#repoAutoFix')?.addEventListener('click',()=>{const result=runLocalDiagnostics();const input=$('#aiPrompt');if(input){input.value='Quyidagi diagnostika natijasidagi muammolarni joriy HTML/CSS/JavaScript fayllarimda tuzat. Avval sababini tekshir, faqat kerakli fayllarni o‘zgartir.\\n\\n'+result.report;input.focus();$('#aiNote').textContent='Diagnostika natijasi AI ga tayyorlandi. Yuborish tugmasini bosing.';}});
 
 // Server API monitoring olib tashlandi; Gemini kalitlari Profil bo‘limida boshqariladi.
 // Server API monitoring olib tashlandi; Gemini kalitlari Profil bo‘limida boshqariladi.
