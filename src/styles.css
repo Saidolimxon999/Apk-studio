@@ -2431,3 +2431,24 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput .vo
   padding-bottom:0!important;
  }
 }
+
+
+/* Compact AI conversation bubbles on mobile and desktop. */
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages{
+  font-size:13px!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages .chat-message,
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages .ai-welcome{
+  font-size:13px!important;
+  line-height:1.5!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages .chat-message.user{
+  max-width:78%!important;
+  padding:7px 11px!important;
+  margin:6px 0 6px auto!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages .chat-message.assistant,
+html body #studioV2 .studio-v2-content .ai-panel .ai-messages .ai-welcome{
+  padding:6px 0!important;
+  margin-top:5px!important;
+}
