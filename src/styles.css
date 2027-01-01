@@ -2301,3 +2301,45 @@ html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput{
 html body #studioV2 .studio-v2-content .ai-panel .ai-input button#voiceInput .voice-icon{
  width:23px!important;height:23px!important;stroke-width:1.45!important;
 }
+
+
+/* All workspace sections opened from the hamburger menu appear centered,
+   never docked at the bottom of the mobile viewport. */
+@media(max-width:760px){
+ html body .app-shell.studio-v2-app-shell,
+ html body .app-shell.studio-v2-app-shell .main,
+ html body #studioV2{
+  transform:none!important;filter:none!important;perspective:none!important;
+ }
+ html body #studioV2 section.studio-v2-page[data-page-view="profile"].active,
+ html body #studioV2 section.studio-v2-page[data-page-view="emulator"].active{
+  position:fixed!important;
+  inset:50% auto auto 50%!important;
+  width:min(94vw,680px)!important;
+  height:min(82dvh,760px)!important;
+  min-height:0!important;max-height:82dvh!important;
+  margin:0!important;
+  padding:20px 16px calc(20px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-content:start!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  border:1px solid rgba(190,198,207,.28)!important;
+  border-radius:24px!important;
+  background:linear-gradient(155deg,#222629fa,#111416fa)!important;
+  box-shadow:0 0 0 100vmax rgba(0,0,0,.70),0 24px 90px #000b!important;
+  -webkit-backdrop-filter:blur(22px)!important;
+  backdrop-filter:blur(22px)!important;
+  transform:translate(-50%,-50%)!important;
+  z-index:2000!important;
+  animation:studioMenuCenterOpen .24s cubic-bezier(.2,.8,.2,1) both!important;
+ }
+ html body #studioV2 section.studio-v2-page[data-page-view="profile"].active .studio-v2-profile-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+}
+@keyframes studioMenuCenterOpen{
+ from{opacity:0;transform:translate(-50%,-47%) scale(.97)}
+ to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
