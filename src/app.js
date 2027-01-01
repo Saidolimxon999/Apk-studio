@@ -162,20 +162,19 @@ function backendBase(){
  const raw=(localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com').trim();
  return raw.replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');
 }
-function backendAccessCode(){return sessionStorage.getItem('devstudio-access-code')||''}
-function saveBackendSettings(){
+async function backendDeviceToken(){let token=localStorage.getItem('devstudio-device-token')||'';if(token)return token;const deviceId=crypto.randomUUID();const response=await fetch(backendBase()+'/api/device-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId}),cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok||!data.token)throw Error(data.error||'Qurilma tokenini olish imkoni bo‘lmadi');localStorage.setItem('devstudio-device-token',data.token);return data.token}
+ function saveBackendSettings(){
  const url=$('#backendUrlInput')?.value.trim()||'https://devstudio-access-code.onrender.com';
  if(!/^https:\/\//i.test(url)){const s=$('#backendConfigStatus');if(s)s.textContent='Backend URL https:// bilan boshlanishi kerak.';return false}
  localStorage.setItem('devstudio-backend-url',url.replace(/\/+$/,''));
- const code=$('#backendAccessCode')?.value.trim()||'';
- if(code)sessionStorage.setItem('devstudio-access-code',code);
- const s=$('#backendConfigStatus');if(s)s.textContent='Backend manzili saqlandi. Ulanish kodi joriy brauzer seansida saqlanadi.';
+
+
+  const s=$('#backendConfigStatus');if(s)s.textContent='Backend manzili saqlandi. Qurilma avtomatik avtorizatsiya qilinadi.';
  return true;
 }
 function initBackendSettings(){
- const url=$('#backendUrlInput'),code=$('#backendAccessCode');
+  const url=$('#backendUrlInput');
  if(url)url.value=localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com';
- if(code)code.value=backendAccessCode();
  $('#saveBackendConfig')?.addEventListener('click',()=>{if(saveBackendSettings())$('#backendConnectionBadge').textContent='SAQLANDI'});
  $('#testBackendConfig')?.addEventListener('click',async()=>{
   if(!saveBackendSettings())return;
@@ -183,7 +182,7 @@ function initBackendSettings(){
   button.disabled=true;status.textContent='Render server tekshirilmoqda…';badge.textContent='TEKSHIRILMOQDA';
   try{const response=await fetch(backendBase()+'/health',{cache:'no-store'});const data=await response.json().catch(()=>({}));
    if(!response.ok||data.status!=='ok')throw Error(data.error||'HTTP '+response.status);
-   badge.textContent='SERVER FAOL';status.textContent='Server ishlayapti. AI provayderlari: '+((data.providers||[]).join(', ')||'hali sozlanmagan')+'. GitHub diagnostika uchun ulanish kodi ham kerak.';
+   badge.textContent='SERVER FAOL';status.textContent='Server ishlayapti. AI provayderlari: '+((data.providers||[]).join(', ')||'hali sozlanmagan')+'. GitHub diagnostika qurilma tokeni orqali ishlaydi.';
   }catch(e){badge.textContent='ULANMADI';status.textContent='Serverga ulanib bo‘lmadi: '+e.message}
   finally{button.disabled=false}
  });
@@ -262,10 +261,10 @@ function showTypingIndicator(){
  host.appendChild(el);host.scrollTop=host.scrollHeight;window.__devstudioTypingIndicator=el;return el;
 }
 async function requestBackendVaultAI(prompt){
- const code=backendAccessCode();if(!code)throw Error('Cloud Backend ulanish kodi kiritilmagan. Profil → Cloud Backend bo‘limida saqlang.');
+  const token=await backendDeviceToken();
  const needsCodeContext=/\b(kod|code|html|css|javascript|typescript|python|java|kotlin|c\+\+|sql|php|xato|error|bug|tuzat|yoz|yarat|loyiha|fayl|apk|build|debug)\b/i.test(prompt);
  const payload={message:prompt,language:$('#language')?.value||'HTML',project:needsCodeContext?{html:files.html,css:files.css,js:files.js,uz:files.uz||''}:{}};
- const response=await fetch(backendBase()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+encodeURIComponent(code)},body:JSON.stringify(payload),cache:'no-store'});
+  const response=await fetch(backendBase()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload),cache:'no-store'});
  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('Backend HTTP '+response.status));
  if(!data.reply)throw Error('Backend AI javobi bo‘sh qaytdi.');
  return data;
@@ -535,14 +534,15 @@ apkId.addEventListener('input',()=>apkId.dataset.edited='1');
 apkIconPrompt.addEventListener('input',()=>{aiIconSvg='';refreshApkIcon()});
 $('#generateAiIcon').onclick=()=>{aiIconSvg=refreshApkIcon();apkFeedback.textContent='Ikonka tavsifingiz asosida lokal SVG ko‘rinishida yangilandi.'};
 $('#startApkBuild').onclick=async()=>{
- const button=$('#startApkBuild'),base=backendBase(),code=backendAccessCode();
- if(!code){apkFeedback.textContent='Backend ulanish kodi kiritilmagan. Profil → Cloud Backend bo‘limida saqlang.';return}
+  const button=$('#startApkBuild'),base=backendBase();
+
  save();const payload={appName:apkName.value.trim(),appId:apkId.value.trim(),iconSvg:aiIconSvg||refreshApkIcon(),html:files.html,css:files.css,js:files.js};
  const size=new Blob([JSON.stringify(payload)]).size;
  if(size>58000){apkFeedback.textContent='Loyiha juda katta ('+(size/1024).toFixed(1)+' KB). Build uchun kod hajmini 58 KB dan kamaytiring.';return}
  if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
  button.disabled=true;apkFeedback.textContent='Android APK build navbatiga yuborilmoqda…';
- const headers={'Content-Type':'application/json','Authorization':'Bearer '+code};
+  const token=await backendDeviceToken();
+  const headers={'Content-Type':'application/json','Authorization':'Bearer '+token};
  try{
   const response=await fetch(base+'/api/build-apk',{method:'POST',headers,body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'HTTP '+response.status);
@@ -620,13 +620,14 @@ document.addEventListener('click',event=>{
 
 // Backend-backed GitHub diagnosis and safe Auto-Fix.
 async function runRepoTask(mode='diagnose'){
- const base=backendBase(),code=backendAccessCode(),status=$('#backendConfigStatus'),badge=$('#backendConnectionBadge');
+ const base=backendBase(),status=$('#backendConfigStatus'),badge=$('#backendConnectionBadge');
  if(!code){if(status)status.textContent='Maxfiy ulanish kodi kiritilmagan. Render Dashboard’dagi DEVSTUDIO_ACCESS_CODE qiymatini kiriting.';return}
  const diagnose=$('#backendRepoDiagnose'),fix=$('#backendRepoAutoFix');
  if(diagnose)diagnose.disabled=true;if(fix)fix.disabled=true;
  if(status)status.textContent=mode==='diagnose'?'GitHub repozitoriy AI orqali tekshirilmoqda…':'AI xatolarni tekshirib, xavfsiz Pull Request tayyorlamoqda…';
  try{
-  const response=await fetch(base+'/api/repo/'+(mode==='diagnose'?'diagnose':'auto-fix'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+code},body:JSON.stringify({request:mode==='diagnose'?'DevStudio AI repozitoriysini kod, integratsiya, xavfsizlik va build xatolari bo‘yicha diagnostika qil. Faqat manbadan tasdiqlanadigan xatolarni yoz.':'Aniq tasdiqlangan xatolarni ehtiyotkorlik bilan tuzat. Main branchga yozma; Pull Request och.'})});
+  let token=localStorage.getItem('devstudio-device-token')||'';if(!token){const deviceId=crypto.randomUUID();const tokenResponse=await fetch(base+'/api/device-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId}),cache:'no-store'});const tokenData=await tokenResponse.json().catch(()=>({}));if(!tokenResponse.ok||!tokenData.token)throw Error(tokenData.error||'Qurilma tokenini olish imkoni bo‘lmadi');token=tokenData.token;localStorage.setItem('devstudio-device-token',token)}
+   const response=await fetch(base+'/api/repo/'+(mode==='diagnose'?'diagnose':'auto-fix'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({request:mode==='diagnose'?'DevStudio AI repozitoriysini kod, integratsiya, xavfsizlik va build xatolari bo‘yicha diagnostika qil. Faqat manbadan tasdiqlanadigan xatolarni yoz.':'Aniq tasdiqlangan xatolarni ehtiyotkorlik bilan tuzat. Main branchga yozma; Pull Request och.'})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(data.error||'HTTP '+response.status);
   const report=[data.report||'Diagnostika yakunlandi.',data.findings?.length?'\nTopilgan muammolar:\n'+data.findings.map((x,i)=>(i+1)+'. ['+x.severity+'] '+x.file+': '+x.issue+' → '+x.recommendation).join('\n'):'',data.pullRequest?'\nPull Request: '+data.pullRequest:'',data.branch?'\nBranch: '+data.branch:'',data.checks?'\nTekshiruvlar: '+JSON.stringify(data.checks,null,2):''].join('');
@@ -880,9 +881,11 @@ $('#addFeatureShortcut')?.addEventListener('click',()=>{switchView('ai');$('#aiP
 (()=>{
  const root=document.getElementById('multiProviderVault');if(!root)return;
  const $=id=>document.getElementById(id),provider=$('vaultProvider'),model=$('vaultModel'),key=$('vaultKey'),status=$('vaultStatus'),counts=$('vaultProviderCounts'),list=$('vaultKeysList');
- const base=()=>((localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com').trim().replace(/\/+$/,''));
- const request=async(path,options={})=>{const code=sessionStorage.getItem('devstudio-access-code')||'';if(!code)throw Error('Avval Profil → Cloud Backend bo‘limida maxfiy ulanish kodini saqlang.');const response=await fetch(base()+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+encodeURIComponent(code),...(options.headers||{})},cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('HTTP '+response.status));return data};
- const label=name=>({gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI / Grok',together:'Together AI',fireworks:'Fireworks AI',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow'}[name]||name);
+  const base=()=>((window.DEVSTUDIO_BACKEND_URL||localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com').trim().replace(/\/+$/,''));
+  let deviceTokenPromise=null;
+  async function deviceToken(){let token=localStorage.getItem('devstudio-device-token')||'';if(token)return token;if(!deviceTokenPromise)deviceTokenPromise=(async()=>{const id=crypto.randomUUID();const response=await fetch(base()+'/api/device-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:id}),cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok||!data.token)throw Error(data.error||'Qurilma tokenini olish imkoni bo‘lmadi. Backend hali joylanmagan bo‘lishi mumkin.');localStorage.setItem('devstudio-device-token',data.token);return data.token})().finally(()=>{deviceTokenPromise=null});return deviceTokenPromise}
+  const request=async(path,options={})=>{const token=await deviceToken();const response=await fetch(base()+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})},cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('HTTP '+response.status));return data};
+ const label=name=>({gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI / Grok',together:'Together AI',fireworks:'Fireworks AI',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow',nvidia:'NVIDIA NIM'}[name]||name);
  const makeButton=(text,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.addEventListener('click',fn);return b};
  async function load(){
   status.textContent='Shifrlangan API kalitlari yuklanmoqda…';
@@ -905,13 +908,13 @@ $('#addFeatureShortcut')?.addEventListener('click',()=>{switchView('ai');$('#aiP
  async function detectCurrentModel(secret=key.value.trim()){
   if(!secret)throw Error('Avval API kalitini kiriting.');
   status.textContent=label(provider.value)+' uchun mavjud model aniqlanmoqda…';
-  const r=await request('/api/user-keys/test',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:''})});
-  if(r.model){model.value=r.model;model.placeholder='Avtomatik: '+r.model;}
-  return r;
+  const r=await request('/api/user-keys/test',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:model.value.trim()})});
+  const models=Array.isArray(r.models)?r.models:[];let picker=document.getElementById('vaultModelChoices');if(!picker){picker=document.createElement('datalist');picker.id='vaultModelChoices';model.setAttribute('list',picker.id);model.insertAdjacentElement('afterend',picker)}picker.replaceChildren();for(const name of models){const option=document.createElement('option');option.value=name;picker.append(option)}
+  if(!model.value&&models.length)model.value=models[0];if(models.length)model.placeholder=models.length+' ta model topildi';return r;
  }
  async function testCurrent(){
   const secret=key.value.trim();if(!secret){status.textContent='Avval API kalitini kiriting.';key.focus();return}
-  try{const r=await detectCurrentModel(secret);status.textContent='✓ '+label(provider.value)+' kaliti ishlayapti. Tanlangan model: '+(r.model||'provayder standart modeli')+'. Model nomini xohlasangiz qo‘lda o‘zgartiring.';}
+  try{const r=await detectCurrentModel(secret);status.textContent='✓ '+label(provider.value)+' kaliti ishlayapti. Tanlangan model: '+(model.value||'provayder standart modeli')+'. Model nomini xohlasangiz qo‘lda o‘zgartiring.';}
   catch(e){status.textContent='✕ Tekshiruv/model aniqlash xatosi: '+e.message}
  }
  async function saveCurrent(){

@@ -11,20 +11,24 @@ function requestAccessCode(req){const token=String(req.headers.authorization||''
 const KEY_VAULT_SECRET=process.env.API_KEYS_ENCRYPTION_KEY||'';
 const dbPool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:4}):null;
 let vaultReady=null;
-const VAULT_PROVIDERS=['gemini','groq','openrouter','openai','anthropic','deepseek','mistral','xai','together','fireworks','cerebras','sambanova','perplexity','huggingface','siliconflow'];
+const VAULT_PROVIDERS=['gemini','groq','openrouter','openai','anthropic','deepseek','mistral','xai','together','fireworks','cerebras','sambanova','perplexity','huggingface','siliconflow','nvidia'];
 const MAX_KEYS_PER_PROVIDER=20,MAX_KEYS_TOTAL=300;
 async function ensureVault(){if(!dbPool)throw Error('DATABASE_URL sozlanmagan');if(!/^[a-f0-9]{64}$/i.test(KEY_VAULT_SECRET))throw Error('API_KEYS_ENCRYPTION_KEY 64 belgili hex kalit bo‘lishi kerak');if(!vaultReady)vaultReady=(async()=>{await dbPool.query('CREATE TABLE IF NOT EXISTS user_api_keys (id UUID PRIMARY KEY, owner_hash CHAR(64) NOT NULL, provider VARCHAR(32) NOT NULL, model VARCHAR(120) NOT NULL DEFAULT \'\', label VARCHAR(80) NOT NULL, key_cipher TEXT NOT NULL, key_iv TEXT NOT NULL, key_tag TEXT NOT NULL, key_fingerprint CHAR(64) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(owner_hash, provider, key_fingerprint))');await dbPool.query("ALTER TABLE user_api_keys ADD COLUMN IF NOT EXISTS request_count INTEGER NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS last_status VARCHAR(16) NOT NULL DEFAULT 'pending', ADD COLUMN IF NOT EXISTS last_error VARCHAR(240) NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS last_checked TIMESTAMPTZ");})();await vaultReady;}
 function decryptApiKey(row){const decipher=require('node:crypto').createDecipheriv('aes-256-gcm',Buffer.from(KEY_VAULT_SECRET,'hex'),Buffer.from(row.key_iv,'base64'));decipher.setAuthTag(Buffer.from(row.key_tag,'base64'));return Buffer.concat([decipher.update(Buffer.from(row.key_cipher,'base64')),decipher.final()]).toString('utf8');}
-async function getVaultKeys(req){const owner=vaultOwner(req),map={};try{await ensureVault();const result=await dbPool.query('SELECT id,provider,model,key_cipher,key_iv,key_tag FROM user_api_keys WHERE owner_hash=$1 ORDER BY created_at ASC',[owner]);for(const row of result.rows){if(!map[row.provider])map[row.provider]=[];map[row.provider].push({id:row.id,key:decryptApiKey(row),model:row.model||''});}}catch(error){console.error('User API vault unavailable:',String(error.message||error).slice(0,140));}return {owner,map};}
+async function getVaultKeys(req){const owner=vaultOwnerFor(req),map={};try{await ensureVault();const result=await dbPool.query('SELECT id,provider,model,key_cipher,key_iv,key_tag FROM user_api_keys WHERE owner_hash=$1 ORDER BY created_at ASC',[owner]);for(const row of result.rows){if(!map[row.provider])map[row.provider]=[];map[row.provider].push({id:row.id,key:decryptApiKey(row),model:row.model||''});}}catch(error){console.error('User API vault unavailable:',String(error.message||error).slice(0,140));}return {owner,map};}
 async function recordVaultKeyUse(owner,provider,key){try{const fp=createHmac('sha256',KEY_VAULT_SECRET).update(key).digest('hex');await dbPool.query("UPDATE user_api_keys SET request_count=request_count+1,last_status='ok',last_error='',last_checked=NOW(),updated_at=NOW() WHERE owner_hash=$1 AND provider=$2 AND key_fingerprint=$3",[owner,provider,fp]);}catch{}}
 async function recordVaultKeyFailure(owner,provider,key,message){try{const fp=createHmac('sha256',KEY_VAULT_SECRET).update(key).digest('hex');await dbPool.query("UPDATE user_api_keys SET last_status='error',last_error=$4,last_checked=NOW(),updated_at=NOW() WHERE owner_hash=$1 AND provider=$2 AND key_fingerprint=$3",[owner,provider,fp,String(message||'API xatosi').slice(0,220)]);}catch{}}
 
-function vaultOwner(req){return createHmac('sha256',KEY_VAULT_SECRET).update(String(requestAccessCode(req))).digest('hex');}
+const DEVICE_TOKEN_SECRET=process.env.DEVICE_TOKEN_SECRET||'';
+function issueDeviceToken(deviceId){const payload=Buffer.from(JSON.stringify({sub:deviceId,exp:Date.now()+31536000000})).toString('base64url');return payload+'.'+createHmac('sha256',DEVICE_TOKEN_SECRET).update(payload).digest('base64url');}
+function verifyDeviceToken(req){const token=requestAccessCode(req),parts=token.split('.');if(parts.length!==2||!DEVICE_TOKEN_SECRET)return null;const expected=createHmac('sha256',DEVICE_TOKEN_SECRET).update(parts[0]).digest('base64url');if(!equal(parts[1],expected))return null;try{const data=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));return data.exp>Date.now()&&typeof data.sub==='string'?data.sub:null}catch{return null}}
+function vaultAuth(req){return (ACCESS&&equal(requestAccessCode(req),ACCESS))||!!verifyDeviceToken(req)}
+function vaultOwnerFor(req){const device=verifyDeviceToken(req);return createHmac('sha256',KEY_VAULT_SECRET).update(device?'device:'+device:String(requestAccessCode(req))).digest('hex')}
 function encryptApiKey(value){const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',Buffer.from(KEY_VAULT_SECRET,'hex'),iv);const encrypted=Buffer.concat([cipher.update(value,'utf8'),cipher.final()]);return {cipher:encrypted.toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),fingerprint:createHmac('sha256',KEY_VAULT_SECRET).update(value).digest('hex')};}
 const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||process.env.ALLOWED_ORIGIN||'https://saidolimxon999.github.io').split(',').map(x=>x.trim()).filter(Boolean));
 allowedOrigins.add('https://localhost');
 allowedOrigins.add('capacitor://localhost');
-const ORDER=(process.env.AI_PROVIDER_ORDER||'gemini,groq,openrouter,openai,anthropic,deepseek,mistral,xai,together,fireworks,cerebras,sambanova,perplexity,huggingface,siliconflow').split(',').map(x=>x.trim().toLowerCase());
+const ORDER=(process.env.AI_PROVIDER_ORDER||'gemini,groq,openrouter,openai,anthropic,deepseek,mistral,xai,together,fireworks,cerebras,sambanova,perplexity,huggingface,siliconflow,nvidia').split(',').map(x=>x.trim().toLowerCase());
 const WINDOW_MS=10*60*1000, MAX_REQUESTS=12, MAX_BODY=90000, MAX_IPS=5000;
 const hits=new Map();
 
@@ -52,7 +56,7 @@ function ready(){return ORDER.map(n=>providers.find(p=>p.name===n)).filter(p=>p&
 
 const providerActivity=new Map();
 const activityFeed=[];
-const providerLabels={gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow'};
+const providerLabels={gemini:'Gemini',groq:'Groq',openrouter:'OpenRouter',openai:'OpenAI',anthropic:'Anthropic',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',sambanova:'SambaNova',perplexity:'Perplexity',huggingface:'Hugging Face',siliconflow:'SiliconFlow',nvidia:'NVIDIA NIM'};
 function providerKeyCount(name){if(name==='gemini'){const values=[];for(let i=1;i<=20;i++){const v=process.env['GEMINI_API_KEY_'+i];if(v&&v.trim()&&!values.includes(v.trim()))values.push(v.trim())}for(const v of [process.env.GEMINI_API_KEY,process.env.GEMINI_API_KEY_2])if(v&&v.trim()&&!values.includes(v.trim()))values.push(v.trim());return Math.min(20,values.length)}const prefix=name.toUpperCase()+'_API_KEY';return [process.env[prefix],process.env[prefix+'_2']].filter(Boolean).length}
 function taskLabel(prompt,options){
  const s=String(prompt||'').toLowerCase();
@@ -83,9 +87,15 @@ const server=http.createServer(async(req,res)=>{
  const origin=req.headers.origin||'';
  const pathname=new URL(req.url,'http://localhost').pathname.replace(/\/+$/,'')||'/';
 
+ if(req.method==='POST'&&pathname==='/api/device-token'){
+  if(!DEVICE_TOKEN_SECRET)return send(res,503,{error:'DEVICE_TOKEN_SECRET serverda sozlanmagan'},origin);
+  if(!allowed(clientIp(req)))return send(res,429,{error:'Qurilma ulanish so‘rovlari limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
+  try{const b=await body(req),deviceId=String(b.deviceId||'');if(!/^[0-9a-f-]{36}$/i.test(deviceId))return send(res,400,{error:'Qurilma identifikatori noto‘g‘ri'},origin);return send(res,200,{token:issueDeviceToken(deviceId),expiresIn:31536000},origin)}catch(e){return send(res,e.status||400,{error:'Qurilma tokenini yaratib bo‘lmadi'},origin)}
+ }
+
 
  if(req.method==='POST'&&pathname==='/api/generate-icon'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!allowed(clientIp(req)))return send(res,429,{error:'AI so‘rovlari limiti tugadi'},origin);
   try{
    const b=await body(req),appName=String(b.appName||'My App').slice(0,40),description=String(b.prompt||'modern app icon').slice(0,500);
@@ -101,8 +111,7 @@ const server=http.createServer(async(req,res)=>{
   }catch{return send(res,500,{error:'AI ikonka yaratishda xatolik'},origin)}
  }
  if(req.method==='POST'&&pathname==='/api/build-apk'){
-  if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
-  if(!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati hali sozlanmagan: Render backendiga GITHUB_TOKEN maxfiy o‘zgaruvchisini qo‘shish kerak.'},origin);
   try{
    const b=await body(req),appName=String(b.appName||'').trim().slice(0,40),appId=String(b.appId||'').trim(),html=String(b.html||''),css=String(b.css||''),js=String(b.js||''),iconSvg=String(b.iconSvg||'');
@@ -116,8 +125,7 @@ const server=http.createServer(async(req,res)=>{
   }catch(e){return send(res,e.status||500,{error:e.status===413?'So‘rov hajmi juda katta':'APK build so‘rovini yuborib bo‘lmadi'},origin)}
  }
  if(req.method==='GET'&&pathname==='/api/build-apk/status'){
-  if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
-  if(!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
   const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
   if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
@@ -132,7 +140,7 @@ const server=http.createServer(async(req,res)=>{
  }
 
  if(req.method==='GET'&&pathname==='/api/build-apk/download'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'APK build xizmati sozlanmagan'},origin);
   const key=new URL(req.url,'http://localhost').searchParams.get('key')||'';
   if(!/^[a-f0-9]{24}$/.test(key))return send(res,400,{error:'Build identifikatori noto‘g‘ri'},origin);
@@ -164,7 +172,7 @@ const server=http.createServer(async(req,res)=>{
 
  // GitHub repository diagnosis and safe AI repair. Never writes directly to main.
  if(req.method==='POST'&&(pathname==='/api/repo/diagnose'||pathname==='/api/repo/auto-fix')){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'GitHub ulanishi sozlanmagan: Render’da GITHUB_TOKEN kerak.'},origin);
   if(!allowed(clientIp(req)))return send(res,429,{error:'So‘rovlar limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
   try{
@@ -198,9 +206,9 @@ const server=http.createServer(async(req,res)=>{
 
  // Encrypted per-access-code API key vault. Raw keys are never returned or logged.
  if(pathname==='/api/user-keys'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   try{
-   await ensureVault();const owner=vaultOwner(req);
+   await ensureVault();const owner=vaultOwnerFor(req);
    if(req.method==='GET'){
     const result=await dbPool.query('SELECT id,provider,model,label,RIGHT(key_fingerprint,4) AS last4,request_count,last_status,last_error,last_checked,created_at,updated_at FROM user_api_keys WHERE owner_hash=$1 ORDER BY provider ASC,created_at ASC',[owner]);
     const counts=await dbPool.query('SELECT provider,COUNT(*)::int AS count FROM user_api_keys WHERE owner_hash=$1 GROUP BY provider',[owner]);
@@ -226,22 +234,22 @@ const server=http.createServer(async(req,res)=>{
   }catch(e){console.error('API key vault error:',String(e.message||e).slice(0,160));return send(res,503,{error:'Backend ombori tayyor emas. DATABASE_URL va shifrlash sozlamalarini tekshiring.'},origin)}
  }
  if(req.method==='POST'&&pathname==='/api/user-keys/test'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   try{
    await ensureVault();const b=await body(req),providerName=String(b.provider||'').toLowerCase(),id=String(b.id||''),provider=providers.find(p=>p.name===providerName);
    if(!VAULT_PROVIDERS.includes(providerName)||!provider)return send(res,400,{error:'Provayder tanlanmagan'},origin);
    let key=String(b.key||'').trim(),model=String(b.model||'').slice(0,120),row=null;
-   if(id){const found=await dbPool.query('SELECT * FROM user_api_keys WHERE id=$1 AND owner_hash=$2',[id,vaultOwner(req)]);row=found.rows[0];if(!row)return send(res,404,{error:'Kalit topilmadi'},origin);key=decryptApiKey(row);model=row.model||model;}
+   if(id){const found=await dbPool.query('SELECT * FROM user_api_keys WHERE id=$1 AND owner_hash=$2',[id,vaultOwnerFor(req)]);row=found.rows[0];if(!row)return send(res,404,{error:'Kalit topilmadi'},origin);key=decryptApiKey(row);model=row.model||model;}
    if(key.length<10)return send(res,400,{error:'Tekshirish uchun API kaliti kerak'},origin);
-   try{const response=await provider.generate('Reply with exactly: OK',{apiKeys:[key],model,test:true});if(!String(response||'').trim())throw Error('Provayder bo‘sh javob qaytardi');
-    if(row)await dbPool.query("UPDATE user_api_keys SET last_status='ok',last_error='',last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwner(req)]);
-    return send(res,200,{status:'ok',provider:providerName,model:row?.model||model||'',message:'API kaliti ishlayapti.'},origin);
-   }catch(error){const message=String(error.message||'API tekshiruvi xatosi').slice(0,220);if(row)await dbPool.query("UPDATE user_api_keys SET last_status='error',last_error=$3,last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwner(req),message]);return send(res,422,{status:'error',provider:providerName,error:message},origin)}
+   try{let models=[];try{if(typeof provider.listModels==='function')models=await provider.listModels(key)}catch{}const response=await provider.generate('Reply with exactly: OK',{apiKeys:[key],model:model||(models[0]||''),test:true});if(!String(response||'').trim())throw Error('Provayder bo‘sh javob qaytardi');
+    if(row)await dbPool.query("UPDATE user_api_keys SET last_status='ok',last_error='',last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwnerFor(req)]);
+    return send(res,200,{status:'ok',provider:providerName,model:row?.model||model||'',message:'API kaliti ishlayapti.',models},origin);
+   }catch(error){const message=String(error.message||'API tekshiruvi xatosi').slice(0,220);if(row)await dbPool.query("UPDATE user_api_keys SET last_status='error',last_error=$3,last_checked=NOW(),updated_at=NOW() WHERE id=$1 AND owner_hash=$2",[row.id,vaultOwnerFor(req),message]);return send(res,422,{status:'error',provider:providerName,error:message},origin)}
   }catch(e){console.error('API key test error:',String(e.message||e).slice(0,140));return send(res,503,{error:'API kalitini tekshirish xizmati vaqtincha ishlamayapti.'},origin)}
  }
 
  if(req.method==='GET'&&pathname==='/api/keys/status'){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   const list=providers.map(p=>{
    const state=providerActivity.get(p.name)||{active:0,calls:0,lastStatus:'idle'};
    return {name:p.name,label:providerLabels[p.name]||p.name,configured:p.configured(),keyCount:providerKeyCount(p.name),active:state.active>0,lastStatus:state.lastStatus,lastTask:state.lastTask||'',lastUsedAt:state.lastUsedAt||null,lastError:state.lastError||'',calls:state.calls||0};
@@ -253,8 +261,7 @@ const server=http.createServer(async(req,res)=>{
   const ps=ready().map(p=>p.name);return send(res,200,{status:'ok',providers:ps,aiReady:ps.length>0},origin);
  }
  if(req.method!=='POST'||pathname!=='/api/chat')return send(res,404,{error:'Endpoint topilmadi'},origin);
- if(!ACCESS)return send(res,503,{error:'Backend maxfiy ulanish kodi sozlanmagan'},origin);
- if(!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
  if(!allowed(clientIp(req)))return send(res,429,{error:'So‘rovlar limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
  try{
   const b=await body(req),p=b.project||{},message=String(b.message||'').trim().slice(0,5000);
