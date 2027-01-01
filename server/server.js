@@ -1,11 +1,18 @@
 const http=require('node:http');
-const {timingSafeEqual,randomBytes}=require('node:crypto');
+const {timingSafeEqual,randomBytes,createCipheriv,createHmac,randomUUID}=require('node:crypto');
+const {Pool}=require('pg');
 const providers=[require('./providers/gemini'),require('./providers/groq'),require('./providers/openrouter'),...require('./providers/compatible'),require('./providers/anthropic')];
 const agents=require('./agents');
 const AdmZip=require('adm-zip');
 
 const PORT=Number(process.env.PORT||8787);
 const ACCESS=process.env.DEVSTUDIO_ACCESS_CODE||'';
+const KEY_VAULT_SECRET=process.env.API_KEYS_ENCRYPTION_KEY||'';
+const dbPool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:4}):null;
+let vaultReady=null;
+async function ensureVault(){if(!dbPool)throw Error('DATABASE_URL sozlanmagan');if(!/^[a-f0-9]{64}$/i.test(KEY_VAULT_SECRET))throw Error('API_KEYS_ENCRYPTION_KEY 64 belgili hex kalit bo‘lishi kerak');if(!vaultReady)vaultReady=dbPool.query('CREATE TABLE IF NOT EXISTS user_api_keys (id UUID PRIMARY KEY, owner_hash CHAR(64) NOT NULL, provider VARCHAR(32) NOT NULL, model VARCHAR(120) NOT NULL DEFAULT \'\', label VARCHAR(80) NOT NULL, key_cipher TEXT NOT NULL, key_iv TEXT NOT NULL, key_tag TEXT NOT NULL, key_fingerprint CHAR(64) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(owner_hash, provider, key_fingerprint))');await vaultReady;}
+function vaultOwner(req){return createHmac('sha256',KEY_VAULT_SECRET).update(String((req.headers.authorization||'').replace(/^Bearer\\s+/i,''))).digest('hex');}
+function encryptApiKey(value){const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',Buffer.from(KEY_VAULT_SECRET,'hex'),iv);const encrypted=Buffer.concat([cipher.update(value,'utf8'),cipher.final()]);return {cipher:encrypted.toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),fingerprint:createHmac('sha256',KEY_VAULT_SECRET).update(value).digest('hex')};}
 const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||process.env.ALLOWED_ORIGIN||'https://saidolimxon999.github.io').split(',').map(x=>x.trim()).filter(Boolean));
 allowedOrigins.add('https://localhost');
 allowedOrigins.add('capacitor://localhost');
@@ -15,7 +22,7 @@ const hits=new Map();
 
 function securityHeaders(res,status,origin){
  const h={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Vary':'Origin'};
- if(origin&&allowedOrigins.has(origin)){h['Access-Control-Allow-Origin']=origin;h['Access-Control-Allow-Methods']='POST, OPTIONS, GET';h['Access-Control-Allow-Headers']='Content-Type, Authorization';h['Access-Control-Max-Age']='600'}
+ if(origin&&allowedOrigins.has(origin)){h['Access-Control-Allow-Origin']=origin;h['Access-Control-Allow-Methods']='POST, OPTIONS, GET, DELETE';h['Access-Control-Allow-Headers']='Content-Type, Authorization';h['Access-Control-Max-Age']='600'}
  res.writeHead(status,h);
 }
 function send(res,status,data,origin){securityHeaders(res,status,origin);res.end(JSON.stringify(data))}
@@ -178,6 +185,33 @@ const server=http.createServer(async(req,res)=>{
   }catch(e){console.error('Repo automation failed',String(e.message||e).slice(0,300));return send(res,502,{error:String(e.message||'GitHub diagnostika xatosi').slice(0,240)},origin)}
  }
 
+
+
+ // Encrypted per-access-code API key vault. Raw keys are never returned or logged.
+ if(pathname==='/api/user-keys'){
+  if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  try{
+   await ensureVault();const owner=vaultOwner(req);
+   if(req.method==='GET'){
+    const result=await dbPool.query('SELECT id,provider,model,label,RIGHT(key_fingerprint,4) AS last4,created_at,updated_at FROM user_api_keys WHERE owner_hash=$1 ORDER BY created_at ASC',[owner]);
+    return send(res,200,{keys:result.rows.map(x=>({id:x.id,provider:x.provider,model:x.model,label:x.label,last4:x.last4,createdAt:x.created_at,updatedAt:x.updated_at})),limit:20},origin);
+   }
+   if(req.method==='POST'){
+    const b=await body(req),provider=String(b.provider||'').toLowerCase(),key=String(b.key||'').trim(),model=String(b.model||'').slice(0,120),label=String(b.label||provider.toUpperCase()).slice(0,80);
+    if(!/^[a-z0-9_-]{2,32}$/.test(provider)||key.length<10||key.length>500)return send(res,400,{error:'Provayder yoki API kalit formati noto‘g‘ri'},origin);
+    const encrypted=encryptApiKey(key),count=await dbPool.query('SELECT COUNT(*)::int AS n FROM user_api_keys WHERE owner_hash=$1',[owner]);
+    const exists=await dbPool.query('SELECT id FROM user_api_keys WHERE owner_hash=$1 AND provider=$2 AND key_fingerprint=$3',[owner,provider,encrypted.fingerprint]);
+    if(!exists.rowCount&&count.rows[0].n>=20)return send(res,409,{error:'Ko‘pi bilan 20 ta API kaliti saqlash mumkin.'},origin);
+    const id=exists.rows[0]?.id||randomUUID();
+    await dbPool.query('INSERT INTO user_api_keys(id,owner_hash,provider,model,label,key_cipher,key_iv,key_tag,key_fingerprint) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(owner_hash,provider,key_fingerprint) DO UPDATE SET model=EXCLUDED.model,label=EXCLUDED.label,key_cipher=EXCLUDED.key_cipher,key_iv=EXCLUDED.key_iv,key_tag=EXCLUDED.key_tag,updated_at=NOW()',[id,owner,provider,model,label,encrypted.cipher,encrypted.iv,encrypted.tag,encrypted.fingerprint]);
+    return send(res,201,{status:'saved',id,provider,model,label,last4:key.slice(-4),encrypted:true},origin);
+   }
+   if(req.method==='DELETE'){
+    const id=new URL(req.url,'http://localhost').searchParams.get('id')||'';if(!/^[0-9a-f-]{36}$/i.test(id))return send(res,400,{error:'Kalit identifikatori noto‘g‘ri'},origin);
+    const result=await dbPool.query('DELETE FROM user_api_keys WHERE id=$1 AND owner_hash=$2',[id,owner]);return send(res,result.rowCount?200:404,{status:result.rowCount?'deleted':'not_found'},origin);
+   }
+  }catch(e){console.error('API key vault error:',String(e.message||e).slice(0,160));return send(res,503,{error:'Backend ombori tayyor emas. DATABASE_URL va shifrlash sozlamalarini tekshiring.'},origin)}
+ }
 
  if(req.method==='GET'&&pathname==='/api/keys/status'){
   if(!ACCESS||!equal((req.headers.authorization||'').replace(/^Bearer\\s+/i,''),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
