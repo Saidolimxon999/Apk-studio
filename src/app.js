@@ -437,12 +437,21 @@ function stopVoiceInput(){
 voiceButton.onclick=()=>{
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SpeechRecognition){addMessage('Bu brauzer ovozdan matnga funksiyasini qo‘llamaydi. Chrome brauzerida sinab ko‘ring.','assistant');return}
- if(voiceListening){stopVoiceInput();$('#aiNote').textContent='Mikrofon o‘chirildi.';return}
+ if(voiceListening){
+   voiceListening=false;
+   const active=recognition;recognition=null;
+   if(active){try{active.onend=null;active.stop()}catch{}}
+   resetVoiceButton();
+   const spokenText=$('#aiPrompt').value.trim();
+   if(spokenText){$('#aiNote').textContent='Ovozli xabar yuborilmoqda…';sendAI()}
+   else $('#aiNote').textContent='Ovoz aniqlanmadi. Qayta urinib ko‘ring.';
+   return;
+  }
  voiceListening=true;voiceAutoSend=false;
  recognition=new SpeechRecognition();
  recognition.lang='uz-UZ';recognition.continuous=true;recognition.interimResults=true;
  let finalText='';
- recognition.onstart=()=>{voiceButton.classList.add('recording');voiceButton.innerHTML=stopIcon;voiceButton.title='Mikrofon yoqilgan — o‘chirish uchun bosing';voiceButton.setAttribute('aria-pressed','true');$('#aiNote').textContent='Mikrofon yoqilgan. Gapiring; to‘xtatish uchun mikrofonni yana bosing.'};
+ recognition.onstart=()=>{voiceButton.classList.add('recording');voiceButton.innerHTML=micIcon;voiceButton.title='Gapiring, yuborish uchun yana bosing';voiceButton.setAttribute('aria-pressed','true');$('#aiNote').textContent='Mikrofon yoqilgan. Gapiring; to‘xtatish uchun mikrofonni yana bosing.'};
  recognition.onresult=e=>{
   let interim='';
   for(let i=e.resultIndex;i<e.results.length;i++){
