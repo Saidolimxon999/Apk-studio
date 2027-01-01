@@ -152,6 +152,39 @@ function readApiProfiles(){for(const store of [localStorage,sessionStorage]){try
 function writeApiProfiles(value){const raw=JSON.stringify(dedupeGeminiProfiles(value));let saved=false;for(const store of [localStorage,sessionStorage]){try{store.setItem('devstudio-api-profiles',raw);if(store.getItem('devstudio-api-profiles')===raw)saved=true}catch{}}return saved}
 function updateBackendStatus(){let n=readApiProfiles().filter(x=>x.type==='gemini'&&x.key).length;const el=$('#backendHealth');if(el)el.textContent=n?'Gemini API · '+n+' ta':'Gemini API ulanmagan';$('#aiBadge').textContent=n?'GEMINI DIRECT · '+n+' API':'GEMINI API KERAK';$('#connectionLabel').textContent=n?'Gemini API · '+n+' ta':'Gemini API kalitini ulang'}
 
+function backendBase(){
+ const raw=(localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com').trim();
+ return raw.replace(/\/+$/,'').replace(/\/api\/chat$/i,'').replace(/\/health$/i,'');
+}
+function backendAccessCode(){return sessionStorage.getItem('devstudio-access-code')||''}
+function saveBackendSettings(){
+ const url=$('#backendUrlInput')?.value.trim()||'https://devstudio-access-code.onrender.com';
+ if(!/^https:\/\//i.test(url)){const s=$('#backendConfigStatus');if(s)s.textContent='Backend URL https:// bilan boshlanishi kerak.';return false}
+ localStorage.setItem('devstudio-backend-url',url.replace(/\/+$/,''));
+ const code=$('#backendAccessCode')?.value.trim()||'';
+ if(code)sessionStorage.setItem('devstudio-access-code',code);
+ const s=$('#backendConfigStatus');if(s)s.textContent='Backend manzili saqlandi. Ulanish kodi joriy brauzer seansida saqlanadi.';
+ return true;
+}
+function initBackendSettings(){
+ const url=$('#backendUrlInput'),code=$('#backendAccessCode');
+ if(url)url.value=localStorage.getItem('devstudio-backend-url')||'https://devstudio-access-code.onrender.com';
+ if(code)code.value=backendAccessCode();
+ $('#saveBackendConfig')?.addEventListener('click',()=>{if(saveBackendSettings())$('#backendConnectionBadge').textContent='SAQLANDI'});
+ $('#testBackendConfig')?.addEventListener('click',async()=>{
+  if(!saveBackendSettings())return;
+  const status=$('#backendConfigStatus'),badge=$('#backendConnectionBadge'),button=$('#testBackendConfig');
+  button.disabled=true;status.textContent='Render server tekshirilmoqda…';badge.textContent='TEKSHIRILMOQDA';
+  try{const response=await fetch(backendBase()+'/health',{cache:'no-store'});const data=await response.json().catch(()=>({}));
+   if(!response.ok||data.status!=='ok')throw Error(data.error||'HTTP '+response.status);
+   badge.textContent='SERVER FAOL';status.textContent='Server ishlayapti. AI provayderlari: '+((data.providers||[]).join(', ')||'hali sozlanmagan')+'. GitHub diagnostika uchun ulanish kodi ham kerak.';
+  }catch(e){badge.textContent='ULANMADI';status.textContent='Serverga ulanib bo‘lmadi: '+e.message}
+  finally{button.disabled=false}
+ });
+}
+initBackendSettings();
+
+
 function addMessage(text,role){const el=document.createElement('div');el.className='chat-message '+role;el.textContent=text;$('#aiMessages').appendChild(el);$('#aiMessages').scrollTop=0;return el}
 function offerChanges(changes){const valid=changes.filter(c=>c&&['html','css','js','uz'].includes(c.file)&&typeof c.content==='string'&&c.content.trim());if(!valid.length)return;valid.forEach(c=>files[c.file]=c.content);active=valid[0].file;if(active==='uz'){$('#language').value='UZCODE';$('#uzcodeConsole').hidden=false;$('#runPreview').textContent='▶ UZCODE ishga tushirish'}setEditor();if(active==='uz')editor.value=files.uz;else preview();addMessage('AI '+valid.length+' ta faylni yangiladi va avtomatik saqladi.','assistant')}
 function renderAgents(statuses=[]){const host=$('#agentGrid');if(!host)return;const state=new Map(statuses.map(x=>[x.id,x.status]));host.innerHTML='';agentRoster.forEach(([id,name])=>{const status=state.get(id)||'idle';const el=document.createElement('div');el.className='agent-chip '+(status==='completed'?'completed':status==='working'?'working':'');el.dataset.agent=id;el.innerHTML='<i></i><span></span><small></small>';el.querySelector('span').textContent=name;el.querySelector('small').textContent=status==='completed'?'Bajarildi':status==='not_selected'?'Tanlanmadi':'Kutmoqda';host.appendChild(el)})}
@@ -385,7 +418,40 @@ apkName.addEventListener('input',()=>{refreshApkIcon();if(!apkId.dataset.edited)
 apkId.addEventListener('input',()=>apkId.dataset.edited='1');
 apkIconPrompt.addEventListener('input',()=>{aiIconSvg='';refreshApkIcon()});
 $('#generateAiIcon').onclick=()=>{aiIconSvg=refreshApkIcon();apkFeedback.textContent='Ikonka tavsifingiz asosida lokal SVG ko‘rinishida yangilandi.'};
-$('#startApkBuild').onclick=()=>{apkFeedback.textContent='Cloud APK build serveri olib tashlangan. Bu rejimda APK yig‘ish mavjud emas.'};
+$('#startApkBuild').onclick=async()=>{
+ const button=$('#startApkBuild'),base=backendBase(),code=backendAccessCode();
+ if(!code){apkFeedback.textContent='Backend ulanish kodi kiritilmagan. Profil → Cloud Backend bo‘limida saqlang.';return}
+ save();const payload={appName:apkName.value.trim(),appId:apkId.value.trim(),iconSvg:aiIconSvg||refreshApkIcon(),html:files.html,css:files.css,js:files.js};
+ const size=new Blob([JSON.stringify(payload)]).size;
+ if(size>58000){apkFeedback.textContent='Loyiha juda katta ('+(size/1024).toFixed(1)+' KB). Build uchun kod hajmini 58 KB dan kamaytiring.';return}
+ if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
+ button.disabled=true;apkFeedback.textContent='Android APK build navbatiga yuborilmoqda…';
+ const headers={'Content-Type':'application/json','Authorization':'Bearer '+code};
+ try{
+  const response=await fetch(base+'/api/build-apk',{method:'POST',headers,body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'HTTP '+response.status);
+  apkFeedback.textContent='Build boshlandi. APK tayyorlanmoqda…';
+  let downloaded=false;
+  for(let i=0;i<180;i++){
+   await new Promise(resolve=>setTimeout(resolve,5000));
+   const check=await fetch(base+'/api/build-apk/status?key='+encodeURIComponent(data.buildKey),{headers,cache:'no-store'});
+   const state=await check.json().catch(()=>({}));if(!check.ok)throw Error(state.error||'Build holatini tekshirib bo‘lmadi');
+   if(state.status==='failed')throw Error(state.error||'Android build muvaffaqiyatsiz tugadi');
+   if(state.status==='success'&&state.downloadUrl){
+    apkFeedback.textContent='APK tayyor. Yuklab olinmoqda…';
+    const file=await fetch(base+state.downloadUrl,{headers});if(!file.ok)throw Error('Tayyor APK faylini yuklab bo‘lmadi');
+    const blob=await file.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=(payload.appName.replace(/[^a-z0-9_-]/gi,'_')||'devstudio')+'.apk';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    apkFeedback.textContent='APK tayyorlandi va yuklash boshlandi. Telefoningizdagi Yuklanmalar papkasini tekshiring.';
+    downloaded=true;break;
+   }
+   apkFeedback.textContent='Android build ishlayapti… '+((i+1)*5)+' soniya';
+  }
+  if(!downloaded)throw Error('Build hali tugamadi. GitHub Actions sahifasida holatini tekshiring.');
+ }catch(error){apkFeedback.textContent='APK build xatosi: '+error.message}
+ finally{button.disabled=false}
+};
 setEditor();preview();updateBackendStatus();renderAgents([]);setSimulator('desktop');
 
 switchView('home',true);
@@ -436,7 +502,44 @@ document.addEventListener('click',event=>{
  if(action)runLocalDiagnostics();
 },true);
 
-// Backend talab qiladigan GitHub auto-diagnostika olib tashlandi.
+// Backend-backed GitHub diagnosis and safe Auto-Fix.
+const repoStatus=document.querySelector('#repoStatus'),repoReport=document.querySelector('#repoReport');
+async function runRepoTask(mode='diagnose'){
+ const base=backendBase(),code=backendAccessCode(),status=$('#backendConfigStatus'),badge=$('#backendConnectionBadge');
+ if(!code){if(status)status.textContent='Maxfiy ulanish kodi kiritilmagan. Render Dashboard’dagi DEVSTUDIO_ACCESS_CODE qiymatini kiriting.';return}
+ const diagnose=$('#backendRepoDiagnose'),fix=$('#backendRepoAutoFix');
+ if(diagnose)diagnose.disabled=true;if(fix)fix.disabled=true;
+ if(status)status.textContent=mode==='diagnose'?'GitHub repozitoriy AI orqali tekshirilmoqda…':'AI xatolarni tekshirib, xavfsiz Pull Request tayyorlamoqda…';
+ try{
+  const response=await fetch(base+'/api/repo/'+(mode==='diagnose'?'diagnose':'auto-fix'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+code},body:JSON.stringify({request:mode==='diagnose'?'DevStudio AI repozitoriysini kod, integratsiya, xavfsizlik va build xatolari bo‘yicha diagnostika qil. Faqat manbadan tasdiqlanadigan xatolarni yoz.':'Aniq tasdiqlangan xatolarni ehtiyotkorlik bilan tuzat. Main branchga yozma; Pull Request och.'})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(data.error||'HTTP '+response.status);
+  const report=[data.report||'Diagnostika yakunlandi.',data.findings?.length?'\nTopilgan muammolar:\n'+data.findings.map((x,i)=>(i+1)+'. ['+x.severity+'] '+x.file+': '+x.issue+' → '+x.recommendation).join('\n'):'',data.pullRequest?'\nPull Request: '+data.pullRequest:'',data.branch?'\nBranch: '+data.branch:'',data.checks?'\nTekshiruvlar: '+JSON.stringify(data.checks,null,2):''].join('');
+  if(status)status.textContent=data.status==='pull_request_created'?'Tuzatishlar alohida branchga joylandi. Pull Requestni tekshiring.':'GitHub diagnostika yakunlandi.';
+  if(badge)badge.textContent='DIAGNOSTIKA TAYYOR';
+  const reportEl=$('#backendConfigStatus');if(reportEl)reportEl.textContent=report;
+  addMessage(report,'assistant');
+  if(data.pullRequest){const link=document.createElement('a');link.href=data.pullRequest;link.target='_blank';link.rel='noopener';link.textContent='Pull Request’ni ochish ↗';link.style.display='inline-block';link.style.marginTop='8px';$('#aiMessages').append(link)}
+ }catch(e){if(status)status.textContent='Diagnostika xatosi: '+e.message;if(badge)badge.textContent='XATOLIK';addMessage('GitHub diagnostika xatosi: '+e.message,'assistant')}
+ finally{if(diagnose)diagnose.disabled=false;if(fix)fix.disabled=false}
+}
+$('#backendRepoDiagnose')?.addEventListener('click',()=>runRepoTask('diagnose'));
+$('#backendRepoAutoFix')?.addEventListener('click',()=>runRepoTask('fix'));
+$('#repoDiagnose')?.addEventListener('click',()=>runRepoTask('diagnose'));
+$('#repoAutoFix')?.addEventListener('click',()=>runRepoTask('fix'));
+$('#localDiagnose')?.addEventListener('click',()=>{
+ const result=runLocalDiagnostics();const badge=$('#localHealthBadge'),status=$('#localHealthStatus'),report=$('#localHealthReport');
+ if(badge)badge.textContent=result.issues.length?'MUAMMO TOPILDI':'TEKSHIRILDI';
+ if(status)status.textContent=result.issues.length?result.issues.length+' ta muammo topildi.':'Lokal statik tekshiruvda jiddiy xato topilmadi.';
+ if(report)report.textContent=result.report;
+});
+$('#localAutoFix')?.addEventListener('click',()=>{
+ const result=runLocalDiagnostics();const prompt=$('#aiPrompt');
+ if(prompt){prompt.value='Mening joriy loyihamni diagnostika natijasiga qarab tuzat. Xatolarni o‘zing tekshir, faqat aniq xatolarni tuzat va to‘liq fayl matnini qaytar.\\n\\n'+result.report;prompt.focus();sendAI()}
+});
+$('#addFeatureShortcut')?.addEventListener('click',()=>{switchView('ai');$('#aiPrompt').value='Loyihamga yangi imkoniyat qo‘shishga yordam ber. Avval talablarimni so‘ra.';$('#aiPrompt').focus()});
+
+
 const repoStatus=document.querySelector('#repoStatus');
 async function runRepoTask(){const result=runLocalDiagnostics();if(repoStatus)repoStatus.textContent=result.issues.length?result.issues.length+' ta muammo topildi.':'Mahalliy tekshiruv tugadi. Server/GitHub diagnostikasi uchun backend kerak.'}
 $('#repoDiagnose')?.addEventListener('click',runRepoTask);
