@@ -157,7 +157,7 @@ const server=http.createServer(async(req,res)=>{
    const api='https://api.github.com/repos/Saidolimxon999/Apk-studio';
    const treeRes=await fetch(api+'/git/trees/main?recursive=1',{headers:ghHeaders});if(!treeRes.ok)throw Error('GitHub repository fayllarini o‘qib bo‘lmadi (HTTP '+treeRes.status+').');
    const tree=await treeRes.json();const all=(tree.tree||[]).filter(x=>x.type==='blob');
-   const selected=['package.json','index.html','src/app.js','src/styles.css','server/server.js','.github/workflows/ci.yml'];
+   const selected=['package.json','index.html','src/app.js','src/styles.css','server/server.js','server/Dockerfile','server/package.json','.github/workflows/ci.yml','.github/workflows/build-apk.yml','tests/frontend.test.js'];
    const source={};
    for(const path of selected){const entry=all.find(x=>x.path===path);if(!entry)continue;const fr=await fetch(api+'/contents/'+path+'?ref=main',{headers:ghHeaders});if(!fr.ok)continue;const fd=await fr.json();if(fd.encoding==='base64'&&fd.content)source[path]=Buffer.from(fd.content.replace(/\n/g,''),'base64').toString('utf8').slice(0,45000)}
    const checks={repositoryFiles:all.length,requiredFiles:selected.filter(x=>source[x]),missingFiles:selected.filter(x=>!source[x]),packageScripts:source['package.json']?(()=>{try{return Object.keys(JSON.parse(source['package.json']).scripts||{})}catch{return ['package.json JSON parse xatosi']}})():[]};
