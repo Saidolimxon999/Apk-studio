@@ -2188,3 +2188,56 @@ html body #studioV2 .ai-panel .ai-input button#voiceInput.recording svg.voice-ic
   z-index:100!important;
  }
 }
+
+
+/* Definitive mobile fix: neutralize transformed ancestors so the composer
+   is anchored to the actual viewport bottom, not a shorter inner panel. */
+@media(max-width:760px){
+ html body .app-shell,
+ html body .studio-v2-app-shell,
+ html body #studioV2,
+ html body #studioV2 .studio-v2-page,
+ html body #studioV2 .studio-v2-content,
+ html body #studioV2 .studio-v2-content .ai-panel{
+  transform:none!important;
+  filter:none!important;
+  perspective:none!important;
+  contain:none!important;
+ }
+ html body #studioV2 .studio-v2-page[data-page-view="ai"]{
+  height:100dvh!important;min-height:100dvh!important;
+  max-height:100dvh!important;
+  margin:0!important;padding:0!important;
+  overflow:visible!important;
+ }
+ html body #studioV2 .studio-v2-content{
+  height:100dvh!important;min-height:0!important;
+  margin:0!important;padding:0!important;
+ }
+ html body #studioV2 .studio-v2-content .ai-panel{
+  height:100dvh!important;min-height:0!important;
+  margin:0!important;padding:0 0 76px!important;
+  box-sizing:border-box!important;overflow:visible!important;
+ }
+ html body #studioV2 .studio-v2-content .ai-panel .ai-input{
+  position:fixed!important;
+  top:auto!important;bottom:8px!important;
+  left:14px!important;right:14px!important;
+  width:auto!important;max-width:none!important;
+  margin:0!important;padding-bottom:0!important;
+  transform:none!important;
+  z-index:999!important;
+ }
+}
+/* Microphone icon uses the same muted silver as the adjacent send icon. */
+html body #studioV2 .studio-v2-content .ai-panel .ai-input #voiceInput,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input #voiceInput svg,
+html body #studioV2 .studio-v2-content .ai-panel .ai-input #voiceInput svg *{
+ color:#b9bbbf!important;
+ stroke:#b9bbbf!important;
+ fill:none!important;
+}
+html body #studioV2 .studio-v2-content .ai-panel .ai-input #voiceInput svg{
+ width:24px!important;height:24px!important;
+ stroke-width:1.65!important;
+}
