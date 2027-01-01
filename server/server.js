@@ -174,7 +174,7 @@ const server=http.createServer(async(req,res)=>{
 
  // GitHub repository diagnosis and safe AI repair. Never writes directly to main.
  if(req.method==='POST'&&(pathname==='/api/repo/diagnose'||pathname==='/api/repo/auto-fix')){
-  if(!ACCESS||!equal(requestAccessCode(req),ACCESS))return send(res,401,{error:'Ulanish kodi noto‘g‘ri'},origin);
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   if(!process.env.GITHUB_TOKEN)return send(res,503,{error:'GitHub ulanishi sozlanmagan: Render’da GITHUB_TOKEN kerak.'},origin);
   if(!allowed(clientIp(req)))return send(res,429,{error:'So‘rovlar limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
   try{
