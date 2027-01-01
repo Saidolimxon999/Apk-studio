@@ -64,7 +64,8 @@
   const drawer=$('#appDrawer'),scrim=$('#drawerScrim');
   function setDrawer(open){const isOpen=Boolean(open);drawer?.classList.toggle('open',isOpen);if(drawer)drawer.setAttribute('aria-hidden',String(!isOpen));if(scrim){scrim.hidden=!isOpen;scrim.classList.toggle('visible',isOpen);}menuToggle.setAttribute('aria-expanded',String(isOpen));}
   window.setDevStudioDrawer=setDrawer;
-  menuToggle.onclick=(event)=>{event.preventDefault();event.stopPropagation();setDrawer(!drawer?.classList.contains('open'));};
+  menuToggle.onclick=null;
+  document.addEventListener('click',event=>{const trigger=event.target.closest?.('#menuToggle');if(!trigger)return;event.preventDefault();event.stopImmediatePropagation();setDrawer(!drawer?.classList.contains('open'));},true);
   const drawerClose=$('#drawerClose');if(drawerClose)drawerClose.onclick=(event)=>{event.preventDefault();event.stopPropagation();setDrawer(false);};scrim?.addEventListener('click',()=>setDrawer(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')setDrawer(false)});
  const drawerNav=document.createElement('div');drawerNav.className='drawer-studio-nav';drawerNav.innerHTML='<div class="drawer-studio-label">ISH MAYDONI</div><button class="app-menu-item" data-page="ai"><span class="drawer-icon" aria-hidden="true">✦</span><span>AI Studio</span></button><button class="app-menu-item" data-page="emulator"><span class="drawer-icon" aria-hidden="true">▣</span><span>Emulyator</span></button><button class="app-menu-item" data-page="profile"><span class="drawer-icon" aria-hidden="true">◉</span><span>Profil va API</span></button>';$('#appDrawer .drawer-nav')?.prepend(drawerNav);
