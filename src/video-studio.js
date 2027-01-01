@@ -50,7 +50,7 @@ async function deliverVideoBlob(blob,title,extension='webm'){
 }
 async function generateWithComfyUI(prompt){
  const base=$('vsComfyUrl').value.trim().replace(/\/+$/,'');
- if(!/^https:\/\/ /i.test(base))throw Error('ComfyUI uchun HTTPS server manzilini kiriting. Oddiy HTTPS sayt ichida http://localhost manzili bloklanadi.');
+ if(!/^https:\/\//i.test(base))throw Error('ComfyUI uchun HTTPS server manzilini kiriting. Oddiy HTTPS sayt ichida http://localhost manzili bloklanadi.');
  if(!workflow||typeof workflow!=='object')throw Error('Avval ComfyUI API workflow JSON faylini yuklang.');
  const graph=JSON.parse(JSON.stringify(workflow));
  const nodeId=$('vsNodeId').value.trim(),inputName=$('vsInputName').value.trim()||'text';
