@@ -426,7 +426,7 @@ function speakReply(text){
 if(voiceOutputButton)voiceOutputButton.onclick=()=>{voiceEnabled=!voiceEnabled;localStorage.setItem('devstudio-voice-output',voiceEnabled?'on':'off');if(!voiceEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();updateVoiceOutput();if(voiceEnabled)speakReply('Ovozli javob yoqildi.');else $('#aiNote').textContent='Ovozli javob o‘chirildi.'};
 updateVoiceOutput();
 let voiceListening=false;
-function resetVoiceButton(){voiceButton.classList.remove('recording');voiceButton.title='Ovoz bilan gapirish';voiceButton.setAttribute('aria-pressed','false')}
+function resetVoiceButton(){voiceButton.classList.remove('recording');voiceButton.innerHTML=micIcon;voiceButton.title='Ovoz bilan gapirish';voiceButton.setAttribute('aria-pressed','false');voiceButton.disabled=false}
 function stopVoiceInput(){
  voiceListening=false;voiceAutoSend=false;
  const active=recognition;
@@ -451,7 +451,7 @@ voiceButton.onclick=()=>{
  recognition=new SpeechRecognition();
  recognition.lang='uz-UZ';recognition.continuous=true;recognition.interimResults=true;
  let finalText='';
- recognition.onstart=()=>{voiceButton.classList.add('recording');voiceButton.title='Gapiring, yuborish uchun yana bosing';voiceButton.setAttribute('aria-pressed','true');$('#aiNote').textContent='Mikrofon yoqilgan. Gapiring; to‘xtatish uchun mikrofonni yana bosing.'};
+ recognition.onstart=()=>{voiceButton.classList.add('recording');voiceButton.innerHTML=stopIcon;voiceButton.title='Gapiring, yuborish uchun yana bosing';voiceButton.setAttribute('aria-pressed','true');$('#aiNote').textContent='Mikrofon yoqilgan. Gapiring; to‘xtatish uchun mikrofonni yana bosing.'};
  recognition.onresult=e=>{
   let interim='';
   for(let i=e.resultIndex;i<e.results.length;i++){
