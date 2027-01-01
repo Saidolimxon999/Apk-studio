@@ -902,17 +902,28 @@ $('#addFeatureShortcut')?.addEventListener('click',()=>{switchView('ai');$('#aiP
   }
   status.textContent=(data.keys||[]).length+' ta kalit backendda shifrlangan. Limit: har provayderga 20 ta, jami 300 ta.';
  }
+ async function detectCurrentModel(secret=key.value.trim()){
+  if(!secret)throw Error('Avval API kalitini kiriting.');
+  status.textContent=label(provider.value)+' uchun mavjud model aniqlanmoqda…';
+  const r=await request('/api/user-keys/test',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:''})});
+  if(r.model){model.value=r.model;model.placeholder='Avtomatik: '+r.model;}
+  return r;
+ }
  async function testCurrent(){
   const secret=key.value.trim();if(!secret){status.textContent='Avval API kalitini kiriting.';key.focus();return}
-  status.textContent=label(provider.value)+' kaliti tekshirilmoqda…';
-  try{const r=await request('/api/user-keys/test',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:model.value.trim()})});status.textContent='✓ '+label(provider.value)+' ishlayapti. '+(r.model||'');}
-  catch(e){status.textContent='✕ Tekshiruv xatosi: '+e.message}
+  try{const r=await detectCurrentModel(secret);status.textContent='✓ '+label(provider.value)+' kaliti ishlayapti. Tanlangan model: '+(r.model||'provayder standart modeli')+'. Model nomini xohlasangiz qo‘lda o‘zgartiring.';}
+  catch(e){status.textContent='✕ Tekshiruv/model aniqlash xatosi: '+e.message}
  }
  async function saveCurrent(){
   const secret=key.value.trim();if(!secret){status.textContent='Avval API kalitini kiriting.';key.focus();return}
-  const button=$('vaultSaveKey');button.disabled=true;status.textContent=label(provider.value)+' kaliti shifrlanib saqlanmoqda…';
-  try{const r=await request('/api/user-keys',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:model.value.trim(),label:label(provider.value)})});key.value='';status.textContent='✓ '+label(provider.value)+' kaliti shifrlangan holda saqlandi · •••• '+r.last4;await load()}
-  catch(e){status.textContent='Saqlash xatosi: '+e.message}
+  const button=$('vaultSaveKey');button.disabled=true;status.textContent=label(provider.value)+' modeli aniqlanmoqda…';
+  try{
+   let selected=model.value.trim();
+   if(!selected){const detected=await detectCurrentModel(secret);selected=detected.model||'';}
+   const r=await request('/api/user-keys',{method:'POST',body:JSON.stringify({provider:provider.value,key:secret,model:selected,label:label(provider.value)})});
+   key.value='';status.textContent='✓ '+label(provider.value)+' kaliti saqlandi · model: '+(r.model||selected||'provayder standarti')+' · •••• '+r.last4;await load()
+  }
+  catch(e){status.textContent='Saqlash/model aniqlash xatosi: '+e.message}
   finally{button.disabled=false}
  }
  $('vaultSaveKey').addEventListener('click',saveCurrent);$('vaultTestKey').addEventListener('click',testCurrent);$('vaultRefresh').addEventListener('click',()=>load().catch(e=>status.textContent='Ro‘yxat yuklanmadi: '+e.message));
