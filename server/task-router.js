@@ -6,6 +6,7 @@ const ROUTES = [
   { id:'code', agents:['planner','architect','frontend','backend','debug','qa','security','review'], match:/\b(code|coding|html|css|javascript|typescript|python|api|backend|frontend|bug|debug|refactor|kod|dastur|ilova|sayt)\b/i },
   { id:'game', agents:['game','graphics','3d','animation','audio','qa','performance'], match:/\b(game|gaming|unity|unreal|godot|3d game|o.?yin|sahna|character|physics)\b/i },
   { id:'creative', agents:['ui','ux','image','graphics','3d','animation','review'], match:/\b(design|creative|ui|ux|logo|icon|rasm|ikonka|dizayn|interfeys|maket|konsept)\b/i },
+  { id:'3d', agents:['3d','graphics','animation','game','qa'], match:/\\b(blender|3d|mesh|modellash|uch o‘lchamli)\\b/i },
   { id:'media', agents:['image','video','audio','animation','graphics','motion','editor','qa'], match:/\b(image|photo|video|audio|voice|rasm|surat|ovoz|montaj|animatsiya|after effects|motion graphics|compositing|keyframe|timeline)\b/i },
   { id:'app', agents:['planner','architect','mobile','frontend','backend','database','api','qa','release'], match:/\b(android|apk|aab|mobile|app|application|database|android|mobil|apk|ilova|build)\b/i },
   { id:'automation', agents:['planner','backend','integration','devops','security'], match:/\b(automation|workflow|github|deploy|ci\/cd|integratsiya|avtomatlashtir|ulash)\b/i }
