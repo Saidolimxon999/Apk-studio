@@ -15,7 +15,12 @@ test('routes game tasks to game specialists',()=>{
  assert.ok(r.agents.includes('game'));
  assert.ok(r.agents.includes('3d'));
 });
-test('routes Blender 3D tasks to 3D specialists',()=>{\n const r=routeTask('Blender orqali 3D model yarat');\n assert.ok(r.studios.includes('3d'));\n assert.ok(r.agents.includes('3d'));\n});\ntest('routes media tasks to media specialists',()=>{
+test('routes Blender 3D tasks to 3D specialists',()=>{
+ const r=routeTask('Blender orqali 3D model yarat');
+ assert.ok(r.studios.includes('3d'));
+ assert.ok(r.agents.includes('3d'));
+});
+test('routes media tasks to media specialists',()=>{
  const r=routeTask('Video montaj va audio ovoz');
  assert.ok(r.studios.includes('media'));
  assert.ok(r.agents.includes('video'));
