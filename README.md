@@ -32,3 +32,19 @@ The APK builder sends the current HTML/CSS/JS project to the authenticated backe
 npm install
 npm run start
 ```
+
+## Claude + Blender 3D Studio (Android-controlled cloud worker)
+
+The **3D Studio · Blender** page lets an Android browser/PWA ask the existing Anthropic Claude provider to produce a constrained scene description. An isolated Blender worker builds a .blend project, exports .glb, renders a PNG preview, and packages the outputs into a ZIP. The worker accepts declarative scene data only; it does not execute Python supplied by the model.
+
+### Deploy
+1. Create/update the Render services from render.yaml. The Blender Docker worker uses a paid Starter service because Blender rendering needs more memory and CPU than the free backend tier.
+2. Copy the worker service's public HTTPS URL into BLENDER_WORKER_URL on the devstudio-ai-backend service.
+3. Set the same long random secret as BLENDER_WORKER_TOKEN on both services. Keep it in Render Environment only; never put it in the frontend or GitHub source.
+4. Redeploy both services. Keep the existing backend URL configured in APK Studio.
+5. In APK Studio, save a working Anthropic API key in Profil → API provayderlar. Open 3D Studio · Blender, check the connection, describe a model, and generate it.
+
+The Render Blueprint marks the URL and shared token as manual secrets because the worker URL is assigned after Render creates the service. Until both environment variables are configured and the worker is deployed, the 3D page correctly reports that cloud rendering is not ready.
+
+### Output and limits
+The ZIP contains scene.glb for game-engine import, scene.blend for Blender editing, preview.png, and manifest.json. This first integration builds scenes from validated Blender primitives and materials; it does not yet download third-party models or run arbitrary scripts.
