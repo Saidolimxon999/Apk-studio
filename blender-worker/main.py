@@ -85,13 +85,13 @@ spec = json.loads({payload!r})
 out = r'{target}'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.render.engine = 'BLENDER_EEVEE_NEXT'
+try:\n    scene.render.engine = 'BLENDER_EEVEE_NEXT'\nexcept Exception:\n    scene.render.engine = 'BLENDER_EEVEE'
 scene.render.resolution_x = spec['resolution']
 scene.render.resolution_y = spec['resolution']
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.render.film_transparent = False
-scene.world.color = (0.055, 0.065, 0.09)
+if scene.world is None:\n    scene.world = bpy.data.worlds.new('APK Studio World')\nscene.world.color = (0.055, 0.065, 0.09)
 for item in spec['objects']:
     kind = item['type']
     if kind == 'cube': bpy.ops.mesh.primitive_cube_add(size=2)
