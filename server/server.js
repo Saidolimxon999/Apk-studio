@@ -258,6 +258,53 @@ const server=http.createServer(async(req,res)=>{
   return send(res,200,{providers:list,activity:activityFeed.slice(0,20),serverTime:new Date().toISOString()},origin);
  }
 
+
+ // Claude plans a constrained scene specification; the isolated Blender worker never executes model-written Python.
+ if(req.method==='GET'&&pathname==='/api/blender/status'){
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
+  const workerUrl=String(process.env.BLENDER_WORKER_URL||'').replace(/\/+$/,'');
+  const workerToken=process.env.BLENDER_WORKER_TOKEN||'';
+  if(!workerUrl||!workerToken)return send(res,200,{ready:false,configured:false,engine:'Blender'},origin);
+  try{
+   const check=await fetch(workerUrl+'/health',{signal:AbortSignal.timeout(8000),headers:{'Accept':'application/json'}});
+   const data=await check.json().catch(()=>({}));
+   return send(res,200,{ready:check.ok&&data.status==='ok'&&data.configured===true,configured:true,engine:'Blender',version:data.version||'unknown'},origin);
+  }catch{return send(res,200,{ready:false,configured:true,engine:'Blender',error:'Blender worker hozir javob bermayapti.'},origin)}
+ }
+ if(req.method==='POST'&&pathname==='/api/blender/generate'){
+  if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
+  if(!allowed(clientIp(req)))return send(res,429,{error:'3D yaratish limiti tugadi. Keyinroq urinib ko‘ring.'},origin);
+  const workerUrl=String(process.env.BLENDER_WORKER_URL||'').replace(/\/+$/,'');
+  const workerToken=process.env.BLENDER_WORKER_TOKEN||'';
+  if(!workerUrl||!workerToken)return send(res,503,{error:'Blender cloud worker hali sozlanmagan. Render’da BLENDER_WORKER_URL va BLENDER_WORKER_TOKEN kerak.'},origin);
+  try{
+   const b=await body(req),userPrompt=String(b.prompt||'').trim().slice(0,2200);
+   if(userPrompt.length<8)return send(res,400,{error:'3D model tavsifini batafsilroq yozing.'},origin);
+   const anthropic=providers.find(p=>p.name==='anthropic');
+   if(!anthropic)return send(res,503,{error:'Claude provayderi mavjud emas.'},origin);
+   const vault=await getVaultKeys(req),keys=(vault.map.anthropic||[]).map(x=>x.key);
+   if(!keys.length&&!anthropic.configured())return send(res,503,{error:'Claude API kalitini Profil → API provayderlar bo‘limida ulang.'},origin);
+   const prompt=[
+    'You are the 3D scene planner for APK Studio. Convert the user description into a compact, buildable Blender scene specification.',
+    'Return exactly one JSON object with keys reply and changes. reply MUST be a JSON STRING containing an object with title, resolution, and objects. changes must be an empty array.',
+    'Scene schema: {"title":"short name","resolution":768,"objects":[{"name":"Car Body","type":"cube|sphere|cylinder|cone|torus|monkey|plane","location":[0,0,0],"rotation_deg":[0,0,0],"scale":[1,1,1],"material":{"color":[0.2,0.4,0.8],"metallic":0.2,"roughness":0.4}}]}.',
+    'Use 8-35 objects for detailed scenes when appropriate. Combine primitive meshes into recognizable silhouettes (cars, people, buildings, props). Keep all values finite and moderate. Use only supported primitive types. Colors are linear RGB floats 0..1. No scripts, expressions, external assets, URLs, filesystem access or extra keys.',
+    'User request: '+userPrompt
+   ].join('\n\n');
+   let raw=await anthropic.generate(prompt,{apiKeys:keys,model:vault.map.anthropic?.find(x=>x.model)?.model,onKeyUsed:key=>recordVaultKeyUse(vault.owner,'anthropic',key),onKeyError:(key,message)=>recordVaultKeyFailure(vault.owner,'anthropic',key,message)});
+   raw=String(raw).replace(/^\s*\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}\s*$/,'').trim();
+   let outer;try{outer=JSON.parse(raw)}catch{return send(res,502,{error:'Claude sahna rejasini JSON formatida qaytarmadi. Qayta urinib ko‘ring.'},origin)}
+   let scene;try{scene=typeof outer.reply==='string'?JSON.parse(outer.reply):outer.reply}catch{return send(res,502,{error:'Claude yaratgan 3D sahna rejasi noto‘g‘ri.'},origin)}
+   if(!scene||!Array.isArray(scene.objects)||!scene.objects.length||scene.objects.length>80)return send(res,502,{error:'Claude sahna obyektlari soni yoki formati noto‘g‘ri.'},origin);
+   const worker=await fetch(workerUrl+'/generate',{method:'POST',headers:{'Authorization':'Bearer '+workerToken,'Content-Type':'application/json','Accept':'application/zip'},body:JSON.stringify({scene}),signal:AbortSignal.timeout(270000)});
+   if(!worker.ok){const detail=await worker.text();console.error('Blender worker failed',worker.status,detail.slice(0,1200));return send(res,worker.status>=400&&worker.status<500?worker.status:502,{error:'Blender worker: '+detail.slice(0,500)},origin)}
+   const archive=Buffer.from(await worker.arrayBuffer());
+   if(!archive.length||archive.length>80*1024*1024)return send(res,502,{error:'Blender natijasi hajmi noto‘g‘ri.'},origin);
+   const headers={'Content-Type':'application/zip','Content-Length':archive.length,'Content-Disposition':'attachment; filename="apk-studio-3d-scene.zip"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'};
+   if(origin&&allowedOrigins.has(origin))headers['Access-Control-Allow-Origin']=origin;
+   res.writeHead(200,headers);return res.end(archive);
+  }catch(e){console.error('Claude/Blender generation failed',String(e.message||e).slice(0,240));return send(res,e.name==='TimeoutError'?504:502,{error:e.name==='TimeoutError'?'Blender render vaqti tugadi. Sahnani yengillashtirib qayta urinib ko‘ring.':'Claude yoki Blender serverida xatolik: '+String(e.message||'noma’lum xato').slice(0,180)},origin)}
+ }
  if(req.method==='GET'&&pathname==='/api/studio/capabilities'){
   if(!vaultAuth(req))return send(res,401,{error:'Qurilma avtorizatsiyasi talab qilinadi'},origin);
   return send(res,200,{studios:studioCapabilities(),routing:'task-based',agentCount:agents.length},origin);
@@ -339,5 +386,5 @@ const server=http.createServer(async(req,res)=>{
   return send(res,200,{reply,changes:allChanges,provider:[...new Set(successful.map(x=>x.provider))].join(', '),agents:agents.map(a=>({id:a.id,name:a.name,status:completedIds.has(a.id)?'completed':'not_selected'})),agentSummary:{available:agents.length,selected:selected.length,completed:successful.length,failed:results.length-successful.length,parallel:true}},origin);
  }catch(e){return send(res,e.status||500,{error:e.status===413?'So‘rov hajmi juda katta':e.status===400?'JSON formati noto‘g‘ri':'Serverda xatolik yuz berdi'},origin)}
 });
-server.headersTimeout=10000;server.requestTimeout=70000;
+server.headersTimeout=10000;server.requestTimeout=300000;
 server.listen(PORT,()=>console.log('DevStudio AI backend listening on '+PORT));
