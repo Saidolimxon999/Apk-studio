@@ -23,6 +23,7 @@ function studioCapabilities() {
     {id:'code',name:'Code Studio',status:'available',engine:'built-in multi-agent + configured LLM providers'},
     {id:'game',name:'Game Studio',status:'prototype',engine:'browser HTML/Canvas preview; external Unity/Unreal workers not configured'},
     {id:'creative',name:'Creative Studio',status:'partial',engine:'LLM-assisted design and SVG icon generation'},
+    {id:'3d',name:'3D Studio',status:process.env.BLENDER_WORKER_URL&&process.env.BLENDER_WORKER_TOKEN?'available':'planned',engine:'Claude scene planner + isolated Blender cloud worker'},
     {id:'media',name:'Media Studio',status:'prototype',engine:'browser video timeline editor + optional ComfyUI workflow bridge; FFmpeg/cloud render worker not configured'},
     {id:'app',name:'App Builder Studio',status:'partial',engine:'web app workflow + configured Android GitHub Actions build'},
     {id:'automation',name:'Automation Studio',status:'partial',engine:'GitHub diagnosis and safe Auto-Fix pull requests'}
