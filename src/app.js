@@ -645,7 +645,7 @@ document.addEventListener('click',event=>{
 // Backend-backed GitHub diagnosis and safe Auto-Fix.
 async function runRepoTask(mode='diagnose'){
  const base=backendBase(),status=$('#backendConfigStatus'),badge=$('#backendConnectionBadge');
- if(!code){if(status)status.textContent='Maxfiy ulanish kodi kiritilmagan. Render Dashboard’dagi DEVSTUDIO_ACCESS_CODE qiymatini kiriting.';return}
+ // Device token is provisioned automatically; no manual access code is required.
  const diagnose=$('#backendRepoDiagnose'),fix=$('#backendRepoAutoFix');
  if(diagnose)diagnose.disabled=true;if(fix)fix.disabled=true;
  if(status)status.textContent=mode==='diagnose'?'GitHub repozitoriy AI orqali tekshirilmoqda…':'AI xatolarni tekshirib, xavfsiz Pull Request tayyorlamoqda…';
