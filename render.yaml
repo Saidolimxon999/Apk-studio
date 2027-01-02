@@ -14,9 +14,24 @@ services:
         generateValue: true
       - key: GITHUB_TOKEN
         sync: false
+      - key: BLENDER_WORKER_URL
+        sync: false
+      - key: BLENDER_WORKER_TOKEN
+        sync: false
       - key: ALLOWED_ORIGINS
         value: https://saidolimxon999.github.io
       - key: NODE_VERSION
         value: 20
       - key: DATABASE_URL
+        sync: false
+
+  - type: web
+    name: devstudio-blender-worker
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./blender-worker/Dockerfile
+    dockerContext: ./blender-worker
+    healthCheckPath: /health
+    envVars:
+      - key: BLENDER_WORKER_TOKEN
         sync: false
