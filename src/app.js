@@ -260,14 +260,26 @@ function showTypingIndicator(){
  el.innerHTML='<span class="typing-dots"><i></i><i></i><i></i></span><span class="typing-label">Javob tayyorlanmoqda</span>';
  host.appendChild(el);host.scrollTop=host.scrollHeight;window.__devstudioTypingIndicator=el;return el;
 }
-async function requestBackendVaultAI(prompt){
+async function requestBackendVaultAI(prompt,attachments=[]){
   const token=await backendDeviceToken();
  const needsCodeContext=/\b(kod|code|html|css|javascript|typescript|python|java|kotlin|c\+\+|sql|php|xato|error|bug|tuzat|yoz|yarat|loyiha|fayl|apk|build|debug)\b/i.test(prompt);
- const payload={message:prompt,language:$('#language')?.value||'HTML',project:needsCodeContext?{html:files.html,css:files.css,js:files.js,uz:files.uz||''}:{}};
+ const payload={message:prompt,language:$('#language')?.value||'HTML',project:needsCodeContext?{html:files.html,css:files.css,js:files.js,uz:files.uz||''}:{},attachments:(attachments||[]).filter(x=>x&&x.dataUrl&&(/^(image\/|application\/pdf|video\/)/i.test(x.type||''))).slice(0,4).map(x=>({name:x.name,type:x.type,dataUrl:x.dataUrl}))};
   const response=await fetch(backendBase()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload),cache:'no-store'});
  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('Backend HTTP '+response.status));
  if(!data.reply)throw Error('Backend AI javobi bo‘sh qaytdi.');
  return data;
+}
+async function collectLocalDiagnostics(){
+ const findings=[];
+ try{const doc=new DOMParser().parseFromString(String(files.html||''),'text/html');if(doc.querySelector('parsererror'))findings.push('HTML: parser xatosi aniqlandi.');if(!String(files.html||'').trim())findings.push('HTML: fayl bo‘sh.')}
+ catch(e){findings.push('HTML tekshiruvi: '+e.message)}
+ try{new Function(String(files.js||''))}catch(e){findings.push('JavaScript sintaksis xatosi: '+e.message)}
+ try{
+  const css=String(files.css||'');let depth=0,quote='',escaped=false,comment=false;
+  for(let i=0;i<css.length;i++){const c=css[i],n=css[i+1];if(comment){if(c==='*'&&n==='/'){comment=false;i++}continue}if(quote){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c===quote)quote='';continue}if(c==='/'&&n==='*'){comment=true;i++;continue}if(c==='"'||c==="'"){quote=c;continue}if(c==='{')depth++;if(c==='}')depth--;if(depth<0)throw Error('ortiqcha yopuvchi } belgisi')}
+  if(depth!==0)findings.push('CSS: { } qavslar muvozanati buzilgan.');if(quote)findings.push('CSS: yopilmagan qo‘shtirnoq.');if(comment)findings.push('CSS: yopilmagan kommentariya.')
+ }catch(e){findings.push('CSS sintaksis xatosi: '+e.message)}
+ return findings.length?findings:['Oddiy HTML/JS/CSS sintaksis tekshiruvida xato topilmadi. Bu to‘liq brauzer yoki qurilma testi o‘rnini bosmaydi.'];
 }
 async function sendAI(){
  const attachments=[...(window.__devstudioAttachments||[])];
@@ -289,9 +301,12 @@ async function sendAI(){
   const order=[...profiles.slice(active),...profiles.slice(0,active)];
   const needsCodeContext=/\b(kod|code|html|css|javascript|typescript|python|java|kotlin|c\+\+|sql|php|xato|error|bug|tuzat|yoz|yarat|loyiha|fayl|apk|build|debug)\b/i.test(prompt);
   const skillsContext=needsCodeContext?await loadCodingSkills():'';
-  const projectText=needsCodeContext?'\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js+'\n\nUZCODE (.uz):\n'+(files.uz||'Hozircha UZCODE fayli yo‘q'):'';
+  const projectText=needsCodeContext?'\n\nJoriy loyiha fayllari:\nindex.html:\n'+files.html+'\n\nstyles.css:\n'+files.css+'\n\nscript.js:\n'+files.js+'\n\nUZCODE (.uz):\n'+(files.uz||'Hozircha UZCODE fayli yo‘q')+'\n\nAvtomatik dastlabki diagnostika:\n'+collectLocalDiagnostics().map((x,i)=>(i+1)+'. '+x).join('\n'):'';
   const appGuide="\n\nILOVANING HAQIQIY IMKONIYATLARI VA NAVIGATSIYA:\n- Asosiy sahifa: yangi loyiha boshlash, muharrirni ochish, namuna loyihani yuklash, ilovani o‘rnatish.\n- Kod muharriri (editor): HTML, CSS, JavaScript va UZCODE yozish/tahrirlash, avtomatik saqlash, preview ko‘rish va UZCODE ni ishga tushirish.\n- AI yordamchi (ai): lokal Gemini kalitlari yoki Cloud Backenddagi 15 ta AI provayder orqali savollarga javob, kod yozish, tahlil va xatolarni tuzatish.\n- AI agentlar (agents): agentlar holatini kuzatish.\n- Qurilma sinovi (lab): turli ekran o‘lchamlarida sinash; bu to‘liq Android Studio emulyatori emas.\n- Game Studio (game): o‘yin loyihasi ustida ishlash.\n- GitHub diagnostika (github): GitHub bilan bog‘liq tekshiruvlar.\n- Profil API (profile): 15 ta AI provayder kalitlarini shifrlab saqlash, tekshirish va boshqarish.\n- APK yaratish: muharrirdagi HTML/CSS/JS loyihasini Android APK paketiga tayyorlash; bu universal Android emulyator emas.\n- Ilovada “Emulyator” nomli alohida bo‘lim yo‘q; uning o‘rniga “Qurilma sinovi” mavjud. Menyuda “Kod muharriri” deb nomlangan bo‘lim bor.\n- Ilova imkoniyatlari haqida so‘ralsa, yuqoridagilarni sodda tushuntir. Foydalanuvchidan kod faylini ko‘rsatishni so‘rama, agar u aynan tashqi faylni tahrirlashni so‘ramagan bo‘lsa.\n";
-const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalanuvchiga o‘zbek tilida, aniq va ortiqcha cho‘zmasdan javob ber. Biriktirilgan rasm, PDF va fayllarni ham diqqat bilan tahlil qil. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+appGuide+skillsContext+projectText+'\n\nVazifa: '+prompt;
+const isGameTask=/\b(game|gaming|unity|unreal|godot|3d|2d|o.?yin|o.?yinchi|qahramon|xarita|poyga|jang|platformer|survival|shooter|rpg)\b/i.test(prompt);
+  const selectedGameEngine=document.querySelector('#gameEngineLabel')?.textContent||'Godot 4';
+  const gameGuide=isGameTask?'\n\nGAME STUDIO — YUQORI SIFATLI O‘YIN YARATISH TALABLARI (majburiy):\n- Oddiy demo, kvadratni yurgizish yoki bitta ekranli placeholder bilan cheklanma. Foydalanuvchi so‘ragan janrga mos, boshidan oxirigacha o‘ynaladigan, vizual jihatdan puxta mini-o‘yin yoki kengaytiriladigan vertical-slice yarat.\n- Avval ichingda game design hujjatini tuz: o‘yin maqsadi, core loop, boshqaruv, yutish/yutqazish shartlari, darajalar, qiyinchilik progressiyasi, UI oqimi va texnik arxitektura. So‘ng kodga tatbiq qil.\n- Vizual sifat: janrga mos rang palitrasi, fon va muhit qatlamlari, yorug‘lik/soya, parallax, animatsiyali personajlar, zarracha effektlari, zarba feedback, kamera harakati, chiroyli HUD, start/pause/game-over/victory ekranlari. Bir xil rangli primitive shakllar va bo‘sh sahnani yakuniy natija sifatida bermagin. Assetlar bo‘lmasa, original SVG/canvas procedural art yarat; soxta asset URL yozma.\n- Gameplay: aniq input mapping, klaviatura + mobil touch boshqaruvi, collision/physics, dushman yoki to‘siq AI, score/health/inventory kabi janrga mos tizimlar, kamida 3 bosqich yoki mazmunli progression, qayta boshlash, pause/resume, original Web Audio API SFX, local save va responsive layout. Janrga mos keladiganlarini tanla, ammo o‘yin to‘liq loopga ega bo‘lsin.\n- Kod sifati: game state machine, update/render loop, delta time, modulga ajratilgan funksiyalar, resize/device pixel ratio, input cleanup, asset fallback, xatolarni boshqarish. Mobil qurilmada ishlashini hisobga ol.\n- APK Studio hozir HTML/CSS/JS/UZCODE preview qiladi. Joriy ishchi preview uchun o‘ynaladigan browser buildni html/css/js fayllarida to‘liq yarat. Tanlangan dvigatel: '+selectedGameEngine+'. Bu tanlovni ko‘rsat, lekin Unity/Godot/Unreal native loyiha yoki build tayyor deb da’vo qilma: native eksport uchun alohida engine project/export pipeline kerak. Agar foydalanuvchi aniq native loyiha so‘rasa, browser preview cheklovini ochiq ayt; browser kodini native loyiha deb atama.\n- Javobda qo‘shilgan gameplay va kontentni sanab ber; bajarilmagan testlarni bajarildi deb ko‘rsatma.\n':'';
+const instruction='Sen APK Studio ichidagi mustaqil dasturchi AI agentisan. Foydalanuvchiga o‘zbek tilida javob ber. Maqsading faqat maslahat berish emas: foydalanuvchi xatoni aniqlashni yoki tuzatishni so‘rasa, loyiha fayllarini tekshir, sababini top, tuzat va to‘liq yangilangan fayllarni qaytar. Yangi funksiya, dizayn yoki imkoniyat so‘ralsa, uni mavjud loyihaga amalda qo‘sh; faqat reja bilan cheklanma. Mavjud arxitektura va bog‘liqliklarni hisobga ol, ishlayotgan imkoniyatlarni saqla, kerakli fayllarni birgalikda yangila. Biriktirilgan rasm, PDF, video va fayllarni diqqat bilan tahlil qil. Diagnostika xatolarini ustuvorlik bo‘yicha ko‘rsat. Sintaksis tekshiruvi muvaffaqiyatli bo‘lsa ham runtime, UI, API yoki qurilma testlari bajarilmagan bo‘lsa, bajarildi deb da’vo qilma. GitHub, internet, emulyator yoki tashqi servisga haqiqiy ulanish bo‘lmasa, tekshirdim deb aytma. Agar kodni o‘zgartirish so‘ralsa, faqat quyidagi JSON formatida javob qaytar: {"reply":"qisqa izoh","changes":[{"file":"html|css|js|uz","content":"faylning to‘liq yangi matni"}]}. Agar kodni o‘zgartirish shart bo‘lmasa changes bo‘sh massiv bo‘lsin. JSON dan tashqari matn yozma. Mavjud loyiha tuzilishini saqla.'+gameGuide+appGuide+skillsContext+projectText+'\n\nVazifa: '+prompt;
   const note=$('#aiNote');if(note)note.textContent='Gemini javob tayyorlamoqda…';renderAgents(agentRoster.map(a=>a[0]));
   let lastError=null,used=null,result=null;const apiErrors=[];
   for(let n=0;n<order.length;n++){
@@ -373,7 +388,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
   const saved=readApiProfiles();writeApiProfiles(saved.map(x=>{const p=profiles.find(y=>y.name===x.name&&y.key===x.key);return p||x}));
   window.updateGeminiCount?.();
   if(!used){
-   try{if(note)note.textContent='Gemini kalitlari javob bermadi. Backenddagi zaxira provayderlar tekshirilmoqda…';result=await requestBackendVaultAI(prompt);used={name:'Cloud AI · '+(result.provider||'zaxira provayder'),model:'Avtomatik zaxira'};}
+   try{if(note)note.textContent='Gemini kalitlari javob bermadi. Backenddagi zaxira provayderlar tekshirilmoqda…';result=await requestBackendVaultAI(prompt,attachments);used={name:'Cloud AI · '+(result.provider||'zaxira provayder'),model:'Avtomatik zaxira'};}
    catch(backendError){apiErrors.push('Cloud Backend: '+backendError.message)}
   }
   if(!used){
@@ -391,7 +406,7 @@ const instruction='Sen APK Studio ichidagi dasturchi AI yordamchisisan. Foydalan
  }
  try{
   if(note)note.textContent='Cloud Backenddagi 15 ta AI provayder tekshirilmoqda…';
-  const result=await requestBackendVaultAI(prompt);
+  const result=await requestBackendVaultAI(prompt,attachments);
   if(typing)typing.remove();addMessage(result.reply,'assistant');speakReply(result.reply);
   if(Array.isArray(result.changes)&&result.changes.length)offerChanges(result.changes);
   if(note)note.textContent='Cloud AI: '+(result.provider||'zaxira provayder')+' orqali javob olindi.';
@@ -550,9 +565,9 @@ $('#startApkBuild').onclick=async()=>{
  if(size>58000){apkFeedback.textContent='Loyiha juda katta ('+(size/1024).toFixed(1)+' KB). Build uchun kod hajmini 58 KB dan kamaytiring.';return}
  if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*){2,}$/.test(payload.appId)){apkFeedback.textContent='Paket nomi noto‘g‘ri. Masalan: uz.example.myapp';return}
  button.disabled=true;apkFeedback.textContent='Android APK build navbatiga yuborilmoqda…';
+ try{
   const token=await backendDeviceToken();
   const headers={'Content-Type':'application/json','Authorization':'Bearer '+token};
- try{
   const response=await fetch(base+'/api/build-apk',{method:'POST',headers,body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'HTTP '+response.status);
   apkFeedback.textContent='Build boshlandi. APK tayyorlanmoqda…';
@@ -630,7 +645,7 @@ document.addEventListener('click',event=>{
 // Backend-backed GitHub diagnosis and safe Auto-Fix.
 async function runRepoTask(mode='diagnose'){
  const base=backendBase(),status=$('#backendConfigStatus'),badge=$('#backendConnectionBadge');
- if(!code){if(status)status.textContent='Maxfiy ulanish kodi kiritilmagan. Render Dashboard’dagi DEVSTUDIO_ACCESS_CODE qiymatini kiriting.';return}
+ // Device token is provisioned automatically; no manual access code is required.
  const diagnose=$('#backendRepoDiagnose'),fix=$('#backendRepoAutoFix');
  if(diagnose)diagnose.disabled=true;if(fix)fix.disabled=true;
  if(status)status.textContent=mode==='diagnose'?'GitHub repozitoriy AI orqali tekshirilmoqda…':'AI xatolarni tekshirib, xavfsiz Pull Request tayyorlamoqda…';

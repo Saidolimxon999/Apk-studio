@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles.css?v=landscape-drawer-left-20270101-1">
+  <link rel="stylesheet" href="src/styles.css?v=chat-media-preview-20270101-2">
   <style id="studio-v2-first-paint">
     /* Prevent the legacy dashboard from flashing behind the new app during reload. */
     .main > :not(#studioV2) { display: none !important; }
@@ -101,10 +101,10 @@
         <p class="muted">API Key ni kiriting, kerakli modelni tanlang va saqlang. API kaliti shu qurilmada saqlanadi.</p>
         <div class="backend-config-card" hidden>
           <div class="panel-head"><div><span class="eyebrow">CLOUD BACKEND</span><h3>Build va GitHub diagnostika serveri</h3></div><span class="soon" id="backendConnectionBadge">TEKSHIRILMAGAN</span></div>
-          <label>Backend URL<input class="settings-input" id="backendUrlInput" type="url" value="https://devstudio-access-code.onrender.com" placeholder="https://server.onrender.com"></label>
+          <p class="field-help">Backend manzili avtomatik sozlangan. Qurilma xavfsiz token orqali ulanadi; URL yoki maxfiy ulanish kodini qo‘lda kiritish shart emas.</p>
           <div class="api-save-actions"><button class="secondary" id="saveBackendConfig" type="button">Saqlash</button><button class="secondary" id="testBackendConfig" type="button">Serverni tekshirish</button></div>
           <div class="api-save-actions"><button class="primary" id="backendRepoDiagnose" type="button">GitHub kodini diagnostika qilish</button><button class="secondary" id="backendRepoAutoFix" type="button">AI bilan tuzatish (Pull Request)</button></div>
-          <p class="field-help" id="backendConfigStatus">APK yig‘ish va GitHub Auto-Diagnostika uchun server kerak. Ulanish kodi faqat shu brauzer seansida saqlanadi.</p>
+          <p class="field-help" id="backendConfigStatus">APK yig‘ish va GitHub diagnostikasi avtomatik qurilma tokeni orqali ishlaydi.</p>
         </div>
         <div class="vault-manager panel glass" id="multiProviderVault">
  <div class="panel-head"><div><span class="eyebrow">MULTI-PROVIDER KEY VAULT</span><h3>16 ta AI provayder boshqaruvi</h3></div><span class="soon">300 TAGACHA KALIT</span></div>
@@ -204,7 +204,7 @@
       <div class="apk-size" id="apkSize">Taxminiy APK hajmi hisoblanmoqda…</div>
       <div class="settings-feedback" id="apkFeedback" role="status">Tayyor.</div>
       <div class="modal-actions"><button class="primary" id="startApkBuild">⬇ Android APK yig‘ish va yuklash</button></div>
-      <div class="modal-foot">Cloud APK build serveri ushbu versiyada mavjud emas. Yakuniy APK Android qurilmaga mos debug imzosida yig‘iladi.</div>
+      <div class="modal-foot">APK build uchun Render backendida GITHUB_TOKEN sozlangan bo‘lishi kerak. Token GitHub Actions uchun workflow ishga tushirish va artifact o‘qish ruxsatiga ega bo‘lsin. APK debug imzosi bilan yig‘iladi.</div>
     </section>
   </div>
   <input type="file" id="fileInput" hidden accept=".html,.htm,.txt,.css,.js,.json">
@@ -253,8 +253,9 @@
     if (!isStandalone()) hint.textContent = 'Android Chrome’da o‘rnatish mumkin. iPhone’da Share → Add to Home Screen.';
   })();
   </script>
-  <script src="src/app.js?v=auto-model-detect-20270101-1"></script>
+  <script src="src/app.js?v=async-sendai-startup-fix-20270101-3"></script>
   <script src="src/freefall-companion.js"></script>
-  <script src="src/studio-v2.js?v=close-click-fix-20270101-2"></script>
+  <script src="src/studio-v2.js?v=chat-media-preview-20270101-2"></script>
+  <script src="src/video-studio.js?v=comfyui-video-workflow-20270101-6"></script>
 </body>
 </html>

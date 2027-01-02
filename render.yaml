@@ -12,6 +12,8 @@ services:
         generateValue: true
       - key: API_KEYS_ENCRYPTION_KEY
         generateValue: true
+      - key: GITHUB_TOKEN
+        sync: false
       - key: ALLOWED_ORIGINS
         value: https://saidolimxon999.github.io
       - key: NODE_VERSION

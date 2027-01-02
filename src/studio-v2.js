@@ -155,7 +155,7 @@
   menu.addEventListener('click',e=>{const action=e.target.closest('[data-plus-action]')?.dataset.plusAction;if(!action)return;menu.hidden=true;attach.setAttribute('aria-expanded','false');if(action==='file'){media.accept='*/*';media.click()}else if(action==='media'){media.accept='image/*,video/*';media.click()}else if(action==='code'){media.accept='.js,.ts,.jsx,.tsx,.py,.html,.css,.json,.java,.kt,.cpp,.c,.h,.sql,.php,.md,.txt';media.click()}else if(action==='camera'){cameraMedia.click()}else{const prompt=$('#aiPrompt');if(prompt){prompt.value=action==='analyze'?'Loyihamni to‘liq tahlil qil: fayllar tuzilmasi, xatolar, xavfsizlik va ishlash holatini tekshir. Avval mavjud kodni o‘rgan, keyin aniq taklif ber.':'Yangi loyiha yaratishga yordam ber. Avval talablarimni aniqlashtir, keyin loyiha tuzilmasi va kerakli fayllarni rejalashtir.';prompt.focus();prompt.dispatchEvent(new Event('input',{bubbles:true}))}}});
   document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!attach.contains(e.target)){menu.hidden=true;attach.setAttribute('aria-expanded','false')}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;attach.setAttribute('aria-expanded','false')}});
-  const list=document.createElement('div');list.id='studioV2Attachments';list.className='studio-v2-attachments';list.setAttribute('aria-live','polite');aiInput.insertAdjacentElement('afterend',list);
+  const list=document.createElement('div');list.id='studioV2Attachments';list.className='studio-v2-attachments';list.setAttribute('aria-live','polite');aiInput.insertAdjacentElement('beforebegin',list);
   const renderAttachments=()=>{
    list.replaceChildren();
    attachments.forEach((item,index)=>{
@@ -187,10 +187,17 @@
   };
   window.__clearDevstudioAttachments=()=>{attachments=[];window.__devstudioAttachments=[];renderAttachments()};
   window.devstudioRenderSentAttachments=(message,items)=>{
-   const mediaItems=(items||[]).filter(x=>x.type.startsWith('image/'));
-   if(!mediaItems.length)return;
+   const supported=(items||[]).filter(x=>x&&x.dataUrl);
+   if(!supported.length)return;
    const gallery=document.createElement('div');gallery.className='chat-attachment-gallery';
-   mediaItems.forEach(item=>{const img=document.createElement('img');img.src=item.dataUrl;img.alt=item.name;img.loading='lazy';gallery.append(img)});
+   supported.forEach(item=>{
+    const card=document.createElement('div');card.className='chat-attachment-item';
+    if(item.type.startsWith('image/')){const media=document.createElement('img');media.src=item.dataUrl;media.alt=item.name;media.loading='lazy';card.append(media)}
+    else if(item.type.startsWith('video/')){const media=document.createElement('video');media.src=item.dataUrl;media.controls=true;media.playsInline=true;card.append(media)}
+    else if(item.type.startsWith('audio/')){const media=document.createElement('audio');media.src=item.dataUrl;media.controls=true;card.append(media)}
+    const link=document.createElement('a');link.href=item.dataUrl;link.download=item.name;link.textContent='⬇ '+item.name+' · '+Math.max(1,Math.round((item.size||0)/1024))+' KB';link.className='chat-attachment-download';card.append(link);
+    gallery.append(card);
+   });
    message.append(gallery);
   };
   media.addEventListener('change',()=>handleFiles(media));cameraMedia.addEventListener('change',()=>handleFiles(cameraMedia));
