@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 
 app = FastAPI(title="APK Studio Blender Worker", version="1.0.0")
 TOKEN = os.environ.get("BLENDER_WORKER_TOKEN", "")
@@ -181,4 +181,4 @@ def generate(payload: dict, authorization: str | None = Header(default=None)):
                     zf.write(path, arcname=name)
         if not archive.exists() or archive.stat().st_size > 80 * 1024 * 1024:
             raise HTTPException(status_code=500, detail="Generated project archive is invalid or too large")
-        return FileResponse(archive, media_type="application/zip", filename="apk-studio-3d-scene.zip")
+        return Response(content=archive.read_bytes(), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="apk-studio-3d-scene.zip"', "Cache-Control": "no-store"})
