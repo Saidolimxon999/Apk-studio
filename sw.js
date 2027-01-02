@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apk-studio-pwa-v26';
+const CACHE_NAME = 'apk-studio-pwa-v27';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,8 @@ const APP_SHELL = [
   './src/uzcode.py',
   './src/ai-toolkit.js',
   './src/freefall-companion.js',
-  './src/studio-v2.js'
+  './src/studio-v2.js',
+  './src/blender-studio.js'
 ];
 
 self.addEventListener('install', event => {
